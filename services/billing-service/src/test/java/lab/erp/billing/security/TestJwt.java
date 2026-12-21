@@ -23,6 +23,9 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 /** Test token minter and the decoder that trusts only {@link #REALM_KEY} and {@link #ISSUER}. */
 public final class TestJwt {
 
+    /** Tenant of every token unless a test asks for another (ADR 0023: the default tenant). */
+    public static final String TENANT = "acme";
+
     public static final String ISSUER = "http://localhost:8180/realms/erp-lab";
 
     static final KeyPair REALM_KEY = newKey();
@@ -63,12 +66,27 @@ public final class TestJwt {
         return mint(REALM_KEY, ISSUER, Instant.now().plusSeconds(300), null, roles);
     }
 
+    /** Valid token of another tenant than the default one. */
+    public static String forTenant(String tenant, String user, String... roles) {
+        return mint(REALM_KEY, ISSUER, Instant.now().plusSeconds(300), tenant, user, roles);
+    }
+
+    /** Valid token without a tenant_id claim. */
+    public static String withoutTenant(String user, String... roles) {
+        return mint(REALM_KEY, ISSUER, Instant.now().plusSeconds(300), null, user, roles);
+    }
+
     static String mint(KeyPair key, String issuer, Instant exp, String user, String... roles) {
+        return mint(key, issuer, exp, TENANT, user, roles);
+    }
+
+    static String mint(KeyPair key, String issuer, Instant exp, String tenant, String user, String... roles) {
         try {
             JWTClaimsSet.Builder b = new JWTClaimsSet.Builder()
                     .issuer(issuer)
                     .subject(UUID.nameUUIDFromBytes(String.valueOf(user).getBytes()).toString());
             if (user != null) b.claim("preferred_username", user);
+            if (tenant != null) b.claim("tenant_id", tenant);
             JWTClaimsSet claims = b
                     .claim("realm_access", Map.of("roles", List.of(roles)))
                     .issueTime(Date.from(exp.minusSeconds(300)))
