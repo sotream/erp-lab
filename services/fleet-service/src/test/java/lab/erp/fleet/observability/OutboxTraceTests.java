@@ -79,7 +79,7 @@ class OutboxTraceTests {
     }
 
     static String reserved(UUID eventId, String contract) {
-        return ("{\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        return ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(eventId, contract, UUID.randomUUID());
     }
 

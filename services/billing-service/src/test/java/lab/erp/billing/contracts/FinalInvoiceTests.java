@@ -1170,7 +1170,7 @@ class FinalInvoiceTests extends ContractEventsTestBase {
         try {
             // an unsent reply as the handler's transaction leaves it (outbox columns as in contract-service V2)
             jdbc.update("insert into outbox (event_id, topic, message_key, payload, created_at) values (?, ?, ?, ?, now())",
-                    eventId, REPLIES, contract.toString(), "{\"eventId\":\"" + eventId + "\",\"type\":\"FinalInvoiceIssued\","
+                    eventId, REPLIES, contract.toString(), "{\"tenantId\":\"acme\",\"eventId\":\"" + eventId + "\",\"type\":\"FinalInvoiceIssued\","
                             + "\"occurredAt\":\"2027-08-15T10:00:00Z\",\"contractId\":\"" + contract + "\",\"invoiceId\":\"" + invoice + "\"}");
             sleep(3000);
             assertThat(jdbc.queryForObject("select count(*) from outbox where event_id = ? and sent_at is not null",

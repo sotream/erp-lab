@@ -90,7 +90,7 @@ abstract class ContractEventsTestBase {
     record Sent(UUID eventId, long offset) {}
 
     static String event(String type, UUID eventId, UUID contractId) {
-        return "{\"eventId\":\"" + eventId + "\",\"type\":\"" + type + "\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        return "{\"tenantId\":\"acme\",\"eventId\":\"" + eventId + "\",\"type\":\"" + type + "\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"" + contractId + "\"}";
     }
 

@@ -28,7 +28,7 @@ import org.testcontainers.kafka.KafkaContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Spec tenant-data-core "Messages run as the default tenant": a command never reaches another tenant's vehicle. */
+/** Spec tenant-events: a command runs as the tenant in it, replies carry it, and the relay serves every tenant. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "erp.test.strict-rls=true")
 @Import({TestcontainersConfiguration.class, TestJwt.Config.class})
 class TenantMessagingTests {
@@ -37,6 +37,7 @@ class TenantMessagingTests {
 
     @LocalServerPort int port;
     @Autowired KafkaContainer kafka;
+    @Autowired org.testcontainers.postgresql.PostgreSQLContainer postgres;
 
     String register(String tenant, String vin) {
         JsonNode r = RestClient.create("http://localhost:" + port).post().uri("/api/fleet/vehicles")
@@ -48,7 +49,7 @@ class TenantMessagingTests {
         return r.get("id").asString();
     }
 
-    JsonNode reserveAndAwaitReply(String vehicleId) throws Exception {
+    JsonNode reserveAndAwaitReply(String vehicleId, String tenant) throws Exception {
         String contract = UUID.randomUUID().toString();
         Properties p = new Properties();
         p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers());
@@ -64,6 +65,7 @@ class TenantMessagingTests {
             consumer.subscribe(List.of("fleet.vehicle-events"));
             producer.send(new ProducerRecord<>("fleet.vehicle-commands", vehicleId,
                     ("{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+                            + (tenant == null ? "" : "\"tenantId\":\"" + tenant + "\",")
                             + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(UUID.randomUUID(), contract, vehicleId)))
                     .get();
             JsonNode[] reply = new JsonNode[1];
@@ -85,14 +87,57 @@ class TenantMessagingTests {
     }
 
     @Test
-    void commandRunsAsTheDefaultTenant() throws Exception {
-        String own = register("acme", "WVWZZZ1KZAW888001");
-        String foreign = register("beta", "WVWZZZ1KZAW888002");
+    void commandRunsAsTheTenantInIt() throws Exception {
+        String acme = register("acme", "WVWZZZ1KZAW888001");
+        String beta = register("beta", "WVWZZZ1KZAW888002");
 
-        assertThat(reserveAndAwaitReply(own).get("type").asString()).isEqualTo("VehicleReserved");
-        JsonNode rejected = reserveAndAwaitReply(foreign);
+        JsonNode own = reserveAndAwaitReply(acme, "acme");
+        assertThat(own.get("type").asString()).isEqualTo("VehicleReserved");
+        assertThat(own.get("tenantId").asString()).isEqualTo("acme");
+        JsonNode other = reserveAndAwaitReply(beta, "beta");
+        assertThat(other.get("type").asString()).isEqualTo("VehicleReserved");
+        assertThat(other.get("tenantId").asString()).isEqualTo("beta");
+        assertThat(statusOf("beta", beta)).isEqualTo("LEASED");
+    }
+
+    @Test
+    void commandNamingAnotherTenantsVehicleIsNotFound() throws Exception {
+        String foreign = register("beta", "WVWZZZ1KZAW888003");
+        JsonNode rejected = reserveAndAwaitReply(foreign, "acme");
         assertThat(rejected.get("type").asString()).isEqualTo("VehicleReservationRejected");
         assertThat(rejected.get("reason").asString()).isEqualTo("NOT_FOUND");
         assertThat(statusOf("beta", foreign)).isEqualTo("IN_STOCK");
+    }
+
+    @Test
+    void commandWithoutOrWithBadTenantIsSkipped() throws Exception {
+        String id = register("acme", "WVWZZZ1KZAW888004");
+        Properties p = new Properties();
+        p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers());
+        p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        try (var producer = new KafkaProducer<String, String>(p)) {
+            for (String bad : new String[] {null, "ACME", "a b"}) {
+                producer.send(new ProducerRecord<>("fleet.vehicle-commands", id,
+                        ("{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+                                + (bad == null ? "" : "\"tenantId\":\"" + bad + "\",")
+                                + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}")
+                                .formatted(UUID.randomUUID(), UUID.randomUUID(), id))).get();
+            }
+        }
+        // commands are handled in order: if a bad one had been applied the vehicle would be held by another contract
+        JsonNode good = reserveAndAwaitReply(id, "acme");
+        assertThat(good.get("type").asString()).isEqualTo("VehicleReserved");
+    }
+
+    @Test
+    void appRoleSeesNoOutboxRowsWithoutATenant() throws Exception {
+        register("acme", "WVWZZZ1KZAW888005");
+        reserveAndAwaitReply(register("acme", "WVWZZZ1KZAW888006"), "acme");
+        try (var c = java.sql.DriverManager.getConnection(postgres.getJdbcUrl(), "fleet_app", "app");
+                var rs = c.createStatement().executeQuery("select count(*) from outbox")) {
+            rs.next();
+            assertThat(rs.getLong(1)).as("forced RLS on outbox").isZero();
+        }
     }
 }

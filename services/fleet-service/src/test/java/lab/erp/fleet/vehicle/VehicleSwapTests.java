@@ -146,7 +146,7 @@ class VehicleSwapTests {
     }
 
     String command(String type, String contractId, String vehicleId, String startDate) {
-        return ("{\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        return ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"%s}").formatted(UUID.randomUUID(), type, contractId,
                 vehicleId, startDate == null ? "" : ",\"startDate\":\"" + startDate + "\"");
     }

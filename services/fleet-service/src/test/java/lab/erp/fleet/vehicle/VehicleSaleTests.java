@@ -147,7 +147,7 @@ class VehicleSaleTests {
     }
 
     static String command(UUID eventId, String type, String contractId, String vehicleId, String extra) {
-        return ("{\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2030-12-10T09:00:00Z\","
+        return ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2030-12-10T09:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"%s}").formatted(eventId, type, contractId, vehicleId,
                 extra == null ? "" : "," + extra);
     }
