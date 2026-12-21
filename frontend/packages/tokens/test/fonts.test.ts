@@ -1,7 +1,7 @@
 // "Vendored typeface" (ui-typeface spec): files match the recorded release; no font package. Format of SOURCE.md:
 // `key: value` lines, then `sha256 <hex> <file name>` lines (design D1).
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -36,17 +36,12 @@ describe('Vendored typeface', () => {
     );
   });
 
-  it('Display face is recorded and licensed', () => {
-    const src = readFileSync(join(fonts, 'SOURCE.md'), 'utf8');
-    for (const name of ['SoraVariable.woff2', 'LICENSE-Sora.txt']) {
-      const m = src.match(new RegExp(`^sha256\\s+([0-9a-f]{64})\\s+${name}\\s*$`, 'm'));
-      expect(m, `${name} has a sha256 line`).not.toBeNull();
-      expect(sha256(join(fonts, name)), name).toBe(m![1]);
-    }
-    expect(readFileSync(join(fonts, 'LICENSE-Sora.txt'), 'utf8')).toContain(
-      'SIL Open Font License, Version 1.1',
+  it('Sora is gone: one typeface, no serif', () => {
+    expect(readFileSync(join(tokens, 'fonts.css'), 'utf8')).not.toContain('Sora');
+    expect(readdirSync(fonts).sort()).toEqual(['InterVariable.woff2', 'LICENSE.txt', 'SOURCE.md']);
+    expect(readFileSync(join(tokens, 'tokens.css'), 'utf8')).not.toMatch(
+      /serif(?!\s*;|\s*\))|Georgia|Times/,
     );
-    expect(readFileSync(join(tokens, 'fonts.css'), 'utf8')).toContain("font-family: 'Sora'");
   });
 
   it('No font package', () => {

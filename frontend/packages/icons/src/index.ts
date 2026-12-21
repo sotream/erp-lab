@@ -25,6 +25,15 @@ const paths: Record<string, string[]> = {
   'chevron-left': ['M15 5l-7 7 7 7'],
   'chevron-right': ['M9 5l7 7-7 7'],
   inbox: ['M4 13l2.5-7h11L20 13v6H4z', 'M4 13h5l1 2h4l1-2h5'],
+  home: ['M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+  bell: ['M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z', 'M10 21h4'],
+  sun: [
+    'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
+  ],
+  moon: ['M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'],
+  wrench: ['M14.5 6.5a4 4 0 0 0 4.8 4.8L20 12l-8 8a2.1 2.1 0 0 1-3-3l8-8-.5-.5a4 4 0 0 0-2.5-2z'],
+  'arrow-up-right': ['M7 17 17 7', 'M8 7h9v9'],
   receipt: ['M6 3h12v18l-3-2-3 2-3-2-3 2z', 'M9 8h6M9 12h6'],
 };
 

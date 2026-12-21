@@ -144,17 +144,11 @@ export function EmptyArt() {
       focusable="false"
       fill="none"
     >
-      <defs>
-        <linearGradient id="ui-empty-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--color-grad-a)" />
-          <stop offset="1" stopColor="var(--color-grad-b)" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="60" cy="68" rx="46" ry="7" fill="url(#ui-empty-g)" opacity="0.22" />
-      <circle cx="60" cy="36" r="30" stroke="url(#ui-empty-g)" strokeWidth="1.5" opacity="0.5" />
+      <ellipse cx="60" cy="68" rx="46" ry="7" fill="var(--color-data)" opacity="0.18" />
+      <circle cx="60" cy="36" r="30" stroke="var(--color-data)" strokeWidth="1.5" opacity="0.45" />
       <path
         d="M30 50v-8l5-11h50l5 11v8z M30 42h60 M38 50v5M82 50v5"
-        stroke="url(#ui-empty-g)"
+        stroke="var(--color-data)"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -6,21 +6,16 @@ import type { Page } from '@playwright/test';
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 export const tokensCss = read('../../tokens/tokens.css');
 export const baseCss = read('../../tokens/base.css');
-export const shellCss = read('../../../shell/src/shell.css');
-// The shell scopes the glass rule to `#root > header`, `#root > nav`; the fixture has no #root, so drop the scope.
-const glass = shellCss.match(/#root > header,[^{]*main > p\s*\{[^}]*\}/)?.[0];
-if (!glass)
-  throw new Error('Glass rule not found in shell.css; update the pattern in e2e/fixtures.ts');
-export const glassBlock = glass.replace(/#root > /g, '');
 
 export const shellPage = (
   inner: string,
   css = '',
 ) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>fixture</title><style>${tokensCss}\n${baseCss}\n${glassBlock}
+<title>fixture</title><style>${tokensCss}\n${baseCss}\nmain > p { background: var(--color-paper-2); }
 main { padding: 40px; } main > p { margin: 0 0 16px; padding: 16px; } ${css}</style></head>
 <body><main>${inner}</main></body></html>`;
 
+/** A page of cards: each `main > p` is a surface (--color-paper-2) on the sand page. */
 export async function glassPage(page: Page, inner: string, css = '') {
   await page.setContent(shellPage(inner, css));
 }
@@ -38,31 +33,26 @@ export async function rejection(fn: () => Promise<unknown>): Promise<string> {
 const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 
-/** The brightest glass background (field over paper-3, glass, sheen top) painted on a canvas. */
+/** The card surface (--color-paper-2) as rgb. */
 export async function brightestGlass(page: Page): Promise<number[]> {
-  const all = await page.evaluate(() => {
-    const cs = getComputedStyle(document.documentElement);
-    const v = (n: string) => cs.getPropertyValue(n).trim();
-    const sheen = v('--glass-sheen').match(/oklch\([^)]*\)/)![0];
+  return page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-    return ['--field-a', '--field-b', '--field-c'].map((f) => {
-      ctx.clearRect(0, 0, 1, 1);
-      for (const c of [v('--color-paper-3'), v(f), v('--glass'), sheen]) {
-        ctx.fillStyle = c;
-        ctx.fillRect(0, 0, 1, 1);
-      }
-      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-    });
+    ctx.fillStyle = getComputedStyle(document.documentElement)
+      .getPropertyValue('--color-paper-2')
+      .trim();
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
   });
-  return all.sort((a, b) => lum(b) - lum(a))[0];
 }
 
-/** An opaque grey that is `ratio`:1 lighter than bg. */
+/** An opaque grey that has contrast `ratio`:1 with bg (darker on a light bg, lighter on a dark one). */
 export function greyAt(bg: number[], ratio: number): string {
   let best = 255;
   let err = Infinity;
   for (let g = 0; g <= 255; g++) {
-    const e = Math.abs((lum([g, g, g]) + 0.05) / (lum(bg) + 0.05) - ratio);
+    const a = lum([g, g, g]) + 0.05;
+    const b = lum(bg) + 0.05;
+    const e = Math.abs(Math.max(a, b) / Math.min(a, b) - ratio);
     if (e < err) [best, err] = [g, e];
   }
   return `rgb(${best},${best},${best})`;
