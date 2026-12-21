@@ -8,8 +8,8 @@ import lab.erp.contract.messaging.MessagingConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import lab.erp.messaging.MessageTenant;
 import lab.erp.tenancy.TenantContext;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -31,25 +31,22 @@ class VehicleEventListener {
 
     private final JsonMapper json;
     private final ReplyEventHandler handler;
-    private final String defaultTenant;
-
-    VehicleEventListener(JsonMapper json, ReplyEventHandler handler, @Value("${erp.tenancy.default-tenant}") String defaultTenant) {
+    VehicleEventListener(JsonMapper json, ReplyEventHandler handler) {
         this.json = json;
         this.handler = handler;
-        this.defaultTenant = defaultTenant;
     }
 
     @KafkaListener(topics = MessagingConfig.EVENTS) // group id: spring.kafka.consumer.group-id
     void onMessage(ConsumerRecord<String, String> record) {
         ReplyEvent event = parse(record.value());
-        if (event == null) {
+        String tenant = MessageTenant.of(json, record.value());
+        if (event == null || tenant == null) {
             // Neither payload nor type: both come from the sender and may carry anything.
             log.warn("Skipping malformed message {}-{}@{}", record.topic(), record.partition(), record.offset());
             return;
         }
-        // ponytail: messages carry no tenant yet, so they run as the default tenant (ADR 0024, replaced by tenant-events)
         boolean[] applied = new boolean[1];
-        TenantContext.runAs(defaultTenant, () -> applied[0] = handler.handle(event));
+        TenantContext.runAs(tenant, () -> applied[0] = handler.handle(event));
         if (!applied[0]) {
             // Ids only: the payload of a stuck swap is never logged (design D2, D7).
             log.error("Stuck swap {}-{}@{}: contract {} swap {} vehicle {} to {} was not applied", record.topic(),
