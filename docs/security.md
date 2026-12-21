@@ -70,8 +70,10 @@ A service reads `tenant_id` itself from the access token ([ADR 0024](adr/0024-te
 login owns nothing, every tenant table has `tenant_id` and a forced row-level-security policy, and each transaction
 sets `app.tenant_id`, so a query sees only its tenant's rows even if the code forgets a `where`. A request with no
 tenant sees no rows. fleet, customer, contract and billing do this today. Service-to-service HTTP calls forward
-the caller's token, so the tenant travels with them. Messages carry no tenant yet, so message-driven work and
-billing's calls to fleet keep working only for tenant `acme` until the event envelope has `tenantId`.
+the caller's token, so the tenant travels with them. Every event carries `tenantId` and consumers run as it
+([ADR 0026](adr/0026-tenant-in-events.md)). The billing service account has no tenant: billing names the tenant of the event it
+handles in `X-Tenant-Id`, and fleet and contract read that header only from a token with the role `billing-service` and no
+`tenant_id` claim. Every other token uses its claim and the header is ignored.
 
 ## Roles
 

@@ -89,7 +89,9 @@ curl -b "$JAR" http://localhost:3000/api/fleet/swaps/$SWAP
 
 Vehicles, returns and swaps belong to the tenant in the caller's token (ADR [0023](../adr/0023-tenant-model.md),
 [0024](../adr/0024-tenant-data-isolation.md)). Another tenant's vehicle is a 404, a VIN is unique per tenant, and a token
-without a valid `tenant_id` gets 403. Kafka commands run as the default tenant `acme` until messages carry a tenant.
+without a valid `tenant_id` gets 403. A Kafka command runs as the tenant in its `tenantId` ([ADR 0026](../adr/0026-tenant-in-events.md)); one without a valid tenant is
+skipped. The outbox relay publishes every tenant's replies through the `fleet_sys` login. Billing reads returns and swaps
+with its service token and names the tenant in `X-Tenant-Id`, accepted only from that role.
 
 ## Rules
 

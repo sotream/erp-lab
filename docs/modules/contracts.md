@@ -7,8 +7,10 @@ Contracts prices leases, keeps draft contracts and signs them (the contract-sign
 
 Contracts, schedules and swap history belong to the tenant in the caller's token ([ADR 0023](../adr/0023-tenant-model.md),
 [ADR 0024](../adr/0024-tenant-data-isolation.md)). Another tenant's contract is a 404 and a token without a valid
-`tenant_id` gets 403. The calls to Customers forward the caller's token, so they run in the same tenant. Kafka events run
-as the default tenant `acme` until messages carry a tenant. The saga gauges (`erp_saga_contracts`) count all tenants
+`tenant_id` gets 403. The calls to Customers forward the caller's token, so they run in the same tenant. A Kafka event runs
+as the tenant in its `tenantId` ([ADR 0026](../adr/0026-tenant-in-events.md)); one without a valid tenant is skipped.
+Billing reads contracts with its service token and names the tenant in `X-Tenant-Id`, which this service accepts only from
+that role. The saga gauges (`erp_saga_contracts`) count all tenants
 through the `contract_sys` login, which can only read `contract` ([ADR 0025](../adr/0025-system-login.md)).
 ## Calculator API
 
