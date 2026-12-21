@@ -54,7 +54,7 @@ async function stubVehicles(page: Page) {
 
 type State = {
   name: string;
-  h1: string;
+  h1: string | RegExp;
   title: string;
   live?: { role: 'alert' | 'status'; text: RegExp };
   open: (page: Page) => Promise<() => void>; // returns release (a no-op unless a route is held)
@@ -76,8 +76,8 @@ const states: State[] = [
   },
   {
     name: 'home with modules',
-    h1: 'Select a module',
-    title: 'Select a module · erp-lab',
+    h1: /^Good (morning|afternoon|evening), /,
+    title: 'Overview · erp-lab',
     open: async (page) => {
       await stub(page, fleetManager, [fakeFleet]);
       await page.goto('/');
@@ -141,6 +141,8 @@ const states: State[] = [
     },
   },
 ];
+
+const GREETING = /^Good (morning|afternoon|evening), /;
 
 async function settled(page: Page, s: State) {
   await expect(page.getByRole('heading', { level: 1, name: s.h1 })).toBeVisible();
@@ -236,10 +238,11 @@ for (const role of ['fleet-manager', 'sales', 'credit-officer', 'accountant', 'a
     const visible = all.filter((e) => !e.roles || role === 'admin' || e.roles.includes(role));
     await stub(page, me(role, [role]), all);
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Select a module' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Modules' }).getByRole('link')).toHaveText(
-      visible.map((e) => e.label),
-    );
+    await expect(page.getByRole('heading', { level: 1, name: GREETING })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Modules' }).getByRole('link')).toHaveText([
+      'Overview',
+      ...visible.map((e) => e.label),
+    ]);
     await expectLandmarks(page);
     const measured = await expectTextContrast(page, 5);
     await expectNonTextContrast(page, 3);
@@ -289,11 +292,13 @@ test('Nested path @audit', async ({ page }) => {
 test('Home @audit', async ({ page }) => {
   await stub(page, sales, [fakeFleet, fakeCustomers]);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Select a module' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: GREETING })).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Modules' }).getByRole('link').first(),
   ).toBeVisible();
-  await expect(page.locator('[aria-current]')).toHaveCount(0);
+  // only the Overview link is current on the home
+  await expect(page.locator('[aria-current]')).toHaveCount(1);
+  await expect(page.locator('a[aria-current="page"]')).toHaveText('Overview');
 });
 
 for (const size of [
@@ -340,7 +345,7 @@ for (const size of [
     await page.setViewportSize(size);
     await stub(page, me('Sales Representative', ['sales']), [fakeFleet]);
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Select a module' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: GREETING })).toBeVisible();
     const banner = page.getByRole('banner', { name: 'erp-lab' });
     await expect(banner.getByText('Sales Representative', { exact: true })).toBeVisible();
     const signOut = banner.getByRole('button', { name: 'Sign out', exact: true });
@@ -372,7 +377,7 @@ test('Language set (regression guard, green on arrival) @audit', async ({ page }
 test('Forced colours @forced', async ({ page }) => {
   await stub(page, fleetManager, [fakeFleet]);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Select a module' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: GREETING })).toBeVisible();
   const signOut = page.getByRole('button', { name: 'Sign out' });
   const border = await signOut.evaluate((e) => {
     const s = getComputedStyle(e);

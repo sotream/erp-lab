@@ -39,10 +39,10 @@ const family = (page: Page, selector: string) =>
     .first()
     .evaluate((e) => getComputedStyle(e).fontFamily);
 
-test('Rendered with Inter body and Sora headings', async ({ page }) => {
+test('Rendered with Inter for body and headings', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('heading').first()).toBeVisible();
-  expect(await family(page, 'h1')).toMatch(/^"?Sora"?, "?Inter"?,/);
+  expect(await family(page, 'h1')).toMatch(/^"?Inter"?,/);
   await page.getByRole('link', { name: 'Fleet', exact: true }).click();
   await expect(page.getByRole('table')).toBeVisible();
   expect(await family(page, 'td')).toMatch(/^"?Inter"?,/);
@@ -86,8 +86,8 @@ test('Fallback when the font is blocked', async ({ page }) => {
   await expect(page.getByRole('heading').first()).toBeVisible();
   await expect(page.getByRole('table').getByRole('row').nth(1)).toBeVisible();
   expect(await interStatus(page)).toEqual(['error']);
-  expect(await family(page, 'h1')).toMatch(/ui-sans-serif.*system-ui.*sans-serif/);
-  expect(await family(page, 'td')).toMatch(/ui-sans-serif.*system-ui.*sans-serif/);
+  expect(await family(page, 'h1')).toMatch(/system-ui.*sans-serif/);
+  expect(await family(page, 'td')).toMatch(/system-ui.*sans-serif/);
 });
 
 test('Inside the shell', async ({ page }) => {
@@ -104,5 +104,5 @@ test('Inside the shell', async ({ page }) => {
   expect(fonts.map((u) => new URL(u).origin)).toEqual(
     fonts.map(() => `http://localhost:${shellPort}`),
   );
-  expect(fonts).toHaveLength(2); // Inter and Sora, each fetched once
+  expect(fonts).toHaveLength(1); // Inter, fetched once
 });
