@@ -36,6 +36,19 @@ describe('Vendored typeface', () => {
     );
   });
 
+  it('Display face is recorded and licensed', () => {
+    const src = readFileSync(join(fonts, 'SOURCE.md'), 'utf8');
+    for (const name of ['SoraVariable.woff2', 'LICENSE-Sora.txt']) {
+      const m = src.match(new RegExp(`^sha256\\s+([0-9a-f]{64})\\s+${name}\\s*$`, 'm'));
+      expect(m, `${name} has a sha256 line`).not.toBeNull();
+      expect(sha256(join(fonts, name)), name).toBe(m![1]);
+    }
+    expect(readFileSync(join(fonts, 'LICENSE-Sora.txt'), 'utf8')).toContain(
+      'SIL Open Font License, Version 1.1',
+    );
+    expect(readFileSync(join(tokens, 'fonts.css'), 'utf8')).toContain("font-family: 'Sora'");
+  });
+
   it('No font package', () => {
     for (const file of [join(tokens, 'package.json'), join(tokens, '..', '..', 'pnpm-lock.yaml')]) {
       expect(readFileSync(file, 'utf8'), file).not.toContain('@fontsource');

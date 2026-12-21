@@ -74,14 +74,16 @@
   --color-card: oklch(99.5% 0.003 75);
   --field-a: oklch(58% 0.07 274 / 0.5);
   --field-b: oklch(64% 0.055 62 / 0.34);
-  --field-c: oklch(54% 0.05 300 / 0.42);
+  --field-c: oklch(56% 0.07 228 / 0.42);
   --glass: oklch(26% 0.02 268 / 0.48);
   --glass-bar: oklch(24% 0.02 268 / 0.88);
-  --glass-blur: 24px;
+  --glass-blur: 18px;
   --glass-hi: inset 0 1px 0 oklch(100% 0 0 / 0.16), inset 0 0 0 1px oklch(100% 0 0 / 0.09);
   --glass-sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.07), transparent 40%);
   --control: oklch(24% 0.018 268 / 0.86);
-  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
+  --shadow-card:
+    0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 2px 6px oklch(8% 0.02 268 / 0.35),
+    0 40px 80px -32px oklch(8% 0.02 268 / 0.75);
   /* Status tones (ui-badge): text, tint and edge per tone. Text is checked at 5:1 over its own tint on every surface. */
   --tone-success: oklch(87% 0.14 150);
   --tone-success-bg: oklch(87% 0.14 150 / 0.1);
@@ -101,12 +103,22 @@
   --tone-accent: oklch(91% 0.1 274);
   --tone-accent-bg: oklch(91% 0.1 274 / 0.1);
   --tone-accent-edge: oklch(91% 0.1 274 / 0.4);
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Signature gradient: electric indigo to cyan. Stops are text-safe on glass; dark accent-ink sits on them in buttons. */
+  --color-grad-a: oklch(79% 0.15 274);
+  --color-grad-b: oklch(85% 0.12 214);
+  --color-amber: oklch(86% 0.14 78);
+  --grad-accent: linear-gradient(120deg, var(--color-grad-a), var(--color-grad-b));
+  --glow-accent: 0 0 0 1px oklch(85% 0.12 240 / 0.5), 0 8px 28px -6px oklch(76% 0.16 250 / 0.55);
+  --glow-focus: 0 0 0 4px oklch(76% 0.16 260 / 0.35);
+  --glass-edge: oklch(100% 0 0 / 0.14);
+  --shadow-lift: 0 1px 0 oklch(100% 0 0 / 0.08) inset, 0 28px 56px -24px oklch(8% 0.03 268 / 0.85);
+  --glass-solid: oklch(24% 0.02 268 / 0.96);
+  --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --radius-card: 12px;
   --radius-inner: 6px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --tracking-display: -0.022em;
-  --display-weight: 500;
+  --tracking-display: -0.02em;
+  --display-weight: 600;
 }
