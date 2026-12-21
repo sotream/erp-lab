@@ -551,8 +551,8 @@ class VehicleSaleTests {
         await().atMost(WAIT).untilAsserted(() -> assertThat(allRejected(held)).isNotEmpty());
         JsonNode rej = allRejected(held).get(0);
 
-        assertThat(fieldNames(sold)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId", "vehicleId");
-        assertThat(fieldNames(rej)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId", "vehicleId",
+        assertThat(fieldNames(sold)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId");
+        assertThat(fieldNames(rej)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId",
                 "reason");
         assertThat(sold.get("vehicleId").asString()).isEqualTo(l.vehicleId());
         assertThat(sold.toString() + rej).doesNotContainIgnoringCase("amount").doesNotContainIgnoringCase("price")

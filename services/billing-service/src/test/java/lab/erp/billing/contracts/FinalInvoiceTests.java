@@ -1134,7 +1134,7 @@ class FinalInvoiceTests extends ContractEventsTestBase {
         assertThat(example).as("catalog example for FinalInvoiceIssued").exists();
         Set<String> expected = new HashSet<>(JSON.readTree(Files.readString(example)).propertyNames());
         assertThat(new HashSet<>(msg.propertyNames())).isEqualTo(expected)
-                .isEqualTo(Set.of("eventId", "type", "occurredAt", "contractId", "invoiceId"));
+                .isEqualTo(Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "invoiceId"));
         assertThat(msg.get("type").asString()).isEqualTo("FinalInvoiceIssued");
         assertThat(msg.get("contractId").asString()).isEqualTo(l.contract().toString());
         assertThat(msg.get("invoiceId").asString()).isEqualTo(invoiceId.toString());

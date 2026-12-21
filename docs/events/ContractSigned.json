@@ -1,1 +1,1 @@
-{"eventId":"2d4f6a81-9c3b-4e57-8a10-6b7c8d9e0f12","type":"ContractSigned","occurredAt":"2026-12-15T10:00:00Z","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21"}
+{"eventId":"2d4f6a81-9c3b-4e57-8a10-6b7c8d9e0f12","type":"ContractSigned","occurredAt":"2026-12-15T10:00:00Z","tenantId":"acme","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21"}

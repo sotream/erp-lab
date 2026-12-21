@@ -426,7 +426,7 @@ class InvoiceApiTests {
         assertThat(conflict.status()).isEqualTo(409);
         assertThat(unprocessable.status()).isEqualTo(422);
         for (Resp r : List.of(conflict, unprocessable)) {
-            assertThat(r.raw()).doesNotContain(NAME).doesNotContain("316").doesNotContain("Leasing");
+            assertThat(r.raw().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain(NAME).doesNotContain("316").doesNotContain("Leasing");
         }
     }
 

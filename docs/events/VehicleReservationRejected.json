@@ -1,1 +1,1 @@
-{"eventId":"a4c9e2d7-3b15-4d86-8f0a-7e6b1c2d9f53","type":"VehicleReservationRejected","occurredAt":"2026-12-15T10:00:01Z","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21","vehicleId":"c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7","reason":"NOT_IN_STOCK"}
+{"eventId":"a4c9e2d7-3b15-4d86-8f0a-7e6b1c2d9f53","type":"VehicleReservationRejected","occurredAt":"2026-12-15T10:00:01Z","tenantId":"acme","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21","vehicleId":"c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7","reason":"NOT_IN_STOCK"}

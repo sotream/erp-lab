@@ -242,7 +242,7 @@ class ContractSigningTests {
     void reply(String type, String eventId, String contractId, String vehicleId) {
         String reason = type.equals("VehicleReservationRejected") ? ",\"reason\":\"NOT_IN_STOCK\"" : "";
         send("""
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
                 .formatted(eventId, type, contractId, vehicleId, reason), contractId);
     }
 
@@ -549,10 +549,10 @@ class ContractSigningTests {
         String id = s.get("id").asString();
         String marker = "PAYLOAD-MARKER-" + UUID.randomUUID();
         var m1 = send("""
-                {"eventId":"%s","type":"Unknown%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"}"""
+                {"tenantId":"acme","eventId":"%s","type":"Unknown%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"}"""
                 .formatted(UUID.randomUUID(), marker, id, vehicleOf(s)), id);
         var m2 = send("""
-                {"eventId":"%s","type":"VehicleReserved","occurredAt":"2026-12-15T10:00:00Z","contractId":"not-a-uuid-%s","vehicleId":"%s"}"""
+                {"tenantId":"acme","eventId":"%s","type":"VehicleReserved","occurredAt":"2026-12-15T10:00:00Z","contractId":"not-a-uuid-%s","vehicleId":"%s"}"""
                 .formatted(UUID.randomUUID(), marker, vehicleOf(s)), id);
         reply("VehicleReserved", s);
         awaitStatus(id, "SIGNED");
@@ -584,8 +584,8 @@ class ContractSigningTests {
             Msg m = commandsOf(id, type).get(0);
             assertThat(new HashSet<>(m.json().propertyNames())).as(type).isEqualTo(expected)
                     .isEqualTo(type.equals("ReserveVehicle")
-                            ? Set.of("eventId", "type", "occurredAt", "contractId", "vehicleId", "startDate")
-                            : Set.of("eventId", "type", "occurredAt", "contractId", "vehicleId"));
+                            ? Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId", "startDate")
+                            : Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId"));
             assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
             assertThat(m.json().get("contractId").asString()).isEqualTo(id);
             assertThat(m.json().get("vehicleId").asString()).isEqualTo(vehicleOf(s));

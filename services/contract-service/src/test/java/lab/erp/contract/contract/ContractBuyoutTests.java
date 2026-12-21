@@ -255,7 +255,7 @@ class ContractBuyoutTests {
 
     static String envelope(String type, String eventId, String contractId, String rest) {
         return """
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
                 .formatted(eventId, type, contractId, rest);
     }
 
@@ -283,6 +283,7 @@ class ContractBuyoutTests {
         n.put("eventId", UUID.randomUUID().toString());
         n.put("type", "VehicleSold");
         n.put("occurredAt", "2026-12-15T10:00:00Z");
+        n.put("tenantId", "acme");
         n.put("contractId", contractId);
         n.put("vehicleId", vehicleId);
         return n;
@@ -932,9 +933,9 @@ class ContractBuyoutTests {
                     .doesNotContain("Volkswagen").doesNotContain("WVWZZZ").doesNotContain("sales");
         }
         assertThat(new HashSet<>(outOf(id, "SellVehicle").get(0).json().propertyNames()))
-                .containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId", "vehicleId", "buyoutDate");
+                .containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId", "buyoutDate");
         assertThat(new HashSet<>(outOf(id, "ContractBoughtOut").get(0).json().propertyNames()))
-                .containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId");
+                .containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId");
         assertThat(outOf(id, "ContractBoughtOut").get(0).json().has("buyoutDate")).isFalse();
     }
 

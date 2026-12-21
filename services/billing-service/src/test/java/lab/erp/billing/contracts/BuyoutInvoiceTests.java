@@ -992,7 +992,7 @@ class BuyoutInvoiceTests extends ContractEventsTestBase {
         Path example = Path.of("../../docs/events/FinalInvoiceIssued.json");
         Set<String> expected = new HashSet<>(JSON.readTree(Files.readString(example)).propertyNames());
         assertThat(new HashSet<>(msg.propertyNames())).isEqualTo(expected)
-                .isEqualTo(Set.of("eventId", "type", "occurredAt", "contractId", "invoiceId"));
+                .isEqualTo(Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "invoiceId"));
         assertThat(records.getFirst().key()).isEqualTo(l.contract().toString());
         assertThat(msg.get("type").asString()).isEqualTo("FinalInvoiceIssued");
         assertThat(msg.get("contractId").asString()).isEqualTo(l.contract().toString());

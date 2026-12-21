@@ -83,7 +83,7 @@ class OutboxWriterTest {
         assertThat(p.get("decimal").isNumber()).isTrue();
         assertThat(p.get("flag").isBoolean()).isTrue();
         List<String> names = p.propertyNames().stream().toList();
-        assertThat(names).containsSubsequence("eventId", "type", "occurredAt");
+        assertThat(names).containsSubsequence("eventId", "type", "occurredAt", "tenantId");
         assertThat(names.indexOf("text")).isGreaterThan(names.indexOf("occurredAt"));
     }
 
@@ -126,7 +126,7 @@ class OutboxWriterTest {
             if (a instanceof String s && s.startsWith("{")) p = json.readTree(s);
         }
         assertThat(p.get("tenantId").asString()).isEqualTo("beta");
-        assertThat(p.propertyNames().stream().toList()).containsSubsequence("eventId", "type", "occurredAt", "tenantId");
+        assertThat(p.propertyNames().stream().toList()).containsSubsequence("eventId", "type", "occurredAt", "tenantId", "tenantId");
     }
 
     @Test

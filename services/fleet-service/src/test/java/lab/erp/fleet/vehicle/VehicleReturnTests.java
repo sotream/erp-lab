@@ -832,13 +832,13 @@ class VehicleReturnTests {
 
         JsonNode event = awaitEvent(l.contractId(), "VehicleReturned");
 
-        assertThat(fieldNames(event)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId",
+        assertThat(fieldNames(event)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId",
                 "vehicleId", "returnId");
         assertThat(event.get("vehicleId").asString()).isEqualTo(l.vehicleId());
         assertThat(event.get("returnId").asString()).isEqualTo(returnId);
         assertThat(events(l.contractId()).stream().filter(n -> n.get("type").asString().equals("VehicleReturned")))
                 .hasSize(1);
-        assertThat(event.toString()).doesNotContain("11262").doesNotContain("Scratch").doesNotContain("350");
+        assertThat(event.toString().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain("11262").doesNotContain("Scratch").doesNotContain("350");
         Path file = Path.of("../../docs/events/VehicleReturned.json");
         assertThat(file).as("event catalog example").exists();
         assertThat(fieldNames(event)).isEqualTo(fieldNames(JSON.readTree(Files.readString(file))));

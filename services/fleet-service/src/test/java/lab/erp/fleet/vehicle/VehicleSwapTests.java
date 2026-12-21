@@ -1106,7 +1106,7 @@ class VehicleSwapTests {
 
         JsonNode event = awaitEvent(e.leased().contractId(), "VehicleSwapped");
 
-        assertThat(fieldNames(event)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId",
+        assertThat(fieldNames(event)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId",
                 "vehicleId", "newVehicleId", "swapId", "newVin", "newMake", "newModel", "swapDate", "odometerKm",
                 "newStartKm");
         assertThat(event.get("vehicleId").asString()).isEqualTo(e.leased().vehicleId());

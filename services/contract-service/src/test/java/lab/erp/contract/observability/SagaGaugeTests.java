@@ -153,7 +153,7 @@ class SagaGaugeTests {
     void event(JsonNode c, String type, String rest) {
         String id = c.get("id").asString();
         String json = """
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
                 .formatted(UUID.randomUUID(), type, id, c.get("vehicle").get("id").asString(), rest);
         try {
             producer.send(new ProducerRecord<>(VEHICLE_EVENTS, id, json)).get();
