@@ -270,6 +270,10 @@ With `--app`, `billing-service` (8084, database `billing`) and `billing-mfe` (30
 
 Contracts signed before this change have no invoices: Billing starts from the events it sees, with no backfill.
 
+### Database logins and tenants
+
+fleet-service uses two logins ([ADR 0024](adr/0024-tenant-data-isolation.md)): `fleet` (`FLEET_DB_PASSWORD`) owns the schema and runs Flyway, `fleet_app` (`FLEET_APP_DB_PASSWORD`) is what the service queries as, so row-level security applies. `scripts/infra.sh up` creates `fleet_app` and its grants, also on an existing data volume (run `scripts/init-env.sh --missing` first to get the new password). `scripts/infra.sh seed` fills tenant `acme`. Postgres tests use two roles too: see `TestcontainersConfiguration` in fleet-service, and set `erp.test.strict-rls=true` in a test that must see what a tenant-less session sees.
+
 ### Sign in locally
 
 Keycloak imports the `erp-lab` realm on start, with one dev user per role: `sales`, `credit`, `fleet`, `accountant`, `admin` (tenant Acme Leasing), plus `beta-sales`, `beta-credit`, `beta-fleet`, `beta-accountant`, `beta-admin` (tenant Beta Fleet) and `no-tenant` (no tenant: the shell shows "No access"). All share the password `ERP_DEV_PASSWORD` from `.env`. Start the stack, open http://localhost:3000 and the shell sends you to Keycloak. Sign in as `fleet` to write in Fleet, or as `sales` for read-only. See [security](security.md) for the flow and the roles.
