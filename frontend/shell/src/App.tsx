@@ -8,11 +8,18 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createBrowserRouter, Link, NavLink, useNavigate, useRoutes } from 'react-router';
+import {
+  createBrowserRouter,
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useRoutes,
+} from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { AuthProvider, hasRole, login, logout, RETURN_TO_KEY, useUser } from '@erp/auth';
+import { apiFetch, AuthProvider, hasRole, login, logout, RETURN_TO_KEY, useUser } from '@erp/auth';
 import { Icon, Logo } from '@erp/icons';
-import { useScreenTitle } from '@erp/ui';
+import { CountUp, useScreenTitle } from '@erp/ui';
 import { loadManifest, type RemoteEntry } from './manifest';
 import { loadRemoteComponent, registerManifestRemotes } from './remotes';
 
@@ -36,18 +43,41 @@ function Screen({
 }
 
 // One accent hue per card, cycled; the label and an arrow carry the meaning, the hue only decorates.
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Admin',
+  'fleet-manager': 'Fleet manager',
+  sales: 'Sales',
+  accountant: 'Accountant',
+  'credit-officer': 'Credit officer',
+};
+
 const HUES = [274, 62, 330, 150, 235];
 
-function ModuleCards({ entries }: { entries: RemoteEntry[] }) {
+function ModuleCards({
+  entries,
+  counts,
+}: {
+  entries: RemoteEntry[];
+  counts: Record<string, number>;
+}) {
   return (
     <ul className="module-cards">
       {entries.map((e, n) => (
-        <li key={e.name} style={{ '--hue': HUES[n % HUES.length] } as CSSProperties}>
+        <li key={e.name} style={{ '--hue': HUES[n % HUES.length], '--i': n } as CSSProperties}>
           <Link to={e.route}>
             <span className="module-card-icon">
               <Icon name={e.icon} />
             </span>
             <span className="module-card-label">{e.label}</span>
+            {e.description && <span className="module-card-text">{e.description}</span>}
+            {e.count && counts[e.name] !== undefined && (
+              <span className="module-card-count">
+                <strong>
+                  <CountUp value={counts[e.name] ?? 0} />
+                </strong>{' '}
+                {e.count.label}
+              </span>
+            )}
             <span className="module-card-open">
               Open module <Icon name="arrow-right" />
             </span>
@@ -99,13 +129,19 @@ function remotePage(entry: RemoteEntry) {
 
 function Frame({
   home,
+  crumbs,
   end,
   links,
+  collapsed,
+  onToggle,
   children,
 }: {
   home: ReactNode;
+  crumbs?: ReactNode;
   end?: ReactNode;
   links?: ReactNode;
+  collapsed: boolean;
+  onToggle: () => void;
   children: ReactNode;
 }) {
   return (
@@ -124,10 +160,15 @@ function Frame({
       </a>
       <header aria-label="erp-lab">
         {home}
+        {crumbs}
         {end}
       </header>
-      <nav aria-label="Modules">
+      <nav aria-label="Modules" data-collapsed={collapsed || undefined}>
         <ul>{links}</ul>
+        <button type="button" className="nav-toggle" aria-expanded={!collapsed} onClick={onToggle}>
+          <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} />
+          <span className="nav-label">{collapsed ? 'Expand menu' : 'Collapse menu'}</span>
+        </button>
       </nav>
       <main id="main" tabIndex={-1}>
         {children}
@@ -140,14 +181,14 @@ function Frame({
 const isSafePath = (p: string | null): p is string =>
   !!p && /^\/(?![/\\])/.test(p) && !/[\t\r\n]/.test(p);
 
-function Pages({ entries }: { entries: RemoteEntry[] }) {
+function Pages({ entries, counts }: { entries: RemoteEntry[]; counts: Record<string, number> }) {
   const routes = useMemo(
     () => [
       {
         path: '/',
         element: entries.length ? (
           <Screen heading="Select a module">
-            <ModuleCards entries={entries} />
+            <ModuleCards entries={entries} counts={counts} />
           </Screen>
         ) : (
           <Screen heading="No modules installed" />
@@ -156,7 +197,7 @@ function Pages({ entries }: { entries: RemoteEntry[] }) {
       ...entries.map((e) => ({ path: `${e.route}/*`, element: remotePage(e) })),
       { path: '*', element: <Screen heading="Page not found" /> },
     ],
-    [entries],
+    [entries, counts],
   );
   return useRoutes(routes);
 }
@@ -166,6 +207,11 @@ function Layout() {
   const { status, user } = useUser();
   const navigate = useNavigate();
   const [entries, setEntries] = useState<RemoteEntry[] | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem('erp.nav.collapsed') === '1',
+  );
+  const { pathname } = useLocation();
   // The gateway marks the end of a login round trip (?login=ok|failed). Read once, then strip it from the address.
   const [marked] = useState(() => new URLSearchParams(location.search).has('login'));
   useEffect(() => {
@@ -207,8 +253,50 @@ function Layout() {
       cancelled = true;
     };
   }, [user, navigate]);
+  // Live counts for the home cards, from list endpoints the modules already serve. A failure shows no count.
+  useEffect(() => {
+    if (!entries) return;
+    let cancelled = false;
+    for (const e of entries) {
+      if (!e.count) continue;
+      apiFetch(e.count.url)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { total?: unknown } | null) => {
+          if (!cancelled && typeof d?.total === 'number') {
+            setCounts((c) => ({ ...c, [e.name]: d.total as number }));
+          }
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [entries]);
+  const current = entries?.find((e) => pathname === e.route || pathname.startsWith(`${e.route}/`));
   return (
     <Frame
+      collapsed={collapsed}
+      onToggle={() => {
+        localStorage.setItem('erp.nav.collapsed', collapsed ? '0' : '1');
+        setCollapsed(!collapsed);
+      }}
+      crumbs={
+        <nav aria-label="Breadcrumb" className="crumbs">
+          <ol>
+            <li>{current ? <Link to="/">Home</Link> : <span>Home</span>}</li>
+            {current && (
+              <li>
+                <Link
+                  to={current.route}
+                  {...(pathname === current.route && { 'aria-current': 'page' as const })}
+                >
+                  {current.label}
+                </Link>
+              </li>
+            )}
+          </ol>
+        </nav>
+      }
       home={
         <Link to="/">
           <Logo /> erp-lab
@@ -217,7 +305,18 @@ function Layout() {
       end={
         user && (
           <div className="user-menu">
-            <span>{user.name}</span>
+            <span className="avatar" aria-hidden="true">
+              {user.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join('')
+                .toUpperCase()}
+            </span>
+            <span className="user-name">{user.name}</span>
+            {user.roles[0] && (
+              <span className="role-chip">{ROLE_LABEL[user.roles[0]] ?? user.roles[0]}</span>
+            )}
             <button type="button" onClick={() => logout()}>
               <Icon name="sign-out" />
               Sign out
@@ -229,13 +328,13 @@ function Layout() {
         <li key={e.name}>
           <NavLink to={e.route}>
             <Icon name={e.icon} />
-            {e.label}
+            <span className="nav-label">{e.label}</span>
           </NavLink>
         </li>
       ))}
     >
       {entries ? (
-        <Pages entries={entries} />
+        <Pages entries={entries} counts={counts} />
       ) : failed ? (
         <Screen heading="Sign-in failed">
           <p className="state-error" role="alert">

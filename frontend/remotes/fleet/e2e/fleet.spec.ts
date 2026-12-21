@@ -67,7 +67,10 @@ async function fillForm(page: Page, model: string) {
 test('Opened from the shell', async ({ page }) => {
   await fixtures(page);
   await page.goto('/');
-  await page.getByRole('navigation').getByRole('link', { name: 'Fleet' }).click();
+  await page
+    .getByRole('navigation', { name: 'Modules' })
+    .getByRole('link', { name: 'Fleet' })
+    .click();
   await expect(page).toHaveURL('/fleet');
   const main = page.getByRole('main');
   await expect(main.getByRole('link', { name: vehicle.vin })).toBeVisible();

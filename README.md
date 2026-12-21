@@ -5,7 +5,9 @@
 A training ERP for a car-leasing company. It is a playground for Spring Boot 4 microservices and Module Federation 2
 microfrontends on a domain with real rules. It is not production software.
 
-![erp-lab home: one card per module](docs/screenshots/shell-home.png)
+![erp-lab dashboard: one glass card per module with a live count](docs/screenshots/shell-home.png)
+
+![Invoice list with its KPI strip](docs/screenshots/billing-list.png)
 
 ## Modules
 

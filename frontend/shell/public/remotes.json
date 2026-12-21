@@ -4,7 +4,12 @@
     "url": "http://localhost:3001/mf-manifest.json",
     "route": "/fleet",
     "label": "Fleet",
-    "icon": "car"
+    "icon": "car",
+    "description": "Vehicles, VINs, mileage and returns",
+    "count": {
+      "url": "/api/fleet/vehicles?size=1",
+      "label": "vehicles"
+    }
   },
   {
     "name": "customers",
@@ -12,7 +17,12 @@
     "route": "/customers",
     "label": "Customers",
     "icon": "users",
-    "roles": ["sales", "credit-officer", "accountant"]
+    "roles": ["sales", "credit-officer", "accountant"],
+    "description": "Customers, credit applications and scoring",
+    "count": {
+      "url": "/api/customers?size=1",
+      "label": "customers"
+    }
   },
   {
     "name": "contracts",
@@ -20,7 +30,12 @@
     "route": "/contracts",
     "label": "Contracts",
     "icon": "document",
-    "roles": ["sales", "credit-officer", "accountant"]
+    "roles": ["sales", "credit-officer", "accountant"],
+    "description": "Lease calculator, contracts and schedules",
+    "count": {
+      "url": "/api/contracts?size=1&status=SIGNED",
+      "label": "signed contracts"
+    }
   },
   {
     "name": "billing",
@@ -28,6 +43,11 @@
     "route": "/billing",
     "label": "Billing",
     "icon": "receipt",
-    "roles": ["sales", "credit-officer", "accountant"]
+    "roles": ["sales", "credit-officer", "accountant"],
+    "description": "Invoices, payments and late fees",
+    "count": {
+      "url": "/api/billing/invoices?size=1&status=OVERDUE",
+      "label": "overdue invoices"
+    }
   }
 ]

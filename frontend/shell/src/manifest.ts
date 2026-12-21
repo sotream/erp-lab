@@ -5,11 +5,25 @@ export type RemoteEntry = {
   label: string;
   roles?: string[];
   icon?: string;
+  description?: string;
+  // a same-origin list URL; the home card shows its `total` next to `label`
+  count?: { url: string; label: string };
 };
 
 const ROLES = ['admin', 'fleet-manager', 'sales', 'accountant', 'credit-officer'];
 
 const FIELDS = ['name', 'url', 'route', 'label'] as const;
+
+function isCount(c: unknown): c is NonNullable<RemoteEntry['count']> {
+  if (typeof c !== 'object' || c === null) return false;
+  const { url, label } = c as Record<string, unknown>;
+  return (
+    typeof url === 'string' &&
+    /^\/api\/(?![/\\])/.test(url) &&
+    typeof label === 'string' &&
+    label !== ''
+  );
+}
 
 function isValid(e: unknown): e is RemoteEntry {
   if (typeof e !== 'object' || e === null) return false;
@@ -19,8 +33,23 @@ function isValid(e: unknown): e is RemoteEntry {
     (r.route as string).startsWith('/') &&
     r.route !== '/' &&
     (r.roles === undefined ||
-      (Array.isArray(r.roles) && r.roles.every((x) => typeof x === 'string' && ROLES.includes(x))))
+      (Array.isArray(r.roles) &&
+        r.roles.every((x) => typeof x === 'string' && ROLES.includes(x)))) &&
+    (r.count === undefined || isCount(r.count))
   );
+}
+
+function toEntry(e: RemoteEntry): RemoteEntry {
+  return {
+    name: e.name,
+    url: e.url,
+    route: e.route,
+    label: e.label,
+    ...(e.roles && { roles: e.roles }),
+    ...(typeof e.icon === 'string' && { icon: e.icon }),
+    ...(typeof e.description === 'string' && { description: e.description }),
+    ...(e.count && { count: e.count }),
+  };
 }
 
 export async function loadManifest(url = '/remotes.json'): Promise<RemoteEntry[]> {
@@ -48,14 +77,7 @@ export async function loadManifest(url = '/remotes.json'): Promise<RemoteEntry[]
     } else {
       names.add(e.name);
       routes.add(e.route);
-      out.push({
-        name: e.name,
-        url: e.url,
-        route: e.route,
-        label: e.label,
-        ...(e.roles && { roles: e.roles }),
-        ...(typeof e.icon === 'string' && { icon: e.icon }),
-      });
+      out.push(toEntry(e));
     }
   }
   return out;

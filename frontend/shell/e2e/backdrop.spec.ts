@@ -66,7 +66,7 @@ async function computed(el: Locator) {
 
 async function expectGlass(el: Locator, maxAlpha = 0.5) {
   const s = await computed(el);
-  expect(s.blur).toContain('blur(24px)');
+  expect(s.blur).toContain('blur(18px)');
   expect(alpha(s.bg)).toBeLessThanOrEqual(maxAlpha);
   expect(s.radius).toBe('12px');
 }
@@ -125,9 +125,11 @@ test('Static', async ({ page }) => {
 test('Header and navigation are glass', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/');
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Fleet' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Modules' }).getByRole('link', { name: 'Fleet' }),
+  ).toBeVisible();
   await expectGlass(page.getByRole('banner'), 0.9);
-  await expectGlass(page.getByRole('navigation'), 0.9);
+  await expectGlass(page.getByRole('navigation', { name: 'Modules' }), 0.9);
 });
 
 test('Remote panels follow: Fleet table', async ({ page }) => {

@@ -161,7 +161,10 @@ test.describe('refused by the policy', () => {
     expect(
       await page.evaluate(() => (window as unknown as { __blocked: string[] }).__blocked),
     ).toEqual(expect.arrayContaining([expect.stringMatching(/^connect-src/)]));
-    await page.getByRole('navigation').getByRole('link', { name: 'Fleet' }).click();
+    await page
+      .getByRole('navigation', { name: 'Modules' })
+      .getByRole('link', { name: 'Fleet' })
+      .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Vehicles' })).toBeVisible();
   });
 });

@@ -134,7 +134,13 @@ async function openPaymentDialog(p) {
 }
 
 const screens = [
-  { name: 'shell-home', user: 'fleet', path: '/', ready: (p) => p.getByText('Select a module') },
+  {
+    name: 'shell-home',
+    user: 'accountant',
+    clock: true,
+    path: '/',
+    ready: (p) => p.getByText('Select a module'),
+  },
   // the VIN is a table cell; the detail page may repeat it, so first() keeps it strict-mode safe
   {
     name: 'fleet-list',
@@ -461,7 +467,10 @@ function contractsApi(route) {
     return route.fulfill({ json: contractSwapped });
   if (one) return route.fulfill({ status: 404, json: { title: 'Not found' } });
   const row = { ...draft, schedule: undefined };
-  return route.fulfill({ json: { items: [row], page: 0, size: 20, total: 1 } });
+  const rows = [row].filter(
+    (r) => !url.searchParams.get('status') || r.status === url.searchParams.get('status'),
+  );
+  return route.fulfill({ json: { items: rows, page: 0, size: 20, total: rows.length } });
 }
 
 function billingApi(route) {

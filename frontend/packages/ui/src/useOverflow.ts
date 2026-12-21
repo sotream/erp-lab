@@ -5,7 +5,8 @@ export function useOverflow(ref: RefObject<HTMLElement | null>): boolean {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const check = () => setOverflow(el.scrollWidth > el.clientWidth);
+    const check = () =>
+      setOverflow(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
     check();
     if (typeof ResizeObserver === 'undefined') return; // e.g. jsdom: measure once
     const ro = new ResizeObserver(check);

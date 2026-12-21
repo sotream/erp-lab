@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@erp/icons';
-import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listContracts, type Contract, type Page } from './api';
 import { STATUS_LABEL, TONE } from './format';
+import Kpis from './Kpis';
 
 type Result = { key: string; data: Page<Contract> | null };
 
@@ -12,6 +13,7 @@ const HEADS = ['Customer', 'Vehicle', 'Monthly payment', 'Status'];
 function Message({ children, alert }: { children: ReactNode; alert?: boolean }) {
   return (
     <div className="contracts-panel contracts-message" role={alert ? 'alert' : undefined}>
+      {!alert && <EmptyArt />}
       {children}
     </div>
   );
@@ -129,6 +131,7 @@ export default function List() {
             Loading contracts…
           </p>
         )}
+        {data && <Kpis data={data} />}
         <TableRegion prefix="contracts" caption="Contracts" busy={!data}>
           <thead>
             <tr>

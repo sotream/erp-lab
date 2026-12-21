@@ -55,7 +55,18 @@ const controlOnDialog = () => dialog().map((d) => composite(color('--control'), 
 const surfaces: Record<string, { bgs: () => ReturnType<typeof color>[]; text: string[] }> = {
   'glass (brightest and darkest field, with sheen)': {
     bgs: glass,
-    text: ['ink', 'ink-2', 'muted', 'accent', 'accent-hi', 'accent-2', 'dusk'],
+    text: [
+      'ink',
+      'ink-2',
+      'muted',
+      'accent',
+      'accent-hi',
+      'accent-2',
+      'dusk',
+      'grad-a',
+      'grad-b',
+      'amber',
+    ],
   },
   'control over glass': {
     bgs: controlOnGlass,
@@ -63,7 +74,7 @@ const surfaces: Record<string, { bgs: () => ReturnType<typeof color>[]; text: st
   },
   'sticky header and nav glass over what scrolls under it': {
     bgs: stickyGlass,
-    text: ['ink', 'ink-2', 'accent-hi', 'accent-2'],
+    text: ['ink', 'ink-2', 'accent-hi', 'accent-2', 'grad-a', 'grad-b'],
   },
   'dialog surface over its backdrop': {
     bgs: dialog,
@@ -78,6 +89,8 @@ const surfaces: Record<string, { bgs: () => ReturnType<typeof color>[]; text: st
   'day surface (fog)': { bgs: () => [color('--color-fog')], text: ['day-ink', 'day-muted'] },
   'accent fill': { bgs: () => [color('--color-accent')], text: ['accent-ink'] },
   'accent-hi fill': { bgs: () => [color('--color-accent-hi')], text: ['accent-ink'] },
+  'gradient stop a (button fill)': { bgs: () => [color('--color-grad-a')], text: ['accent-ink'] },
+  'gradient stop b (button fill)': { bgs: () => [color('--color-grad-b')], text: ['accent-ink'] },
   'disabled control fill over glass': { bgs: controlOnGlass, text: ['ink-disabled'] },
 };
 

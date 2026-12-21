@@ -32,14 +32,14 @@ test('Home page', async ({ page }) => {
     'href',
     '/',
   );
-  await expect(page.getByRole('navigation')).toBeAttached();
+  await expect(page.getByRole('navigation', { name: 'Modules' })).toBeAttached();
   await expect(page.getByRole('main')).toBeVisible();
 });
 
 test('Manifest changed without rebuild', async ({ page }) => {
   await manifest(page, [fleet]);
   await page.goto('/');
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', { name: 'Modules' });
   await expect(nav.getByRole('link', { name: 'Fleet' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Billing' })).toHaveCount(0);
   await page.unroute('**/remotes.json');
@@ -55,7 +55,9 @@ test('Remote URL unreachable', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Module unavailable' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Fleet could not be loaded');
   await expect(page.getByRole('banner')).toBeVisible();
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Fleet' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Modules' }).getByRole('link', { name: 'Fleet' }),
+  ).toBeVisible();
 });
 
 test('Navigate away from a failed remote', async ({ page }) => {
@@ -96,7 +98,7 @@ test('Unknown route', async ({ page }) => {
   await manifest(page, [fleet]);
   await page.goto('/no-such-page');
   await expect(page.getByText('Page not found')).toBeVisible();
-  await expect(page.getByRole('navigation')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Modules' })).toBeVisible();
 });
 
 const accountantOnly = { ...billing, roles: ['accountant'] };
@@ -198,7 +200,7 @@ test('Module hidden by role', async ({ page }) => {
   await manifest(page, [fleet, accountantOnly]);
   await page.goto('/billing');
   await expect(page.getByText('Page not found')).toBeVisible();
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', { name: 'Modules' });
   await expect(nav.getByRole('link', { name: 'Fleet' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Billing' })).toHaveCount(0);
 });
@@ -208,7 +210,9 @@ test('Admin sees everything', async ({ page }) => {
   await manifest(page, [fleet, accountantOnly]);
   await page.goto('/');
   await expect(page.getByRole('banner').getByText('admin', { exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Billing' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Modules' }).getByRole('link', { name: 'Billing' }),
+  ).toBeVisible();
   await page.goto('/billing');
   await expect(page.getByText('Page not found')).toHaveCount(0);
 });
@@ -223,7 +227,7 @@ test('Customers entry in the real manifest is role-filtered', async ({ page, req
     roles: ['sales', 'credit-officer', 'accountant'],
   });
   const real = [fleet, customers];
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', { name: 'Modules' });
   await manifest(page, real); // fleet-manager from beforeEach
   await page.goto('/');
   await expect(nav.getByRole('link', { name: 'Fleet' })).toBeVisible();
@@ -243,7 +247,7 @@ test('Contracts entry in the real manifest is role-filtered', async ({ page, req
     icon: 'document',
     roles: ['sales', 'credit-officer', 'accountant'],
   });
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', { name: 'Modules' });
   await manifest(page, [fleet, contracts]); // fleet-manager from beforeEach
   await page.goto('/');
   await expect(nav.getByRole('link', { name: 'Fleet' })).toBeVisible();
@@ -264,7 +268,7 @@ test('Billing entry in the real manifest is role-filtered', async ({ page, reque
     icon: 'receipt',
     roles: ['sales', 'credit-officer', 'accountant'],
   });
-  const nav = page.getByRole('navigation');
+  const nav = page.getByRole('navigation', { name: 'Modules' });
   await manifest(page, [fleet, real]); // fleet-manager from beforeEach
   await page.goto('/');
   await expect(nav.getByRole('link', { name: 'Fleet' })).toBeVisible();

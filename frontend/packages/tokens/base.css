@@ -413,6 +413,370 @@ main > h1::after {
   height: 3px;
   margin-top: var(--space-xs);
   content: '';
-  background: linear-gradient(90deg, var(--color-accent), var(--color-dusk));
+  background: var(--grad-accent);
   border-radius: var(--radius-pill);
+}
+
+/* ---- Round 2: premium glass layer. Shared by the shell and every remote through the class-name suffixes. ---- */
+
+/* Focus glow: the two-ring pair stays; a soft halo is added on top. */
+:focus-visible {
+  box-shadow:
+    0 0 0 4px var(--color-focus-outer),
+    var(--glow-focus);
+}
+
+/* Glass panes: a 1px translucent edge, an inner highlight and a lift shadow. */
+:root [class$='-panel'],
+:root [class$='-bar']:not(.ui-seg-bar),
+:root [class$='-pager'],
+:root [class$='-table-wrap'],
+:root [class$='-error-box'] {
+  border: 1px solid var(--glass-edge);
+}
+:root [class$='-table-wrap'] {
+  max-height: min(72dvh, 52rem);
+  overflow: auto;
+}
+
+/* Buttons: gradient primary, glass secondary, pressed state, halo on hover. */
+:root [class*='-button'] {
+  border-color: var(--glass-edge);
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+:root [class*='-button']:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-light) 10%, var(--control));
+  border-color: color-mix(in oklab, var(--color-accent-hi) 55%, transparent);
+}
+:root [class*='-button']:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+:root [class*='-button-primary'] {
+  isolation: isolate;
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  /* axe cannot measure a gradient: the solid stop sits on the element, the gradient on ::before */
+  background: var(--color-grad-a);
+  border-color: transparent;
+}
+:root [class*='-button-primary']::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: var(--grad-accent);
+  border-radius: inherit;
+}
+:root [class*='-button-primary']:hover:not(:disabled) {
+  background: var(--color-grad-a);
+  border-color: transparent;
+  box-shadow: var(--glow-accent);
+  transform: translateY(-1px);
+}
+:root [class*='-button-primary']:active:not(:disabled) {
+  background: var(--color-grad-a);
+  box-shadow: none;
+  transform: translateY(1px) scale(0.98);
+}
+:root [class*='-button-primary']:disabled {
+  background: var(--control);
+}
+:root [class*='-button-primary']:disabled::before {
+  display: none;
+}
+:root [class*='-control']:focus-visible,
+:root [class*='-button']:focus-visible {
+  box-shadow:
+    0 0 0 4px var(--color-focus-outer),
+    var(--glow-focus);
+}
+
+/* Tables: sticky tinted header, quiet rules, a hover highlight with an accent edge, no zebra. */
+:root [class$='-table'] thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  background: color-mix(in oklab, var(--color-paper-3) 82%, var(--color-accent) 18%);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root [class$='-table'] tbody tr {
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+:root [class$='-table'] tbody tr:hover {
+  background: color-mix(in oklab, var(--color-accent) 11%, transparent);
+}
+:root [class$='-table'] td {
+  border-bottom-color: color-mix(in oklab, var(--color-light) 8%, transparent);
+}
+:root [class$='-table'] td.fleet-num,
+:root [class$='-table'] td[class$='-num'] {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Skeleton shimmer: a light band slides across (transform only). */
+:root [class$='-skeleton'] {
+  position: relative;
+  overflow: hidden;
+  animation: none;
+  background: color-mix(in oklab, var(--color-light) 9%, transparent);
+}
+:root [class$='-skeleton']::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, oklch(100% 0 0 / 0.14), transparent);
+  transform: translateX(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root [class$='-skeleton']::after {
+    animation: ui-shimmer 1.4s var(--ease-in-out) infinite;
+  }
+}
+@keyframes ui-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Dialogs and sheets as glass: frosted backdrop, lit edge, gradient rim. */
+.ui-dialog::backdrop {
+  background: color-mix(in oklab, var(--color-shade) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.ui-dialog-frame {
+  background: var(--glass-sheen), var(--color-paper-2);
+  border-color: var(--glass-edge);
+  box-shadow:
+    var(--glass-hi),
+    0 0 0 1px oklch(80% 0.1 250 / 0.12),
+    var(--shadow-lift);
+}
+.ui-dialog-actions {
+  background: var(--color-paper-2);
+}
+
+/* Empty and info messages: illustration slot. */
+.ui-empty-art {
+  width: 7.5rem;
+  height: auto;
+}
+
+/* KPI strip: figure cards above a list. */
+.ui-kpis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+}
+.ui-kpi {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+}
+.ui-kpi {
+  grid-column: span 3;
+}
+.ui-kpi[data-wide] {
+  grid-column: span 6;
+}
+@media (max-width: 70rem) {
+  .ui-kpi {
+    grid-column: span 6;
+  }
+  .ui-kpi[data-wide] {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 40rem) {
+  .ui-kpi {
+    grid-column: span 12;
+  }
+}
+.ui-kpi::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  content: '';
+  background: var(--grad-accent);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  opacity: 0.8;
+}
+.ui-kpi dt {
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ui-kpi dd {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+.ui-kpi-value {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-grad-b);
+}
+.ui-kpi-note {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.ui-kpi-chip {
+  width: fit-content;
+}
+.ui-spark {
+  width: 100%;
+  height: 1.75rem;
+}
+.ui-spark-line {
+  fill: none;
+  stroke: var(--color-grad-b);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ui-spark-area {
+  fill: var(--color-grad-a);
+  opacity: 0.16;
+}
+.ui-seg {
+  display: grid;
+  gap: var(--space-xs);
+}
+.ui-seg-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-light) 8%, transparent);
+}
+.ui-seg-bar span {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--tone, var(--tone-neutral));
+}
+.ui-seg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.ui-seg-legend li::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-2xs);
+  content: '';
+  background: var(--tone, var(--tone-neutral));
+  border-radius: 2px;
+}
+.ui-seg-legend b {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+:is(.ui-seg-bar span, .ui-seg-legend li)[data-tone='success'] {
+  --tone: var(--tone-success);
+}
+:is(.ui-seg-bar span, .ui-seg-legend li)[data-tone='warning'] {
+  --tone: var(--tone-warning);
+}
+:is(.ui-seg-bar span, .ui-seg-legend li)[data-tone='danger'] {
+  --tone: var(--tone-danger);
+}
+:is(.ui-seg-bar span, .ui-seg-legend li)[data-tone='info'] {
+  --tone: var(--tone-info);
+}
+:is(.ui-seg-bar span, .ui-seg-legend li)[data-tone='accent'] {
+  --tone: var(--tone-accent);
+}
+
+/* Messages: centred illustration layout. */
+:root [class$='-message']:not([role='alert']) {
+  justify-items: center;
+  text-align: center;
+  border-left: 0;
+  background: var(--glass-sheen), var(--glass);
+}
+
+/* Motion: staggered entrance (transform and opacity only), route fade, all off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-kpi {
+    animation: ui-rise var(--dur-long) var(--ease-out) backwards;
+  }
+  .ui-kpi:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .ui-kpi:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .ui-kpi:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  main > * {
+    animation: ui-route-in var(--dur-short) var(--ease-out) backwards;
+  }
+  :root [class$='-table'] tbody tr:nth-child(n + 6) {
+    animation-delay: 200ms;
+  }
+  :root [class$='-table'] tbody tr:nth-child(n + 8) {
+    animation-delay: 240ms;
+  }
+}
+@keyframes ui-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ui-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* No frosted blur for people who ask the system for less transparency: panes turn solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: oklch(26% 0.02 268);
+    --glass-bar: oklch(24% 0.02 268);
+  }
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body::before {
+    display: none;
+  }
 }

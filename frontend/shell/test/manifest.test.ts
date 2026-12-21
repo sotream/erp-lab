@@ -80,3 +80,18 @@ it.each(['sales', 'credit-officer', 'fleet-manager', 'accountant', 'admin'])(
     expect(await loadManifest('/remotes.json')).toEqual([{ ...fleet, roles: [role] }]);
   },
 );
+
+it('Home card fields: description and a same-origin count are kept', async () => {
+  const entry = {
+    ...fleet,
+    description: 'Vehicles',
+    count: { url: '/api/fleet/vehicles?size=1', label: 'vehicles' },
+  };
+  mockFetch([entry]);
+  expect(await loadManifest('/remotes.json')).toEqual([entry]);
+});
+
+it('A count that leaves the app is dropped with its entry', async () => {
+  mockFetch([{ ...fleet, count: { url: '//evil.example/x', label: 'x' } }]);
+  expect(await loadManifest('/remotes.json')).toEqual([]);
+});

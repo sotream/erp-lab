@@ -30,6 +30,14 @@ and the focus rings are in [ADR 0007](adr/0007-contrast-floor-screen-titles-focu
 - Statuses use the shared `Badge` (`@erp/ui`): the status text is the content, a shape marker backs up the colour
   (dot, diamond, square, triangle, ring), and text over the tint reaches 5:1 (`contrast.test.ts`). Row edges and card
   hues only decorate.
+- Gradient fills (primary buttons, the active nav pill, the avatar) keep a solid `--color-grad-a` on the element and
+  paint the gradient on a `::before` layer, so axe can measure the text. `--color-accent-ink` is tested at 5:1 on
+  both gradient stops.
+- KPI strips are a `dl`: the label is the term, the number the definition. The count-up number is one text node that
+  reaches its final value within 600 ms (no live region, no hidden duplicate: axe cannot measure text under one). A segment bar names and counts every segment in text; the sparkline is
+  decoration.
+- Motion animates transform and opacity and stops under `prefers-reduced-motion`. Under
+  `prefers-reduced-transparency` panes are opaque and unblurred.
 
 **Screen readers**
 
