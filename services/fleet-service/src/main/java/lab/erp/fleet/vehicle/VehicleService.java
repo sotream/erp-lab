@@ -34,7 +34,7 @@ class VehicleService {
             return repo.saveAndFlush(new Vehicle(newId(), r, clock.instant()));
         } catch (DataIntegrityViolationException e) {
             if (!(e.getCause() instanceof ConstraintViolationException c) || !"23505".equals(c.getSQLState())
-                    || !"vehicle_vin_key".equals(c.getConstraintName())) {
+                    || !"vehicle_tenant_vin_key".equals(c.getConstraintName())) {
                 throw e;
             }
             throw problem(HttpStatus.CONFLICT, "A vehicle with VIN " + r.vin() + " is already registered");

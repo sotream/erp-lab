@@ -129,7 +129,7 @@ scripts/infra.sh reset    # also deletes the data
 Users belong to one tenant: "Acme Leasing" (`acme`, the five users above) or "Beta Fleet" (`beta`, the `beta-*` users).
 The tenant is a `tenant_id` user attribute in Keycloak, sent as a token claim. The gateway checks it on every `/api`
 call (403 if missing or unknown), shows it in `/api/me` and the shell, and passes it to services as `X-Tenant-Id`.
-Data isolation per tenant comes in later phases. See [ADR 0023](docs/adr/0023-tenant-model.md).
+fleet-service isolates data per tenant with Postgres row-level security; the other services follow. See [ADR 0023](docs/adr/0023-tenant-model.md) and [ADR 0024](docs/adr/0024-tenant-data-isolation.md).
 
 ## Docs
 
@@ -166,6 +166,7 @@ Decisions that outlive one change, in [`docs/adr/`](docs/adr/):
 - [0021: Swap price band on the lease price](docs/adr/0021-swap-price-band-on-lease-price.md)
 - [0022: Vehicle buyout](docs/adr/0022-vehicle-buyout.md)
 - [0023: Tenant model](docs/adr/0023-tenant-model.md)
+- [0024: Tenant data isolation](docs/adr/0024-tenant-data-isolation.md)
 
 ## How work is done
 

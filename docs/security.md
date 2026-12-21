@@ -63,6 +63,15 @@ blank or unknown tenant gets `403` `application/problem+json` and nothing reache
 `tenant: {id, name}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
 starting another login. Known tenants are `erp.tenancy.tenants` in the gateway config.
 
+### Tenant isolation in a service
+
+A service reads `tenant_id` itself from the access token ([ADR 0024](adr/0024-tenant-data-isolation.md)): `TenantFilter` from
+`services/tenancy` answers 403 for a missing or malformed claim, and never reads `X-Tenant-Id`. The service's database
+login owns nothing, every tenant table has `tenant_id` and a forced row-level-security policy, and each transaction
+sets `app.tenant_id`, so a query sees only its tenant's rows even if the code forgets a `where`. A request with no
+tenant sees no rows. fleet-service does this today; customer, contract and billing follow. Their service-to-service
+calls keep working only for tenant `acme` until messages carry the tenant.
+
 ## Roles
 
 Five realm roles: `sales`, `credit-officer`, `fleet-manager`, `accountant`, `admin`. `admin` may do everything the others may. Services read the roles from `realm_access.roles` in the access token. The gateway reads the same claim from the ID token for `/api/me`. Keycloak's own roles (`default-roles-*`, `offline_access`, `uma_authorization`) are ignored.

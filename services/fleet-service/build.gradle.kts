@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     implementation(project(":services:messaging"))
+    implementation(project(":services:tenancy"))
     runtimeOnly(libs.postgresql)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.postgresql)

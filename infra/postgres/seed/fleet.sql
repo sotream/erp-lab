@@ -1,4 +1,6 @@
--- Demo vehicles (scripts/infra.sh seed). V1 columns only; idempotent by fixed id, vin unique index also skips.
+-- Demo vehicles (scripts/infra.sh seed), tenant acme. V1 columns only; idempotent by fixed id, vin unique index also skips.
+-- tenant_id takes its default from this setting (V9); the superuser running the seed skips row-level security
+select set_config('app.tenant_id', 'acme', false);
 insert into vehicle (id, vin, make, model, year, list_price, mileage_km, status, version, created_at) values
   ('5eed0000-0000-4000-8000-000000000001', 'SEED0000000000001', 'Volkswagen',    'Golf',     2024, 32990.00,     0, 'IN_STOCK',   0, '2026-01-01T00:00:00Z'),
   ('5eed0000-0000-4000-8000-000000000002', 'SEED0000000000002', 'Skoda',         'Octavia',  2024, 29900.00,   120, 'IN_STOCK',   0, '2026-01-01T00:00:00Z'),

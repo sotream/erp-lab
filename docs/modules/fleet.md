@@ -85,6 +85,12 @@ SWAP=<id from the response above>
 curl -b "$JAR" http://localhost:3000/api/fleet/swaps/$SWAP
 ```
 
+## Tenants
+
+Vehicles, returns and swaps belong to the tenant in the caller's token (ADR [0023](../adr/0023-tenant-model.md),
+[0024](../adr/0024-tenant-data-isolation.md)). Another tenant's vehicle is a 404, a VIN is unique per tenant, and a token
+without a valid `tenant_id` gets 403. Kafka commands run as the default tenant `acme` until messages carry a tenant.
+
 ## Rules
 
 - **VIN**: 17 characters of `A-H J-N P R-Z 0-9` (no I, O, Q). The service trims it and upper-cases it. The check digit is not validated. A VIN is registered once, whatever the status of the existing vehicle.
