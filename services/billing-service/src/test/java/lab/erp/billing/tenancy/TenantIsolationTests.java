@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 class TenantIsolationTests {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
-    static final String[] TABLES = X;
+    static final String[] TABLES = {"credit_note", "credit_balance", "late_fee", "invoice_payment", "invoice_damage", "invoice"};
 
     @org.springframework.test.context.DynamicPropertySource
     static void props(org.springframework.test.context.DynamicPropertyRegistry r) {

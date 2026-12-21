@@ -46,6 +46,9 @@ class SwapInvoiceMigrationTest {
             pg.start();
             var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
             var jdbc = new JdbcTemplate(ds);
+            // V11 (tenant isolation) grants to the system login and fills tenant_id from the session setting
+            jdbc.execute("create role billing_sys");
+            jdbc.execute("alter database " + pg.getDatabaseName() + " set app.tenant_id = 'acme'");
             flyway(ds, "8").migrate();
             UUID contract = UUID.randomUUID(), inst = UUID.randomUUID(), fin = UUID.randomUUID();
             FinalInvoiceMigrationTest.insert(jdbc, inst, contract, "INSTALLMENT", 1, 48, "316.67");
