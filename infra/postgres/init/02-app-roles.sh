@@ -24,4 +24,19 @@ select format('grant usage, select on all sequences in schema public to %I', :'r
 select format('alter default privileges for role %I in schema public grant select, insert, update, delete on tables to %I', :'owner', :'role') \gexec
 select format('alter default privileges for role %I in schema public grant usage, select on sequences to %I', :'owner', :'role') \gexec
 SQL
+
+  # ADR 0025: a cross-tenant login for gauges and the outbox relay. It owns nothing and gets no default privileges:
+  # the service's migrations grant it what it may read or change, and add the row-level-security policies for it.
+  sysvar="$(echo "$svc" | tr a-z A-Z)_SYS_DB_PASSWORD"
+  if [[ -n "${!sysvar:-}" ]]; then
+    psql -v ON_ERROR_STOP=1 -q -U "$su" -d postgres -v pw="${!sysvar}" -v role="${svc}_sys" -v db="$svc" <<'SQL'
+select format('create role %I login password %L', :'role', :'pw')
+  where not exists (select from pg_roles where rolname = :'role') \gexec
+select format('alter role %I password %L', :'role', :'pw') \gexec
+select format('grant connect on database %I to %I', :'db', :'role') \gexec
+SQL
+    psql -v ON_ERROR_STOP=1 -q -U "$su" -d "$svc" -v role="${svc}_sys" <<'SQL'
+select format('grant usage on schema public to %I', :'role') \gexec
+SQL
+  fi
 done

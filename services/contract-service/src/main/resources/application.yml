@@ -6,12 +6,16 @@ spring:
   datasource:
     # CONTRACT_DB_URL: JDBC URL; defaults to the local Postgres (POSTGRES_PORT, default 5432)
     url: ${CONTRACT_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/contract}
-    # CONTRACT_DB_USER: database user
-    username: ${CONTRACT_DB_USER:contract}
-    # CONTRACT_DB_PASSWORD: database password (see .env.example)
-    password: ${CONTRACT_DB_PASSWORD:}
+    # The service connects as a role that owns nothing, so row-level security applies (ADR 0024).
+    # CONTRACT_APP_DB_USER / CONTRACT_APP_DB_PASSWORD: that login (see .env.example)
+    username: ${CONTRACT_APP_DB_USER:contract_app}
+    password: ${CONTRACT_APP_DB_PASSWORD:}
   flyway:
     enabled: true
+    # Migrations run as the schema owner (the database owner), which cannot be the service's own login.
+    url: ${spring.datasource.url}
+    user: ${CONTRACT_DB_USER:contract}
+    password: ${CONTRACT_DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -58,6 +62,14 @@ customer-service:
   url: ${CUSTOMER_SERVICE_URL:http://localhost:8082}
 
 erp:
+  tenancy:
+    # Messages carry no tenant yet; consumers run as this one until the event envelope has tenantId (ADR 0024).
+    default-tenant: acme
+    # Cross-tenant reads (gauges): a login that owns nothing, with policies only where needed (ADR 0025).
+    sys:
+      url: ${spring.datasource.url}
+      username: ${CONTRACT_SYS_DB_USER:contract_sys}
+      password: ${CONTRACT_SYS_DB_PASSWORD:}
   contracts:
     # CONTRACT_ANNUAL_RATE: annual interest rate as a fraction, 0 <= rate < 1, at most 4 decimals
     annual-rate: ${CONTRACT_ANNUAL_RATE:0.0590}

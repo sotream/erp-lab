@@ -42,6 +42,9 @@ class ContractBuyoutMigrationTest {
             pg.start();
             var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
             var jdbc = new JdbcTemplate(ds);
+            // V8 (tenant isolation) grants to the system login and fills tenant_id from the session setting
+            jdbc.execute("create role contract_sys");
+            jdbc.execute("alter database " + pg.getDatabaseName() + " set app.tenant_id = 'acme'");
             flyway(ds, "6").migrate();
             UUID signed = insert(jdbc, "SIGNED", "", "");
             UUID returned = insert(jdbc, "CLOSED", ", return_id, returned_at, closed_at, final_invoice_id",

@@ -2,6 +2,7 @@ package lab.erp.contract.contract;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.TenantId;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -14,6 +15,10 @@ class ContractVehicleSwap {
 
     @Id
     UUID swapId;
+
+    /** Filled and filtered by Hibernate from the tenant context; row-level security is the backstop (ADR 0024). */
+    @TenantId
+    String tenantId;
 
     UUID contractId;
     UUID oldVehicleId;

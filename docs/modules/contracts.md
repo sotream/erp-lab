@@ -2,6 +2,14 @@
 
 Contracts prices leases, keeps draft contracts and signs them (the contract-signing saga). It is a Spring service (`services/contract-service`, package `lab.erp.contract`, database `contract`, port 8083). The remote is `frontend/remotes/contracts`. This page covers the calculator, draft contracts and signing.
 
+
+## Tenants
+
+Contracts, schedules and swap history belong to the tenant in the caller's token ([ADR 0023](../adr/0023-tenant-model.md),
+[ADR 0024](../adr/0024-tenant-data-isolation.md)). Another tenant's contract is a 404 and a token without a valid
+`tenant_id` gets 403. The calls to Customers forward the caller's token, so they run in the same tenant. Kafka events run
+as the default tenant `acme` until messages carry a tenant. The saga gauges (`erp_saga_contracts`) count all tenants
+through the `contract_sys` login, which can only read `contract` ([ADR 0025](../adr/0025-system-login.md)).
 ## Calculator API
 
 All paths go through the gateway (route `contracts`: `/api/contracts/**` and `/api/quotes` go to `contract-service`). Errors are `application/problem+json` with `errors: [{field, message}]`; wrong types and formats are 422 too. Quoting needs `sales`, `credit-officer`, `accountant` or `admin`: other roles get 403, a missing token 401, both before validation.
