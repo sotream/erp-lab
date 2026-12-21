@@ -1,5 +1,7 @@
 -- Demo customers (scripts/infra.sh seed). Derived keys are ASCII literals computed as Customer.java does
 -- (lower-cased email, last+first name, company name; registration without spaces, upper-cased).
+-- tenant_id takes its default from this setting (V3); the superuser running the seed skips row-level security
+select set_config('app.tenant_id', 'acme', false);
 insert into customer (id, kind, first_name, last_name, date_of_birth, company_name, registration_number,
                       registration_key, email, email_key, sort_name, registered_at, version) values
   ('5eed0000-0000-4000-8000-0000000000c1', 'PERSON', 'Anna', 'Becker', '1988-03-14', null, null, null,
