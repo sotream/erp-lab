@@ -4,6 +4,8 @@ import lab.erp.contract.messaging.MessagingConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import lab.erp.tenancy.TenantContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -17,10 +19,12 @@ class BillingEventListener {
 
     private final JsonMapper json;
     private final ReplyEventHandler handler;
+    private final String defaultTenant;
 
-    BillingEventListener(JsonMapper json, ReplyEventHandler handler) {
+    BillingEventListener(JsonMapper json, ReplyEventHandler handler, @Value("${erp.tenancy.default-tenant}") String defaultTenant) {
         this.json = json;
         this.handler = handler;
+        this.defaultTenant = defaultTenant;
     }
 
     @KafkaListener(topics = MessagingConfig.BILLING_EVENTS)
@@ -30,7 +34,8 @@ class BillingEventListener {
             log.warn("Skipping malformed message {}-{}@{}", record.topic(), record.partition(), record.offset());
             return;
         }
-        handler.handle(event);
+        // ponytail: messages carry no tenant yet, so they run as the default tenant (ADR 0024, replaced by tenant-events)
+        TenantContext.runAs(defaultTenant, () -> handler.handle(event));
     }
 
     private ReplyEvent parse(String value) {

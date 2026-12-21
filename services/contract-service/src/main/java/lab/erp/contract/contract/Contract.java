@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.TenantId;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
@@ -24,6 +25,10 @@ class Contract {
 
     @Id
     UUID id;
+
+    /** Filled and filtered by Hibernate from the tenant context; row-level security is the backstop (ADR 0024). */
+    @TenantId
+    String tenantId;
 
     UUID applicationId;
     UUID customerId;
