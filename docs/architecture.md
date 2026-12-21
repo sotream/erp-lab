@@ -117,17 +117,22 @@ openspec/    specs and changes
 ## Frontend packages
 
 **Look.** `@erp/tokens` defines the ground and the glass. The shell draws nine blurred fields (`--field-a/-b/-c`:
-periwinkle, apricot, lilac) on a fixed `body::before` layer over a plain gradient, with no lines and no motion.
+periwinkle, apricot, lilac) on a fixed `body::before` layer over a plain gradient, with no lines; the layer drifts slowly (transform only, off for reduced motion).
 Panels (header, nav, module panels and table wrappers) are glass: `--glass` (alpha 0.48) with `--glass-sheen`,
-`--glass-blur` (24px), the lit edge `--glass-hi`, radius `--radius-card` (12px). Form controls use the nearly opaque
+`--glass-blur` (18px), the lit edge `--glass-hi`, radius `--radius-card` (12px). Form controls use the nearly opaque
 `--control` and `--radius-inner` (6px), so text in them stays readable. A Vitest check in the tokens package keeps
 `--color-ink` and `--color-muted` at 4.6:1 on the worst field-and-glass blend.
 
-**Typeface.** The UI uses Inter 4.1 (one variable WOFF2, OFL 1.1). The files live in
+**Typeface.** Body text and tables use Inter 4.1, headings and big numbers use Sora (display face, Latin subset, both variable WOFF2, OFL 1.1). The files live in
 `frontend/packages/tokens/fonts/`, with `SOURCE.md` recording the release and the SHA-256 of each file. Every app
 loads it through `@erp/tokens/fonts.css`, so the file is served from that app's own origin; inside the shell the
 remotes use the shell's copy. `font-feature-settings: 'ss02'` is set on `body` for the whole UI (slashed zero, serifed
 capital I, tailed l), and form controls inherit it.
+
+**Gradient and motion.** `--grad-accent` (electric indigo to cyan) marks primary buttons, the active nav pill and the avatar;
+KPI numbers use `--color-grad-b`; `--color-amber` is the warm highlight. The shell home reads `description` and `count` from `remotes.json`
+for its cards. List screens show a KPI strip (`Kpi`, `KpiStrip`, `SegmentBar` in `@erp/ui`) computed from the page
+they already loaded.
 
 `@erp/icons` (`frontend/packages/icons`) is the shared inline-SVG icon set (24px grid, 1.75px stroke, current text
 colour). Add `"@erp/icons": "workspace:*"` and render `<Icon name="plus" />`; names are listed in `iconNames`. Icons
