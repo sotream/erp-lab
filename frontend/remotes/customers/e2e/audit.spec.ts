@@ -188,7 +188,7 @@ const CUSTOMER = /\/api\/customers\/[0-9a-f-]{36}$/;
 const APPLICATIONS = /\/api\/applications(\?.*)?$/;
 const APPLICATION = /\/api\/applications\/[0-9a-f-]{36}$/;
 const VEHICLES = /\/api\/fleet\/vehicles/;
-const h1 = (page: Page, name?: string) =>
+const h1 = (page: Page, name?: string | RegExp) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 const inDialog = (page: Page, name: string) =>
   page.getByRole('dialog').getByRole('button', { name, exact: true });
@@ -939,7 +939,7 @@ test('Current page in the navigation @audit', async ({ page }) => {
 test('From the shell into a module @audit', async ({ page }) => {
   await stub(page);
   await page.goto('/');
-  await expect(h1(page, 'Select a module')).toBeVisible();
+  await expect(h1(page, /^Good (morning|afternoon|evening), /)).toBeVisible();
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Customers' })
