@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.TenantId;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
@@ -20,6 +21,10 @@ class Application {
 
     @Id
     UUID id;
+
+    /** Filled and filtered by Hibernate from the tenant context; row-level security is the backstop (ADR 0024). */
+    @TenantId
+    String tenantId;
 
     UUID customerId;
     UUID vehicleId;
