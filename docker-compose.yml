@@ -71,7 +71,7 @@ services:
       start_period: 70s
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4
     command: start-dev --import-realm
     # loopback only: the admin console lives on this port, the app origin serves just the allowlisted /auth paths
     ports: ["127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"]
