@@ -25,15 +25,15 @@ public class TestcontainersConfiguration {
     }
 
     @Bean
-    DynamicPropertyRegistrar postgresRoles(PostgreSQLContainer postgres) {
+    DynamicPropertyRegistrar postgresRoles(PostgreSQLContainer db) {
         return registry -> {
-            registry.add("spring.datasource.url", postgres::getJdbcUrl);
+            registry.add("spring.datasource.url", db::getJdbcUrl);
             registry.add("spring.datasource.username", () -> "contract_app");
             registry.add("spring.datasource.password", () -> "app");
-            registry.add("spring.flyway.url", postgres::getJdbcUrl);
+            registry.add("spring.flyway.url", db::getJdbcUrl);
             registry.add("spring.flyway.user", () -> "contract_owner");
             registry.add("spring.flyway.password", () -> "owner");
-            registry.add("erp.tenancy.sys.url", postgres::getJdbcUrl);
+            registry.add("erp.tenancy.sys.url", db::getJdbcUrl);
             registry.add("erp.tenancy.sys.username", () -> "contract_sys");
             registry.add("erp.tenancy.sys.password", () -> "sys");
         };
