@@ -6,12 +6,16 @@ spring:
   datasource:
     # BILLING_DB_URL: JDBC URL; defaults to the local Postgres (POSTGRES_PORT, default 5432)
     url: ${BILLING_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/billing}
-    # BILLING_DB_USER: database user
-    username: ${BILLING_DB_USER:billing}
-    # BILLING_DB_PASSWORD: database password (see .env.example)
-    password: ${BILLING_DB_PASSWORD:}
+    # BILLING_APP_DB_USER / BILLING_APP_DB_PASSWORD: the service's own login; it owns nothing, so row-level security binds it
+    username: ${BILLING_APP_DB_USER:billing_app}
+    password: ${BILLING_APP_DB_PASSWORD:}
   flyway:
     enabled: true
+    # Migrations run as the schema owner (the database owner), which cannot be the service's own login.
+    url: ${spring.datasource.url}
+    user: ${BILLING_DB_USER:billing}
+    # BILLING_DB_PASSWORD: schema owner password (see .env.example)
+    password: ${BILLING_DB_PASSWORD:}
   kafka:
     template:
       observation-enabled: true  # spring.kafka.template.observation-enabled (spring-boot-kafka 4.2 metadata)
@@ -64,6 +68,14 @@ fleet-service:
   url: ${FLEET_SERVICE_URL:http://localhost:8081}
 
 erp:
+  tenancy:
+    # Messages carry no tenant yet; consumers run as this one until the event envelope has tenantId (ADR 0024).
+    default-tenant: acme
+    # Cross-tenant reads (the job's tenant list, the overdue gauge): owns nothing, policies only where needed (ADR 0025).
+    sys:
+      url: ${spring.datasource.url}
+      username: ${BILLING_SYS_DB_USER:billing_sys}
+      password: ${BILLING_SYS_DB_PASSWORD:}
   billing:
     job:
       # BILLING_JOB_CRON: daily job (Europe/Berlin); "-" disables it

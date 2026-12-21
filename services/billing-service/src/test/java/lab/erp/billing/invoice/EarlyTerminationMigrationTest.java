@@ -36,6 +36,9 @@ class EarlyTerminationMigrationTest {
             pg.start();
             var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
             var jdbc = new JdbcTemplate(ds);
+            // V11 (tenant isolation) grants to the system login and fills tenant_id from the session setting
+            jdbc.execute("create role billing_sys");
+            jdbc.execute("alter database " + pg.getDatabaseName() + " set app.tenant_id = 'acme'");
             flyway(ds, "6").migrate();
             UUID contract = UUID.randomUUID(), old = UUID.randomUUID();
             insert(jdbc, old, contract, "FINAL", null, null, "958.05");

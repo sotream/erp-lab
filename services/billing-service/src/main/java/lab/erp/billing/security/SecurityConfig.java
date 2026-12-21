@@ -56,6 +56,9 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/billing/invoices/*/fee-waiver").access(WAIVER)
                         .requestMatchers(HttpMethod.POST, "/api/billing/invoices/*/credit-notes").access(WAIVER)
                         .anyRequest().denyAll())
+                // after the bearer filter: the token's tenant_id becomes the request's tenant, or 403 (ADR 0024)
+                .addFilterAfter(new lab.erp.tenancy.TenantFilter(),
+                        org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(converter()))
                         .authenticationEntryPoint((req, res, e) -> {

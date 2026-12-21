@@ -2,6 +2,20 @@
 
 Billing turns a signed contract's payment schedule into monthly invoices, issues them, marks unpaid ones overdue and charges late fees. When the car comes back it issues one final invoice for excess mileage, damages and late-return rent. It is a Spring service (`services/billing-service`, package `lab.erp.billing`, database `billing`, port 8084). It owns its data; it learns about contracts from Kafka and reads contract-service (and, for a return or a swap, fleet-service) with its service token. It publishes one reply event through its own outbox.
 
+## Tenants
+
+Invoices, payments, late fees, damages, credit notes and credit balances belong to the tenant in the caller's token
+([ADR 0023](../adr/0023-tenant-model.md), [ADR 0024](../adr/0024-tenant-data-isolation.md)). Another tenant's invoice is a 404
+and a token without a valid `tenant_id` gets 403. The service connects as `billing_app`, which owns nothing, so row-level
+security applies to every query, `JdbcTemplate` included.
+
+The daily job walks the tenants one by one. It lists them through the `billing_sys` login (it can only read `invoice` and
+`credit_balance`, [ADR 0025](../adr/0025-system-login.md)), then runs each tenant's pass in that tenant's context. A tenant
+that fails is logged and the others still run. The overdue gauge counts all tenants through the same login.
+
+Kafka events run as the default tenant `acme`, and the service-token calls to Contracts and Fleet carry the tenant of that
+token (`acme`), until events carry a tenant.
+
 ## Invoice states
 
 ```mermaid

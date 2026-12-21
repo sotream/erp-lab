@@ -45,6 +45,9 @@ class CreditNoteMigrationTest {
             pg.start();
             var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
             var jdbc = new JdbcTemplate(ds);
+            // V11 (tenant isolation) grants to the system login and fills tenant_id from the session setting
+            jdbc.execute("create role billing_sys");
+            jdbc.execute("alter database " + pg.getDatabaseName() + " set app.tenant_id = 'acme'");
             flyway(ds, "7").migrate();
             flyway(ds, "latest").migrate();
             assertThat(jdbc.queryForObject("select max(version::int) from flyway_schema_history", Integer.class))
@@ -90,6 +93,9 @@ class CreditNoteMigrationTest {
             pg.start();
             var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
             var jdbc = new JdbcTemplate(ds);
+            // V11 (tenant isolation) grants to the system login and fills tenant_id from the session setting
+            jdbc.execute("create role billing_sys");
+            jdbc.execute("alter database " + pg.getDatabaseName() + " set app.tenant_id = 'acme'");
             flyway(ds, "7").migrate();
             UUID paid = UUID.randomUUID(), waived = UUID.randomUUID();
             jdbc.update("insert into invoice (id, contract_id, customer_id, customer_name, installment, installments, issue_date, "

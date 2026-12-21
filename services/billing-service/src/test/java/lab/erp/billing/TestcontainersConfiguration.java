@@ -1,5 +1,6 @@
 package lab.erp.billing;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -12,10 +13,30 @@ public class TestcontainersConfiguration {
 
     public static final String POSTGRES_IMAGE = "postgres:19";
 
+    /**
+     * Two roles like in production (ADR 0024): Flyway connects as the schema owner, the service as the non-owner
+     * {@code billing_app}. {@code erp.test.strict-rls=true} gives the app role no default tenant (see fixture-tenant.sql).
+     */
     @Bean
-    @ServiceConnection
-    PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer(POSTGRES_IMAGE);
+    PostgreSQLContainer postgres(@Value("${erp.test.strict-rls:false}") boolean strict) {
+        PostgreSQLContainer c = new PostgreSQLContainer(POSTGRES_IMAGE);
+        return strict ? c.withInitScripts("tenancy/roles.sql")
+                : c.withInitScripts("tenancy/roles.sql", "tenancy/fixture-tenant.sql");
+    }
+
+    @Bean
+    DynamicPropertyRegistrar postgresRoles(PostgreSQLContainer db) {
+        return registry -> {
+            registry.add("spring.datasource.url", db::getJdbcUrl);
+            registry.add("spring.datasource.username", () -> "billing_app");
+            registry.add("spring.datasource.password", () -> "app");
+            registry.add("spring.flyway.url", db::getJdbcUrl);
+            registry.add("spring.flyway.user", () -> "billing_owner");
+            registry.add("spring.flyway.password", () -> "owner");
+            registry.add("erp.tenancy.sys.url", db::getJdbcUrl);
+            registry.add("erp.tenancy.sys.username", () -> "billing_sys");
+            registry.add("erp.tenancy.sys.password", () -> "sys");
+        };
     }
 
     @Bean

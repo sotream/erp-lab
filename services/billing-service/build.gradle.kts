@@ -2,6 +2,7 @@ plugins { id("erp.java-service") }
 
 dependencies {
     implementation(project(":services:messaging"))
+    implementation(project(":services:tenancy"))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.restclient) // Boot 4: the injectable RestClient.Builder, with observation
     implementation(libs.spring.boot.starter.data.jpa)
