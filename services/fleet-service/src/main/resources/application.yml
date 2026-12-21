@@ -1,0 +1,102 @@
+spring:
+  config:
+    import: optional:file:../../.env[.properties]  # bootRun runs in the project dir; absent in containers
+  application:
+    name: fleet-service
+  datasource:
+    url: ${FLEET_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/fleet}
+    username: ${FLEET_DB_USER:fleet}
+    password: ${FLEET_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  kafka:
+    template:
+      observation-enabled: true  # spring.kafka.template.observation-enabled (spring-boot-kafka 4.2 metadata)
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_PLAINTEXT}
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="fleet" password="${FLEET_KAFKA_PASSWORD}";
+    listener:
+      observation-enabled: true  # spring.kafka.listener.observation-enabled
+      auth-exception-retry-interval: 10s
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+        max.block.ms: 5000
+    consumer:
+      group-id: fleet-service
+      auto-offset-reset: earliest
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Signature keys come from the internal Keycloak URL (reachable from containers).
+          jwk-set-uri: ${KEYCLOAK_INTERNAL_URL:http://localhost:${KEYCLOAK_PORT:8180}/auth}/realms/erp-lab/protocol/openid-connect/certs
+          # Tokens carry the public URL as issuer; checked without discovery because jwk-set-uri is set.
+          issuer-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}/realms/erp-lab
+
+server:
+  port: ${FLEET_SERVICE_PORT:8081}
+  # Loopback for bootRun; compose sets SERVER_ADDRESS=0.0.0.0 so the compose network can reach it.
+  address: 127.0.0.1
+
+logging:
+  structured:
+    json:
+      # Boot 4.2's ECS formatter writes the Micrometer MDC keys as plain traceId and spanId; ECS names them
+      # trace.id and span.id. Only applies when logging.structured.format.console is set (containers).
+      rename:
+        traceId: trace.id
+        spanId: span.id
+  level:
+    org.hibernate.orm.jdbc.error: "OFF"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0  # management.tracing.sampling.probability (Boot 4.2 micrometer-tracing metadata)
+    export:
+      otlp:
+        # Export switch, Boot 4.2: management.tracing.export.otlp.enabled (spring-boot-micrometer-tracing-opentelemetry
+        # metadata, default true). Not the global management.tracing.export.enabled: false there also installs a noop
+        # propagator, so no traceparent would flow. Off unless ERP_TRACING_EXPORT=true, so bootRun and tests never reach a missing Tempo.
+        enabled: ${ERP_TRACING_EXPORT:false}
+  otlp:
+    metrics:
+      export:
+        enabled: false  # management.otlp.metrics.export.enabled (spring-boot-micrometer-metrics 4.2): Prometheus scrapes, no OTLP push
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          # OTLP HTTP endpoint, Boot 4.2: management.opentelemetry.tracing.export.otlp.endpoint (same metadata;
+          # the Boot 3 name management.otlp.tracing.endpoint is deprecated).
+          endpoint: ${ERP_OTLP_TRACES_URL:http://localhost:4318/v1/traces}
+  # Actuator calls create no spans: Boot 4.2 has no property for it (no management.observations key covers
+  # /actuator, checked in the spring-boot-micrometer-observation and actuator metadata), so each service's
+  # ObservationConfig.skipActuator predicate does it.
+  # Spring Security observations off: their spans (filter chain, authorize) would be root traces on every scrape.
+  observations:
+    enable:
+      spring.security: false

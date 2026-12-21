@@ -1,0 +1,100 @@
+spring:
+  reactor:
+    context-propagation: auto  # the MDC (trace id in the access line) follows the Reactor context
+  config:
+    import: optional:file:../../.env[.properties]  # bootRun runs in the project dir; absent in containers
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          metrics:
+            enabled: true  # spring.cloud.gateway.requests, tagged routeId; the dashboard's per-route series
+          # Send the user's access token to the service and never forward the browser's cookies.
+          default-filters:
+            - TokenRelay=
+            - RemoveRequestHeader=Cookie
+          routes:
+            - id: fleet
+              uri: ${FLEET_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/fleet/**
+            # Customer service base URL; compose sets CUSTOMER_SERVICE_URL=http://customer-service:8082.
+            - id: customers
+              uri: ${CUSTOMER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/customers/**,/api/applications/**
+            # Contract service base URL; compose sets CONTRACT_SERVICE_URL=http://contract-service:8083.
+            - id: contracts
+              uri: ${CONTRACT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/contracts/**,/api/quotes
+            # Billing service base URL; compose sets BILLING_SERVICE_URL=http://billing-service:8084.
+            - id: billing
+              uri: ${BILLING_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/billing/**
+server:
+  port: ${GATEWAY_PORT:8080}
+  # Loopback for bootRun; compose sets SERVER_ADDRESS=0.0.0.0 so the compose network can reach it.
+  address: 127.0.0.1
+  # Behind the shell proxy: build redirect_uri from X-Forwarded-Host/-Proto/-Port.
+  # ponytail: X-Forwarded-* is trusted from any caller, so the gateway port must only be reached via the shell
+  # proxy; add a trusted-proxy filter if it is ever exposed directly.
+  forward-headers-strategy: framework
+  reactive:
+    session:
+      timeout: 30m
+      cookie:
+        name: ERP_SESSION
+        http-only: true
+        same-site: lax
+logging:
+  structured:
+    json:
+      # Boot 4.2's ECS formatter writes the Micrometer MDC keys as plain traceId and spanId; ECS names them
+      # trace.id and span.id. Only applies when logging.structured.format.console is set (containers).
+      rename:
+        traceId: trace.id
+        spanId: span.id
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  # Spans are always created; they leave the process only with ERP_TRACING_EXPORT=true (compose sets it).
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      # Not management.tracing.export.enabled: in Boot 4.2 that global switch also removes the W3C propagator.
+      otlp:
+        enabled: ${ERP_TRACING_EXPORT:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${ERP_OTLP_TRACES_URL:http://localhost:4318/v1/traces}
+  observations:
+    enable:
+      spring.security: false  # no spans for the security filter chain (scrapes would become root traces)
+  otlp:
+    metrics:
+      export:
+        enabled: false  # metrics are scraped from /actuator/prometheus, never pushed
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+erp:
+  shell-origin: http://localhost:3000
+  keycloak:
+    # Browser-facing URL: authorization and logout endpoints, and the issuer of every token.
+    public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}
+    # Container-to-container URL: token endpoint and JWKS (compose sets http://keycloak:8080).
+    internal-url: ${KEYCLOAK_INTERNAL_URL:http://localhost:${KEYCLOAK_PORT:8180}/auth}
+    realm: erp-lab
+    client-id: erp-gateway
+    # Throwaway dev secret, same default as .env.example.
+    client-secret: ${ERP_GATEWAY_CLIENT_SECRET:gateway-secret-local}

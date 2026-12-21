@@ -1,0 +1,42 @@
+{
+  "id": "8e3b5d17-2a64-4c90-b7f1-6d0a4e92c385",
+  "contractId": "0b4e6d2a-3c9f-4e8a-b1d7-2f5a9c7e4d31",
+  "customerId": "7d2a9e44-1b8c-4f6e-a3d5-9c0e1f2b3a46",
+  "customerName": "Nordlicht Logistik GmbH",
+  "kind": "INSTALLMENT",
+  "installment": 1,
+  "installments": 48,
+  "issueDate": "2027-01-18",
+  "dueDate": "2027-02-01",
+  "amount": "316.67",
+  "lateFees": "10.32",
+  "paid": "320.00",
+  "outstanding": "0.00",
+  "status": "PAID",
+  "issuedOn": "2027-01-18",
+  "version": 3,
+  "payments": [
+    {
+      "amount": "320.00",
+      "paidOn": "2027-02-04",
+      "recordedBy": "accountant",
+      "recordedAt": "2027-02-04T10:30:00Z",
+      "source": "PAYMENT"
+    }
+  ],
+  "fees": [
+    { "feeDate": "2027-02-02", "kind": "ONE_OFF", "amount": "10.00" },
+    { "feeDate": "2027-02-02", "kind": "DAILY", "amount": "0.16" },
+    { "feeDate": "2027-02-03", "kind": "DAILY", "amount": "0.16" }
+  ],
+  "waiver": {
+    "amount": "6.99",
+    "reason": "Bank transfer delayed by the bank",
+    "waivedBy": "accountant",
+    "waivedAt": "2027-02-04T10:30:00Z"
+  },
+  "credited": "0.00",
+  "creditable": "320.00",
+  "creditNotes": [],
+  "creditBalance": "0.00"
+}

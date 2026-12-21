@@ -1,0 +1,285 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--color-muted) var(--color-paper);
+  scroll-padding-top: var(--space-3xl);
+}
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss02';
+  caret-color: var(--color-accent);
+}
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-focus-outer);
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 700);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 20ch;
+  font-size: var(--text-display);
+}
+h2 {
+  max-width: 30ch;
+  font-size: var(--text-section);
+}
+h3 {
+  max-width: 40ch;
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  max-width: 52ch;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+p:not([class]) {
+  max-width: 65ch;
+}
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-feature-settings: inherit;
+}
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+.num,
+.figure,
+td.num {
+  font-variant-numeric: tabular-nums;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-slot] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    160deg,
+    var(--color-paper-2, var(--color-paper)),
+    var(--color-paper-3, var(--color-paper))
+  );
+}
+[data-slot] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+[data-slot]:has(> img) > :not(img):not([data-keep]) {
+  display: none !important;
+}
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *:not(.keep-motion),
+  *:not(.keep-motion)::before,
+  *:not(.keep-motion)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* photographs: natural con=4 vib=6 */
+[data-slot] > img {
+  filter: contrast(1.04) saturate(1.03);
+}
+
+/* Shared Dialog (@erp/ui). Scroll lock; the gutter above keeps the page from shifting. */
+:root:has(.ui-dialog[open]) {
+  overflow: hidden;
+}
+.ui-dialog {
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-ink);
+  max-width: none;
+  max-height: none;
+  width: min(36rem, 100% - 2 * var(--space-lg));
+}
+.ui-dialog::backdrop {
+  background: color-mix(in oklab, var(--color-shade) 60%, transparent);
+}
+.ui-dialog[open] {
+  animation: ui-dialog-in var(--dur-short) var(--ease-out);
+}
+.ui-dialog-frame {
+  max-height: calc(100dvh - 2 * var(--space-xl));
+  overflow: auto;
+  padding: var(--space-lg) var(--space-lg) 0;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.ui-dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.ui-dialog-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  text-wrap: balance;
+}
+.ui-dialog-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.ui-dialog-close:disabled {
+  color: var(--color-ink-disabled);
+  cursor: default;
+}
+.ui-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-xs);
+  max-height: 50dvh;
+  overflow: auto;
+  margin: 0 -6px;
+  padding: max(6px, var(--space-sm)) 6px var(--space-lg);
+  background: var(--color-paper-2);
+}
+.ui-dialog-alert {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--color-accent-2);
+}
+.ui-dialog-alert:not(:empty) {
+  margin-bottom: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-accent-2);
+  border-radius: var(--radius-card);
+}
+@media (max-width: 40rem) {
+  .ui-dialog {
+    inset: 0;
+    margin: auto 0 0;
+    width: 100%;
+  }
+  .ui-dialog[open] {
+    animation-name: ui-sheet-in;
+  }
+  .ui-dialog-frame {
+    max-height: 100dvh;
+    border-bottom: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .ui-dialog-actions {
+    padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+  }
+  .ui-dialog-actions > :not(.ui-dialog-alert) {
+    flex: 1 1 auto;
+  }
+}
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+}
+@keyframes ui-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog[open] {
+    animation: none;
+  }
+}

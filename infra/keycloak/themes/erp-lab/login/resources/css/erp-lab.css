@@ -1,0 +1,144 @@
+/* erp-lab login theme. Tokens, fonts and base styles come from common/erp-lab (the mounted @erp/tokens). */
+body {
+  min-height: 100dvh;
+  /* the colour stays --color-paper; only the image sits on it */
+  background-image: linear-gradient(to bottom, var(--color-paper-3), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Soft fields under the glass, as in the shell. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 21% 23%, var(--field-a) 0 9vmax, transparent 9.2vmax),
+    radial-gradient(circle at 79% 30%, var(--field-b) 0 8vmax, transparent 8.2vmax),
+    radial-gradient(circle at 50% 77%, var(--field-c) 0 8vmax, transparent 8.2vmax);
+  filter: blur(40px);
+}
+
+.erp-login {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  padding: var(--space-md);
+}
+
+.erp-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-ink);
+  /* the wordmark sits on a glass bar, not straight on the soft fields (contrast) */
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--glass-bar);
+  border-radius: var(--radius-inner);
+}
+.erp-brand .logo {
+  width: 32px;
+  height: 32px;
+}
+.erp-wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+}
+
+.erp-card {
+  width: 100%;
+  max-width: 26rem;
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+  border-radius: var(--radius-card);
+}
+
+.erp-field {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-block-end: var(--space-md);
+}
+.erp-field label {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+input[type='text'],
+input[type='password'] {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-ink);
+  background: var(--color-paper-3); /* opaque: axe cannot resolve text on the translucent --control over the glass */
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-inner);
+}
+input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.erp-button,
+#kc-logout {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-inner);
+  font-weight: 600;
+}
+.erp-button:hover,
+#kc-logout:hover {
+  background: var(--color-accent-hi);
+}
+
+.erp-message {
+  margin-block-end: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-inner);
+  color: var(--color-ink);
+  border-color: var(--color-muted);
+}
+.erp-message-error {
+  border-color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 10%, transparent);
+}
+.erp-message-success {
+  border-color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 10%, transparent);
+}
+
+.erp-link,
+.erp-attempted a,
+#kc-info-message a,
+#kc-error-message a,
+#kc-back a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--color-accent-hi);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.erp-required,
+.erp-attempted {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}

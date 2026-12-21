@@ -1,0 +1,329 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (deal 2/3, seed glass-app-shell-erp-2ed6·41555b93·2026-11-26·r0) · redesign: restyle
+ * nav: kept (header bar over a module sidebar) · signature: the calm blurred fields of periwinkle and apricot under smoked glass · states: loading, empty, error (module unavailable), not found · dusk: fields/periwinkle-apricot/glass
+ * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, an empty skeleton has one message to rank; the brand, the current module and the content card each get their own surface step */
+/* Hallmark · dismissed 29 · smoked glass is Dusk's product surface and the owner asked for it by name; every pane keeps its lit edge and sits over soft fields, never over a glow */
+/* Hallmark · finish-review: subagent · 7 findings · 7 resolved */
+@import url('@erp/tokens/tokens.css');
+@import url('@erp/tokens/base.css');
+
+:root {
+  --glass-row: color-mix(in oklab, var(--color-light) 7%, transparent);
+  --glass-row-press: color-mix(in oklab, var(--color-light) 11%, transparent);
+  --header-height: 60px;
+  --nav-width: 232px;
+  --shell-gap: var(--space-xl);
+}
+
+/* No modules yet: the sidebar column folds away. */
+:root:has(#root > nav > ul:empty) {
+  --nav-width: 0px;
+  --shell-gap: 0px;
+}
+
+html {
+  scroll-padding-top: calc(var(--space-md) + var(--header-height) + var(--space-md));
+}
+
+body {
+  min-height: 100dvh;
+  background: linear-gradient(to bottom, var(--color-paper-3), var(--color-paper) 70%) fixed;
+}
+
+/* Nine soft fields on a 3x3 grid (16/50/84% of the viewport, converted for the -8vmax inset). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 21% 23%, var(--field-a) 0 9vmax, transparent 9.2vmax),
+    radial-gradient(circle at 50% 23%, var(--field-c) 0 7vmax, transparent 7.2vmax),
+    radial-gradient(circle at 79% 23%, var(--field-b) 0 8vmax, transparent 8.2vmax),
+    radial-gradient(circle at 21% 50%, var(--field-b) 0 8vmax, transparent 8.2vmax),
+    radial-gradient(circle at 50.1% 50.1%, var(--field-a) 0 9vmax, transparent 9.2vmax),
+    radial-gradient(circle at 79% 50%, var(--field-c) 0 7vmax, transparent 7.2vmax),
+    radial-gradient(circle at 21% 77%, var(--field-c) 0 8vmax, transparent 8.2vmax),
+    radial-gradient(circle at 50% 77%, var(--field-b) 0 8vmax, transparent 8.2vmax),
+    radial-gradient(circle at 79% 77%, var(--field-a) 0 9vmax, transparent 9.2vmax);
+  filter: blur(40px);
+}
+
+#root {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template: 'header header' auto 'nav main' 1fr / var(--nav-width) minmax(0, 1fr);
+  gap: var(--space-md) var(--shell-gap);
+  min-height: 100dvh;
+  padding: var(--space-md);
+}
+
+#root > header,
+#root > nav,
+main > h1,
+main > p {
+  background: var(--glass-sheen), var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+  border-radius: var(--radius-card);
+}
+
+#root > header,
+#root > nav {
+  background: var(--glass-sheen), var(--glass-bar);
+}
+
+#root > header {
+  grid-area: header;
+  position: sticky;
+  top: var(--space-md);
+  z-index: var(--z-sticky-nav);
+  display: flex;
+  align-items: center;
+  min-height: var(--header-height);
+  padding: 0 var(--space-lg);
+}
+
+#root > header a {
+  color: var(--color-accent-hi);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+#root > header a:has(.logo) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.logo {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  color: var(--color-dusk);
+}
+
+#root > header a:hover {
+  color: var(--color-accent-soft);
+}
+
+#root > header a:active {
+  color: var(--color-accent);
+}
+
+#root > nav {
+  grid-area: nav;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--space-md) + var(--header-height) + var(--space-md));
+  padding: var(--space-xs);
+}
+
+#root > nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#root > nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-inner);
+  color: var(--color-ink-2);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+#root > nav a:hover {
+  background: var(--glass-row);
+  color: var(--color-ink);
+}
+
+#root > nav a:active {
+  background: var(--glass-row-press);
+}
+
+#root > nav a[aria-current='page'] {
+  background: var(--glass-row);
+  color: var(--color-accent-hi);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+main {
+  grid-area: main;
+  min-width: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+main > h1 {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: calc(var(--z-sticky-nav) + 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transform: translateY(-300%);
+  transition: none;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+main > p {
+  max-width: 52ch;
+  padding: var(--space-md) var(--space-lg);
+  color: var(--color-ink-2);
+}
+
+/* Apricot is the open item: a module that did not load. */
+main > p.state-error {
+  color: var(--color-accent-2);
+  box-shadow:
+    var(--glass-hi),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-accent-2) 40%, transparent),
+    var(--shadow-card);
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --nav-width: 0px;
+    --shell-gap: var(--space-md);
+  }
+
+  #root {
+    grid-template: 'header' auto 'nav' auto 'main' 1fr / minmax(0, 1fr);
+  }
+
+  #root > nav {
+    position: static;
+  }
+
+  #root > nav ul {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
+.user-menu {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-left: auto;
+  color: var(--color-ink-2);
+}
+
+.user-menu span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu button,
+main > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
+  background: var(--control);
+  color: var(--color-ink);
+  white-space: nowrap;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.user-menu button:hover,
+main > button:hover {
+  background: color-mix(in oklab, var(--color-light) 8%, var(--control));
+}
+
+main > button {
+  margin-top: var(--space-md);
+}
+
+/* Phone header: after the .user-menu rules so these win. Brand and Sign out share row 1, the name wraps on row 2. */
+@media (max-width: 40rem) {
+  html {
+    scroll-padding-top: var(--space-md);
+  }
+
+  #root > header {
+    position: static;
+    flex-wrap: wrap;
+    column-gap: var(--space-md);
+    row-gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  .user-menu {
+    display: contents;
+  }
+
+  .user-menu button {
+    margin-left: auto;
+  }
+
+  .user-menu span {
+    order: 1;
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}

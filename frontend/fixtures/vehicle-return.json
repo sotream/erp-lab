@@ -1,0 +1,19 @@
+{
+  "id": "9a4e7c25-1d6b-4f38-b0a9-5e2c8d7f3b14",
+  "vehicleId": "c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7",
+  "contractId": "0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21",
+  "returnDate": "2027-08-15",
+  "startKm": 12,
+  "odometerKm": 11262,
+  "kmDriven": 11250,
+  "priorKm": 0,
+  "damages": [
+    { "description": "Scratch on the rear bumper", "amount": "350.00" },
+    { "description": "Cracked windscreen", "amount": "420.55" }
+  ],
+  "damagesTotal": "770.55",
+  "status": "RECORDED",
+  "recordedBy": "fleet",
+  "recordedAt": "2027-08-15T14:20:00Z",
+  "completedAt": null
+}

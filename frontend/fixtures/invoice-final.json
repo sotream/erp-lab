@@ -1,0 +1,44 @@
+{
+  "id": "8e4d1a7b-2f36-4c09-b5a8-3d7c9e1f0a52",
+  "contractId": "0b4e6d2a-3c9f-4e8a-b1d7-2f5a9c7e4d31",
+  "customerId": "7d2a9e44-1b8c-4f6e-a3d5-9c0e1f2b3a46",
+  "customerName": "Nordlicht Logistik GmbH",
+  "kind": "FINAL",
+  "issueDate": "2027-08-15",
+  "dueDate": "2027-08-29",
+  "amount": "11691.66",
+  "lateFees": "0.00",
+  "paid": "0.00",
+  "outstanding": "11691.66",
+  "status": "ISSUED",
+  "issuedOn": "2027-08-15",
+  "version": 0,
+  "payments": [],
+  "fees": [],
+  "final": {
+    "returnId": "4a9f2c61-7d3e-4b85-a0c4-6e1b8d5f3a97",
+    "returnDate": "2027-08-15",
+    "monthsOfUse": 8,
+    "kmPerYear": 15000,
+    "kmAllowance": 10000,
+    "kmDriven": 11250,
+    "kmExcess": 1250,
+    "ratePerKm": "0.15",
+    "excessCharge": "187.50",
+    "damages": [
+      { "description": "Scratched rear bumper", "amount": "350.00" },
+      { "description": "Cracked windscreen", "amount": "420.55" }
+    ],
+    "damagesTotal": "770.55",
+    "earlyTermination": {
+      "installmentsVoided": 41,
+      "remainingPrincipal": "10420.98",
+      "penaltyRate": "0.03",
+      "penalty": "312.63"
+    }
+  },
+  "credited": "0.00",
+  "creditable": "0.00",
+  "creditNotes": [],
+  "creditBalance": "0.00"
+}

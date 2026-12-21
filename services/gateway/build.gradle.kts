@@ -1,0 +1,12 @@
+plugins { id("erp.java-service") }
+
+dependencies {
+    implementation(libs.spring.cloud.gateway)
+    testImplementation(libs.spring.boot.starter.webflux.test)
+    implementation(libs.spring.boot.starter.oauth2.client)
+    testImplementation(libs.spring.security.test)
+    testImplementation(libs.awaitility)
+    testImplementation(libs.opentelemetry.sdk.testing)
+    testImplementation(libs.spring.boot.micrometer.tracing.test)
+    testImplementation(libs.spring.boot.micrometer.metrics.test)
+}

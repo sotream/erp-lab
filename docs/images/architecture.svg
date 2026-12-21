@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#475569"/>
+    </marker>
+    <style>
+      .b{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.5}
+      .p{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4}
+      .i{fill:#fef3c7;stroke:#b45309;stroke-width:1.5}
+      .g{fill:#ede9fe;stroke:#6d28d9;stroke-width:1.5}
+      .t{fill:#0f172a;text-anchor:middle}
+      .s{fill:#475569;text-anchor:middle;font-size:12px}
+      .l{fill:#475569;font-size:12px}
+      .e{stroke:#475569;stroke-width:1.5;fill:none;marker-end:url(#a)}
+      .d{stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <text x="24" y="34" font-size="18" font-weight="600" fill="#0f172a">erp-lab architecture</text>
+
+  <!-- browser -->
+  <rect x="24" y="60" width="200" height="420" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="124" y="84" class="s">Browser</text>
+  <rect x="44" y="104" width="160" height="80" rx="8" class="b"/>
+  <text x="124" y="140" class="t" font-weight="600">Shell</text>
+  <text x="124" y="160" class="s">React, MF host</text>
+  <rect x="44" y="214" width="160" height="44" rx="8" class="b"/>
+  <text x="124" y="233" class="t" font-weight="600">Fleet remote</text>
+  <text x="124" y="249" class="s">fleet-mfe :3001</text>
+  <path d="M124 184V212" class="e"/>
+  <text x="132" y="204" class="l">loads at runtime</text>
+  <rect x="44" y="270" width="160" height="44" rx="8" class="b"/>
+  <text x="124" y="289" class="t" font-weight="600">Customers remote</text>
+  <text x="124" y="305" class="s">customer-mfe :3002</text>
+  <rect x="44" y="326" width="160" height="44" rx="8" class="b"/>
+  <text x="124" y="345" class="t" font-weight="600">Contracts remote</text>
+  <text x="124" y="361" class="s">contract-mfe :3003</text>
+  <rect x="44" y="382" width="160" height="44" rx="8" class="p"/>
+  <text x="124" y="401" class="t" font-weight="600">Billing remote</text>
+  <text x="124" y="417" class="s">billing-mfe</text>
+
+  <!-- gateway -->
+  <rect x="300" y="170" width="150" height="100" rx="8" class="b"/>
+  <text x="375" y="212" class="t" font-weight="600">Gateway</text>
+  <text x="375" y="232" class="s">Spring Cloud Gateway</text>
+  <text x="375" y="250" class="s">/api/&lt;module&gt;/**</text>
+  <path d="M204 144H252V200H298" class="e"/>
+  <text x="208" y="136" class="l">/api proxy</text>
+
+  <!-- keycloak -->
+  <rect x="300" y="60" width="150" height="56" rx="8" class="g"/>
+  <text x="375" y="84" class="t" font-weight="600">Keycloak</text>
+  <text x="375" y="102" class="s">OIDC</text>
+  <path d="M375 168V118" class="e d"/>
+
+  <!-- services -->
+  <rect x="540" y="60" width="160" height="56" rx="8" class="b"/>
+  <rect x="540" y="150" width="160" height="56" rx="8" class="b"/>
+  <rect x="540" y="240" width="160" height="56" rx="8" class="b"/>
+  <rect x="540" y="330" width="160" height="56" rx="8" class="p"/>
+  <text x="620" y="86" class="t">fleet-service</text>
+  <text x="620" y="104" class="s">:8081</text>
+  <text x="620" y="176" class="t">customer-service</text>
+  <text x="620" y="194" class="s">:8082</text>
+  <text x="620" y="266" class="t">contract-service</text>
+  <text x="620" y="284" class="s">:8083</text>
+  <text x="620" y="364" class="t">billing-service</text>
+  <path d="M450 205H495V88H538" class="e"/>
+  <path d="M450 205H495V178H538" class="e"/>
+  <path d="M450 235H495V268H538" class="e"/>
+  <path d="M450 235H495V358H538" class="e d"/>
+
+  <!-- postgres -->
+  <rect x="780" y="60" width="156" height="170" rx="8" class="i"/>
+  <text x="858" y="96" class="t" font-weight="600">Postgres 19</text>
+  <text x="858" y="120" class="s">one instance,</text>
+  <text x="858" y="138" class="s">one database each:</text>
+  <text x="858" y="164" class="s">fleet, customer,</text>
+  <text x="858" y="182" class="s">contract, billing</text>
+  <path d="M700 88H778" class="e"/>
+  <path d="M700 178H740V120H778" class="e"/>
+  <path d="M700 268H750V160H778" class="e"/>
+  <path d="M700 358H760V200H778" class="e d"/>
+
+  <!-- kafka -->
+  <rect x="780" y="310" width="156" height="100" rx="8" class="i"/>
+  <text x="858" y="352" class="t" font-weight="600">Kafka</text>
+  <text x="858" y="372" class="s">KRaft, single broker</text>
+  <text x="858" y="390" class="s">outbox events</text>
+  <path d="M700 358H778" class="e d" marker-start="url(#a)"/>
+  <path d="M700 300H740V330H778" class="e d" marker-start="url(#a)"/>
+
+  <!-- legend -->
+  <rect x="300" y="440" width="28" height="16" rx="4" class="b"/>
+  <text x="338" y="453" class="l">exists now</text>
+  <rect x="430" y="440" width="28" height="16" rx="4" class="p"/>
+  <text x="468" y="453" class="l">planned</text>
+  <rect x="560" y="440" width="28" height="16" rx="4" class="i"/>
+  <text x="598" y="453" class="l">infra (Docker Compose, running)</text>
+</svg>

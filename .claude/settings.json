@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew:*)",
+      "Bash(pnpm:*)",
+      "Bash(scripts/test-affected.sh:*)",
+      "Bash(scripts/test-affected.test.sh:*)",
+      "Bash(scripts/infra.sh:*)",
+      "Bash(scripts/infra.test.sh:*)",
+      "Bash(docker compose:*)",
+      "Bash(openspec:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(**/.env)"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - shell
+  - screenshots
+  - remotes/*
+  - stack-e2e
+
+# Security: transitive pins to patched versions (ws via Module Federation dts-plugin, minimatch via eslint-plugin-sonarjs).
+overrides:
+  ws: '>=8.23.0'
+  eslint-plugin-sonarjs>minimatch: '>=11.0.8'

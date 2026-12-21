@@ -1,0 +1,417 @@
+{
+  "id": "0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21",
+  "applicationId": "dcc12525-e1f2-4ed8-a55c-beffb5a78bf8",
+  "customerId": "7b74b510-2737-4ae1-b50f-12ac33e974f9",
+  "customerName": "Olena Koval",
+  "vehicle": {
+    "id": "c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7",
+    "vin": "WVWZZZ1KZAW000001",
+    "make": "Volkswagen",
+    "model": "Golf",
+    "listPrice": "24000.00"
+  },
+  "termMonths": 48,
+  "downPayment": "4800.00",
+  "residualPercent": "30",
+  "residualValue": "7200.00",
+  "kmPerYear": 15000,
+  "annualRate": "0.0590",
+  "monthlyPayment": "316.67",
+  "totalPayments": "15200.24",
+  "totalInterest": "3200.24",
+  "startDate": "2027-01-01",
+  "status": "BUYING_OUT",
+  "signedBy": "sales",
+  "signedAt": "2026-12-15T10:00:00Z",
+  "buyoutFrom": "2030-12-01",
+  "buyout": { "date": "2030-12-10", "requestedBy": "sales", "requestedAt": "2030-12-10T09:00:00Z" },
+  "createdBy": "sales",
+  "version": 4,
+  "schedule": [
+    {
+      "number": 1,
+      "dueDate": "2027-02-01",
+      "payment": "316.67",
+      "interest": "94.40",
+      "principal": "222.27",
+      "balance": "18977.73"
+    },
+    {
+      "number": 2,
+      "dueDate": "2027-03-01",
+      "payment": "316.67",
+      "interest": "93.31",
+      "principal": "223.36",
+      "balance": "18754.37"
+    },
+    {
+      "number": 3,
+      "dueDate": "2027-04-01",
+      "payment": "316.67",
+      "interest": "92.21",
+      "principal": "224.46",
+      "balance": "18529.91"
+    },
+    {
+      "number": 4,
+      "dueDate": "2027-05-01",
+      "payment": "316.67",
+      "interest": "91.11",
+      "principal": "225.56",
+      "balance": "18304.35"
+    },
+    {
+      "number": 5,
+      "dueDate": "2027-06-01",
+      "payment": "316.67",
+      "interest": "90.00",
+      "principal": "226.67",
+      "balance": "18077.68"
+    },
+    {
+      "number": 6,
+      "dueDate": "2027-07-01",
+      "payment": "316.67",
+      "interest": "88.88",
+      "principal": "227.79",
+      "balance": "17849.89"
+    },
+    {
+      "number": 7,
+      "dueDate": "2027-08-01",
+      "payment": "316.67",
+      "interest": "87.76",
+      "principal": "228.91",
+      "balance": "17620.98"
+    },
+    {
+      "number": 8,
+      "dueDate": "2027-09-01",
+      "payment": "316.67",
+      "interest": "86.64",
+      "principal": "230.03",
+      "balance": "17390.95"
+    },
+    {
+      "number": 9,
+      "dueDate": "2027-10-01",
+      "payment": "316.67",
+      "interest": "85.51",
+      "principal": "231.16",
+      "balance": "17159.79"
+    },
+    {
+      "number": 10,
+      "dueDate": "2027-11-01",
+      "payment": "316.67",
+      "interest": "84.37",
+      "principal": "232.30",
+      "balance": "16927.49"
+    },
+    {
+      "number": 11,
+      "dueDate": "2027-12-01",
+      "payment": "316.67",
+      "interest": "83.23",
+      "principal": "233.44",
+      "balance": "16694.05"
+    },
+    {
+      "number": 12,
+      "dueDate": "2028-01-01",
+      "payment": "316.67",
+      "interest": "82.08",
+      "principal": "234.59",
+      "balance": "16459.46"
+    },
+    {
+      "number": 13,
+      "dueDate": "2028-02-01",
+      "payment": "316.67",
+      "interest": "80.93",
+      "principal": "235.74",
+      "balance": "16223.72"
+    },
+    {
+      "number": 14,
+      "dueDate": "2028-03-01",
+      "payment": "316.67",
+      "interest": "79.77",
+      "principal": "236.90",
+      "balance": "15986.82"
+    },
+    {
+      "number": 15,
+      "dueDate": "2028-04-01",
+      "payment": "316.67",
+      "interest": "78.60",
+      "principal": "238.07",
+      "balance": "15748.75"
+    },
+    {
+      "number": 16,
+      "dueDate": "2028-05-01",
+      "payment": "316.67",
+      "interest": "77.43",
+      "principal": "239.24",
+      "balance": "15509.51"
+    },
+    {
+      "number": 17,
+      "dueDate": "2028-06-01",
+      "payment": "316.67",
+      "interest": "76.26",
+      "principal": "240.41",
+      "balance": "15269.10"
+    },
+    {
+      "number": 18,
+      "dueDate": "2028-07-01",
+      "payment": "316.67",
+      "interest": "75.07",
+      "principal": "241.60",
+      "balance": "15027.50"
+    },
+    {
+      "number": 19,
+      "dueDate": "2028-08-01",
+      "payment": "316.67",
+      "interest": "73.89",
+      "principal": "242.78",
+      "balance": "14784.72"
+    },
+    {
+      "number": 20,
+      "dueDate": "2028-09-01",
+      "payment": "316.67",
+      "interest": "72.69",
+      "principal": "243.98",
+      "balance": "14540.74"
+    },
+    {
+      "number": 21,
+      "dueDate": "2028-10-01",
+      "payment": "316.67",
+      "interest": "71.49",
+      "principal": "245.18",
+      "balance": "14295.56"
+    },
+    {
+      "number": 22,
+      "dueDate": "2028-11-01",
+      "payment": "316.67",
+      "interest": "70.29",
+      "principal": "246.38",
+      "balance": "14049.18"
+    },
+    {
+      "number": 23,
+      "dueDate": "2028-12-01",
+      "payment": "316.67",
+      "interest": "69.08",
+      "principal": "247.59",
+      "balance": "13801.59"
+    },
+    {
+      "number": 24,
+      "dueDate": "2029-01-01",
+      "payment": "316.67",
+      "interest": "67.86",
+      "principal": "248.81",
+      "balance": "13552.78"
+    },
+    {
+      "number": 25,
+      "dueDate": "2029-02-01",
+      "payment": "316.67",
+      "interest": "66.63",
+      "principal": "250.04",
+      "balance": "13302.74"
+    },
+    {
+      "number": 26,
+      "dueDate": "2029-03-01",
+      "payment": "316.67",
+      "interest": "65.41",
+      "principal": "251.26",
+      "balance": "13051.48"
+    },
+    {
+      "number": 27,
+      "dueDate": "2029-04-01",
+      "payment": "316.67",
+      "interest": "64.17",
+      "principal": "252.50",
+      "balance": "12798.98"
+    },
+    {
+      "number": 28,
+      "dueDate": "2029-05-01",
+      "payment": "316.67",
+      "interest": "62.93",
+      "principal": "253.74",
+      "balance": "12545.24"
+    },
+    {
+      "number": 29,
+      "dueDate": "2029-06-01",
+      "payment": "316.67",
+      "interest": "61.68",
+      "principal": "254.99",
+      "balance": "12290.25"
+    },
+    {
+      "number": 30,
+      "dueDate": "2029-07-01",
+      "payment": "316.67",
+      "interest": "60.43",
+      "principal": "256.24",
+      "balance": "12034.01"
+    },
+    {
+      "number": 31,
+      "dueDate": "2029-08-01",
+      "payment": "316.67",
+      "interest": "59.17",
+      "principal": "257.50",
+      "balance": "11776.51"
+    },
+    {
+      "number": 32,
+      "dueDate": "2029-09-01",
+      "payment": "316.67",
+      "interest": "57.90",
+      "principal": "258.77",
+      "balance": "11517.74"
+    },
+    {
+      "number": 33,
+      "dueDate": "2029-10-01",
+      "payment": "316.67",
+      "interest": "56.63",
+      "principal": "260.04",
+      "balance": "11257.70"
+    },
+    {
+      "number": 34,
+      "dueDate": "2029-11-01",
+      "payment": "316.67",
+      "interest": "55.35",
+      "principal": "261.32",
+      "balance": "10996.38"
+    },
+    {
+      "number": 35,
+      "dueDate": "2029-12-01",
+      "payment": "316.67",
+      "interest": "54.07",
+      "principal": "262.60",
+      "balance": "10733.78"
+    },
+    {
+      "number": 36,
+      "dueDate": "2030-01-01",
+      "payment": "316.67",
+      "interest": "52.77",
+      "principal": "263.90",
+      "balance": "10469.88"
+    },
+    {
+      "number": 37,
+      "dueDate": "2030-02-01",
+      "payment": "316.67",
+      "interest": "51.48",
+      "principal": "265.19",
+      "balance": "10204.69"
+    },
+    {
+      "number": 38,
+      "dueDate": "2030-03-01",
+      "payment": "316.67",
+      "interest": "50.17",
+      "principal": "266.50",
+      "balance": "9938.19"
+    },
+    {
+      "number": 39,
+      "dueDate": "2030-04-01",
+      "payment": "316.67",
+      "interest": "48.86",
+      "principal": "267.81",
+      "balance": "9670.38"
+    },
+    {
+      "number": 40,
+      "dueDate": "2030-05-01",
+      "payment": "316.67",
+      "interest": "47.55",
+      "principal": "269.12",
+      "balance": "9401.26"
+    },
+    {
+      "number": 41,
+      "dueDate": "2030-06-01",
+      "payment": "316.67",
+      "interest": "46.22",
+      "principal": "270.45",
+      "balance": "9130.81"
+    },
+    {
+      "number": 42,
+      "dueDate": "2030-07-01",
+      "payment": "316.67",
+      "interest": "44.89",
+      "principal": "271.78",
+      "balance": "8859.03"
+    },
+    {
+      "number": 43,
+      "dueDate": "2030-08-01",
+      "payment": "316.67",
+      "interest": "43.56",
+      "principal": "273.11",
+      "balance": "8585.92"
+    },
+    {
+      "number": 44,
+      "dueDate": "2030-09-01",
+      "payment": "316.67",
+      "interest": "42.21",
+      "principal": "274.46",
+      "balance": "8311.46"
+    },
+    {
+      "number": 45,
+      "dueDate": "2030-10-01",
+      "payment": "316.67",
+      "interest": "40.86",
+      "principal": "275.81",
+      "balance": "8035.65"
+    },
+    {
+      "number": 46,
+      "dueDate": "2030-11-01",
+      "payment": "316.67",
+      "interest": "39.51",
+      "principal": "277.16",
+      "balance": "7758.49"
+    },
+    {
+      "number": 47,
+      "dueDate": "2030-12-01",
+      "payment": "316.67",
+      "interest": "38.15",
+      "principal": "278.52",
+      "balance": "7479.97"
+    },
+    {
+      "number": 48,
+      "dueDate": "2031-01-01",
+      "payment": "316.75",
+      "interest": "36.78",
+      "principal": "279.97",
+      "balance": "7200.00"
+    }
+  ],
+  "swaps": []
+}

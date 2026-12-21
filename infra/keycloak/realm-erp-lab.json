@@ -1,0 +1,221 @@
+{
+  "realm": "erp-lab",
+  "displayName": "erp-lab",
+  "loginTheme": "erp-lab",
+  "enabled": true,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "contentSecurityPolicyReportOnly": "",
+    "xFrameOptions": "DENY",
+    "xContentTypeOptions": "nosniff",
+    "xRobotsTag": "none",
+    "referrerPolicy": "no-referrer",
+    "strictTransportSecurity": ""
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "sales"
+      },
+      {
+        "name": "credit-officer"
+      },
+      {
+        "name": "fleet-manager"
+      },
+      {
+        "name": "accountant"
+      },
+      {
+        "name": "admin"
+      },
+      {
+        "name": "billing-service"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "erp-gateway",
+      "enabled": true,
+      "baseUrl": "http://localhost:${SHELL_PORT:3000}/",
+      "publicClient": false,
+      "secret": "${ERP_GATEWAY_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:${SHELL_PORT:3000}/login/oauth2/code/keycloak",
+        "http://localhost:${FLEET_MFE_PORT:3001}/login/oauth2/code/keycloak",
+        "http://localhost:${CUSTOMERS_MFE_PORT:3002}/login/oauth2/code/keycloak",
+        "http://localhost:${CONTRACTS_MFE_PORT:3003}/login/oauth2/code/keycloak",
+        "http://localhost:${BILLING_MFE_PORT:3004}/login/oauth2/code/keycloak"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:${SHELL_PORT:3000}/##http://localhost:${FLEET_MFE_PORT:3001}/##http://localhost:${CUSTOMERS_MFE_PORT:3002}/##http://localhost:${CONTRACTS_MFE_PORT:3003}/##http://localhost:${BILLING_MFE_PORT:3004}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "erp-billing",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${ERP_BILLING_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-erp-billing",
+      "enabled": true,
+      "serviceAccountClientId": "erp-billing",
+      "realmRoles": [
+        "billing-service"
+      ]
+    },
+    {
+      "username": "sales",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "sales@erp-lab.local",
+      "firstName": "Sales",
+      "lastName": "Representative",
+      "realmRoles": [
+        "sales"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "credit",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "credit@erp-lab.local",
+      "firstName": "Credit",
+      "lastName": "Officer",
+      "realmRoles": [
+        "credit-officer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "fleet",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "fleet@erp-lab.local",
+      "firstName": "Fleet",
+      "lastName": "Manager",
+      "realmRoles": [
+        "fleet-manager"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "accountant",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "accountant@erp-lab.local",
+      "firstName": "Billing",
+      "lastName": "Accountant",
+      "realmRoles": [
+        "accountant"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin@erp-lab.local",
+      "firstName": "System",
+      "lastName": "Admin",
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "lockout",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "lockout@erp-lab.local",
+      "firstName": "Lockout",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

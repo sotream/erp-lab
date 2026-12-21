@@ -1,0 +1,39 @@
+{
+  "name": "contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspack dev",
+    "build": "rspack build",
+    "preview": "rspack preview",
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@erp/auth": "workspace:*",
+    "@erp/icons": "workspace:*",
+    "@erp/ui": "workspace:*",
+    "@erp/tokens": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.2"
+  },
+  "devDependencies": {
+    "@erp/a11y-testing": "workspace:*",
+    "@erp/security-headers": "workspace:*",
+    "@module-federation/enhanced": "2.9.3",
+    "@playwright/test": "^1.65.1",
+    "@rspack/cli": "^2.3.3",
+    "@rspack/core": "^2.3.7",
+    "@rspack/dev-server": "^2.2.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31",
+    "vitest": "^5.1"
+  }
+}

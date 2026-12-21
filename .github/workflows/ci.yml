@@ -1,0 +1,62 @@
+# Runs on pull requests and pushes to main (lint, typecheck, affected tests) and manually (full available). No secrets are used and the token is read-only,
+# so fork PRs are safe. Never switch to pull_request_target.
+# On `main` use mode=full: `affected` selects nothing there (diff against origin/main is empty).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Test scope
+        type: choice
+        options: [affected, full]
+        default: affected
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Ensure origin/main exists
+        run: git rev-parse --verify -q origin/main || git fetch origin main:refs/remotes/origin/main
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm -C frontend install --frozen-lockfile
+      - run: pnpm -C frontend lint
+      - run: pnpm -C frontend typecheck
+      - name: Test (affected)
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'affected'
+        run: scripts/test-affected.sh
+      - name: Install Playwright chromium
+        if: inputs.mode == 'full'
+        run: pnpm -C frontend --filter shell exec playwright install --with-deps chromium
+      - name: Test (full)
+        if: inputs.mode == 'full'
+        # One Gradle worker: parallel Testcontainers suites exhaust the 2-core hosted runner and get killed.
+        env:
+          ORG_GRADLE_PROJECT_org.gradle.parallel: 'false'
+          GRADLE_OPTS: -Dorg.gradle.workers.max=1
+        run: scripts/test-affected.sh --full

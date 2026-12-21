@@ -1,0 +1,77 @@
+{
+  "remote": {
+    "name": "fleet",
+    "url": "http://localhost:3001/mf-manifest.json",
+    "route": "/fleet",
+    "label": "Fleet",
+    "icon": "car"
+  },
+  "vehicles": [
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000001",
+      "vin": "WVWZZZ1KZBW123456",
+      "make": "Volkswagen",
+      "model": "Golf",
+      "year": 2021,
+      "listPrice": "18900.00",
+      "mileageKm": 42300,
+      "status": "IN_STOCK",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000002",
+      "vin": "WBA3A5C50DF123789",
+      "make": "BMW",
+      "model": "320d",
+      "year": 2022,
+      "listPrice": "31450.00",
+      "mileageKm": 28750,
+      "status": "LEASED",
+      "version": 2
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000003",
+      "vin": "VF1RFB00X56123456",
+      "make": "Renault",
+      "model": "Clio",
+      "year": 2019,
+      "listPrice": "9750.50",
+      "mileageKm": 88120,
+      "status": "IN_SERVICE",
+      "version": 1
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000004",
+      "vin": "TMBJJ7NE5L0123456",
+      "make": "Skoda",
+      "model": "Octavia",
+      "year": 2020,
+      "listPrice": "14200.00",
+      "mileageKm": 61400,
+      "status": "SOLD",
+      "version": 3
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000005",
+      "vin": "WDD2050421F123456",
+      "make": "Mercedes-Benz",
+      "model": "C 220 d",
+      "year": 2023,
+      "listPrice": "42800.00",
+      "mileageKm": 12900,
+      "status": "IN_STOCK",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b10-000000000006",
+      "vin": "ZFA19900001234567",
+      "make": "Fiat",
+      "model": "500",
+      "year": 2018,
+      "listPrice": "7300.00",
+      "mileageKm": 96500,
+      "status": "LEASED",
+      "version": 1
+    }
+  ]
+}

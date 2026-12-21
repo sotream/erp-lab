@@ -1,0 +1,30 @@
+{
+  "id": "a8d3f5b2-1c74-4e96-b0a9-5e2d7c4f1b68",
+  "contractId": "c2f8a6d4-9b13-4d57-8e0c-1a7b3e5f9d20",
+  "customerId": "7d2a9e44-1b8c-4f6e-a3d5-9c0e1f2b3a46",
+  "customerName": "Nordlicht Logistik GmbH",
+  "kind": "BUYOUT",
+  "issueDate": "2031-01-11",
+  "dueDate": "2031-01-25",
+  "amount": "7305.56",
+  "lateFees": "0.00",
+  "paid": "0.00",
+  "outstanding": "7305.56",
+  "status": "ISSUED",
+  "issuedOn": "2031-01-11",
+  "version": 0,
+  "payments": [],
+  "fees": [],
+  "credited": "0.00",
+  "creditable": "0.00",
+  "creditNotes": [],
+  "creditBalance": "0.00",
+  "buyout": {
+    "buyoutDate": "2031-01-11",
+    "residualValue": "7200.00",
+    "contractEnd": "2031-01-01",
+    "daysLate": 10,
+    "monthlyPayment": "316.67",
+    "lateUseCharge": "105.56"
+  }
+}

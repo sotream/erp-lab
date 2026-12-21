@@ -1,0 +1,11 @@
+# Sourced by the nginx image entrypoint before envsubst. Exports the origins of the "url" entries of remotes.json
+# (file order, no duplicates), each with a leading space, so the CSP map can append them. Empty if the file is
+# missing (remote images). Values that are not a plain http(s)://host[:port] origin are dropped silently. The image has no jq.
+f=/usr/share/nginx/html/remotes.json
+ERP_REMOTE_ORIGINS=""
+if [ -f "$f" ]; then
+  ERP_REMOTE_ORIGINS="$(grep -o '"url"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" \
+    | tr 'A-Z' 'a-z' | sed -E 's#^.*"([a-z]+://[^/"]*).*$#\1#' \
+    | grep -E '^https?://[A-Za-z0-9._-]+(:[0-9]+)?$' | awk '!seen[$0]++ { printf " %s", $0 }')"
+fi
+export ERP_REMOTE_ORIGINS

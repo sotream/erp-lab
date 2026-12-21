@@ -1,0 +1,17 @@
+{
+  "id": "a7c3e951-0b4d-4f26-8d7a-3e5b9c1f6d08",
+  "contractId": "0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21",
+  "oldVehicleId": "c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7",
+  "newVehicleId": "4f6b2d80-a1c3-4e57-b9d4-7c0e8a2f1b36",
+  "swapDate": "2027-05-10",
+  "startKm": 12,
+  "odometerKm": 7512,
+  "kmDriven": 7500,
+  "priorKm": 0,
+  "newStartKm": 300,
+  "damages": [{ "description": "Dented door", "amount": "420.00" }],
+  "damagesTotal": "420.00",
+  "oldVehicleStatus": "IN_SERVICE",
+  "recordedBy": "fleet",
+  "recordedAt": "2027-05-10T09:15:00Z"
+}

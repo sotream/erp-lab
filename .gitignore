@@ -1,0 +1,38 @@
+# Local-only planning docs (owner keeps them out of the repo)
+BRIEF.md
+ORCHESTRATOR_PROMPT.md
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Gradle / Java
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+
+# Node / frontend
+node_modules/
+dist/
+.rspack-cache/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local agent worktrees and Kotlin build cache
+.claude/worktrees/
+.kotlin/
+
+# Hallmark design-tool session files
+.hallmark/

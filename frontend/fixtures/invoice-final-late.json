@@ -1,0 +1,41 @@
+{
+  "id": "5c1e7a93-6b2d-4f48-9e0a-d3a8f4b21c67",
+  "contractId": "0b4e6d2a-3c9f-4e8a-b1d7-2f5a9c7e4d31",
+  "customerId": "7d2a9e44-1b8c-4f6e-a3d5-9c0e1f2b3a46",
+  "customerName": "Nordlicht Logistik GmbH",
+  "kind": "FINAL",
+  "issueDate": "2031-01-11",
+  "dueDate": "2031-01-25",
+  "amount": "105.56",
+  "lateFees": "0.00",
+  "paid": "0.00",
+  "outstanding": "105.56",
+  "status": "ISSUED",
+  "issuedOn": "2031-01-11",
+  "version": 0,
+  "payments": [],
+  "fees": [],
+  "final": {
+    "returnId": "4a9f2c61-7d3e-4b85-a0c4-6e1b8d5f3a97",
+    "returnDate": "2031-01-11",
+    "monthsOfUse": 49,
+    "kmPerYear": 15000,
+    "kmAllowance": 61250,
+    "kmDriven": 0,
+    "kmExcess": 0,
+    "ratePerKm": "0.15",
+    "excessCharge": "0.00",
+    "damages": [],
+    "damagesTotal": "0.00",
+    "lateReturn": {
+      "contractEnd": "2031-01-01",
+      "daysLate": 10,
+      "monthlyPayment": "316.67",
+      "charge": "105.56"
+    }
+  },
+  "credited": "0.00",
+  "creditable": "0.00",
+  "creditNotes": [],
+  "creditBalance": "0.00"
+}

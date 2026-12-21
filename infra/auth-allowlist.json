@@ -1,0 +1,211 @@
+{
+  "_comment": "Single source for the /auth allowlist (design D6). expect: proxied = reaches Keycloak (status is not 404 and the body is not the shell page); 404 = answered 404 by the shell server; shell = answers the shell index.html (requested with Accept: text/html). Paths are raw request targets (no normalisation). Optional status pins the exact Keycloak status for static files. Must stay outside infra/keycloak/ (the realm importer parses every *.json there).",
+  "rows": [
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/auth",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/logout",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/logout/logout-confirm",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/authenticate",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/restart",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/required-action",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/reset-credentials",
+      "expect": "proxied"
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/tokens.css",
+      "expect": "proxied",
+      "status": 200
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/base.css",
+      "expect": "proxied",
+      "status": 200
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/fonts.css",
+      "expect": "proxied",
+      "status": 200
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/fonts/InterVariable.woff2",
+      "expect": "proxied",
+      "status": 200
+    },
+    {
+      "path": "/auth/resources/x/login/erp-lab/css/erp-lab.css",
+      "expect": "proxied",
+      "status": 200
+    },
+    {
+      "path": "/auth",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/admin/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/admin/master/console/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/master/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/.well-known/openid-configuration",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/account/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/token",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/certs",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/userinfo",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/health/ready",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/metrics",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/package.json",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/fonts/other.css",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/login/erp-lab/css/other.css",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/..;/admin/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/../../../admin/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth//realms/erp-lab/account/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/%2e%2e/%2e%2e/account/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/%2E%2E/%2E%2E/account/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/..%2faccount/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/..%5caccount/",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/a;b/authenticate",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/./realms/erp-lab/protocol/openid-connect/auth",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/./authenticate",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/%61uth",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/%72ealms/erp-lab/protocol/openid-connect/auth",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/protocol/openid-connect/auth%0a",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/realms/erp-lab/login-actions/authenticate%0a",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/common/erp-lab/tokens.css%0a",
+      "expect": "404"
+    },
+    {
+      "path": "/auth/resources/x/login/erp-lab/css/erp-lab.css%0a",
+      "expect": "404"
+    },
+    {
+      "path": "/admin",
+      "expect": "shell",
+      "accept": "text/html"
+    },
+    {
+      "path": "/health",
+      "expect": "shell",
+      "accept": "text/html"
+    },
+    {
+      "path": "/metrics",
+      "expect": "shell",
+      "accept": "text/html"
+    },
+    {
+      "path": "/AUTH/admin/",
+      "expect": "shell",
+      "accept": "text/html"
+    },
+    {
+      "path": "/authfoo",
+      "expect": "shell",
+      "accept": "text/html"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "c3a1f9d4-6e28-4b7a-9f10-84d2e6b0a5c7",
+  "vin": "WVWZZZ1KZ9W000001",
+  "make": "Volkswagen",
+  "model": "Golf",
+  "year": 2024,
+  "listPrice": "28990.00",
+  "mileageKm": 11262,
+  "status": "LEASED",
+  "version": 5,
+  "contractId": "0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21",
+  "leaseStartDate": "2027-01-01",
+  "leaseListPrice": "28990.00",
+  "returnId": "9a4e7c25-1d6b-4f38-b0a9-5e2c8d7f3b14",
+  "soldOn": null
+}

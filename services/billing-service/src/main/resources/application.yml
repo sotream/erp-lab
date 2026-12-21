@@ -1,0 +1,126 @@
+spring:
+  config:
+    import: optional:file:../../.env[.properties]  # bootRun runs in the project dir; absent in containers
+  application:
+    name: billing-service
+  datasource:
+    # BILLING_DB_URL: JDBC URL; defaults to the local Postgres (POSTGRES_PORT, default 5432)
+    url: ${BILLING_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/billing}
+    # BILLING_DB_USER: database user
+    username: ${BILLING_DB_USER:billing}
+    # BILLING_DB_PASSWORD: database password (see .env.example)
+    password: ${BILLING_DB_PASSWORD:}
+  flyway:
+    enabled: true
+  kafka:
+    template:
+      observation-enabled: true  # spring.kafka.template.observation-enabled (spring-boot-kafka 4.2 metadata)
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_PLAINTEXT}
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="billing" password="${BILLING_KAFKA_PASSWORD}";
+    listener:
+      observation-enabled: true  # spring.kafka.listener.observation-enabled
+      auth-exception-retry-interval: 10s
+    consumer:
+      group-id: billing-service
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # KEYCLOAK_INTERNAL_URL / KEYCLOAK_PORT: signature keys come from the internal Keycloak URL (reachable from containers).
+          jwk-set-uri: ${KEYCLOAK_INTERNAL_URL:http://localhost:${KEYCLOAK_PORT:8180}/auth}/realms/erp-lab/protocol/openid-connect/certs
+          # KEYCLOAK_PUBLIC_URL: tokens carry the public URL as issuer; checked without discovery because jwk-set-uri is set.
+          issuer-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}/realms/erp-lab
+      client:
+        registration:
+          contracts:
+            provider: keycloak
+            client-id: erp-billing
+            # ERP_BILLING_CLIENT_SECRET: secret of the erp-billing Keycloak client (see .env.example)
+            client-secret: ${ERP_BILLING_CLIENT_SECRET:}
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            # KEYCLOAK_INTERNAL_URL: back-channel token endpoint (reachable from containers)
+            token-uri: ${KEYCLOAK_INTERNAL_URL:http://localhost:${KEYCLOAK_PORT:8180}/auth}/realms/erp-lab/protocol/openid-connect/token
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
+
+# CONTRACT_SERVICE_URL: base URL of contract-service (the schedule is read from it)
+contract-service:
+  url: ${CONTRACT_SERVICE_URL:http://localhost:8083}
+
+# FLEET_SERVICE_URL: base URL of fleet-service (the return is read from it)
+fleet-service:
+  url: ${FLEET_SERVICE_URL:http://localhost:8081}
+
+erp:
+  billing:
+    job:
+      # BILLING_JOB_CRON: daily job (Europe/Berlin); "-" disables it
+      cron: ${BILLING_JOB_CRON:0 5 0 * * *}
+
+server:
+  # BILLING_SERVICE_PORT: HTTP port
+  port: ${BILLING_SERVICE_PORT:8084}
+  # Loopback for bootRun; compose sets SERVER_ADDRESS=0.0.0.0 so the compose network can reach it.
+  address: 127.0.0.1
+
+# Hibernate logs Postgres row details on constraint errors; keep them out of the logs.
+logging:
+  structured:
+    json:
+      # Boot 4.2's ECS formatter writes the Micrometer MDC keys as plain traceId and spanId; ECS names them
+      # trace.id and span.id. Only applies when logging.structured.format.console is set (containers).
+      rename:
+        traceId: trace.id
+        spanId: span.id
+  level:
+    org.hibernate.orm.jdbc.error: "OFF"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    sampling:
+      probability: 1.0  # management.tracing.sampling.probability (Boot 4.2 micrometer-tracing metadata)
+    export:
+      otlp:
+        # Export switch, Boot 4.2: management.tracing.export.otlp.enabled (spring-boot-micrometer-tracing-opentelemetry
+        # metadata, default true). Not the global management.tracing.export.enabled: false there also installs a noop
+        # propagator, so no traceparent would flow. Off unless ERP_TRACING_EXPORT=true, so bootRun and tests never reach a missing Tempo.
+        enabled: ${ERP_TRACING_EXPORT:false}
+  otlp:
+    metrics:
+      export:
+        enabled: false  # management.otlp.metrics.export.enabled (spring-boot-micrometer-metrics 4.2): Prometheus scrapes, no OTLP push
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          # OTLP HTTP endpoint, Boot 4.2: management.opentelemetry.tracing.export.otlp.endpoint (same metadata;
+          # the Boot 3 name management.otlp.tracing.endpoint is deprecated).
+          endpoint: ${ERP_OTLP_TRACES_URL:http://localhost:4318/v1/traces}
+  # Actuator calls create no spans: Boot 4.2 has no property for it (no management.observations key covers
+  # /actuator, checked in the spring-boot-micrometer-observation and actuator metadata), so each service's
+  # ObservationConfig.skipActuator predicate does it.
+  # Spring Security observations off: their spans (filter chain, authorize) would be root traces on every scrape.
+  observations:
+    enable:
+      spring.security: false

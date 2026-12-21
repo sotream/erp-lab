@@ -1,0 +1,63 @@
+{
+  "items": [
+    {
+      "id": "7d3f1a94-5e62-4ca8-b130-4f9c8e0d2a65",
+      "vin": "WVWZZZ1JZXW000126",
+      "make": "Volkswagen",
+      "model": "Golf",
+      "year": 2024,
+      "listPrice": "26400.00",
+      "mileageKm": 410,
+      "status": "IN_STOCK",
+      "version": 0,
+      "contractId": null,
+      "leaseStartDate": null,
+      "returnId": null
+    },
+    {
+      "id": "6c2e0f83-4d51-4b97-a02f-3e8b7d9c1f54",
+      "vin": "WVWZZZ1JZXW000125",
+      "make": "Volkswagen",
+      "model": "Golf",
+      "year": 2024,
+      "listPrice": "23200.00",
+      "mileageKm": 90,
+      "status": "IN_STOCK",
+      "version": 0,
+      "contractId": null,
+      "leaseStartDate": null,
+      "returnId": null
+    },
+    {
+      "id": "5b1d9e72-3c40-4a86-9f1e-2d7a6c8b0e43",
+      "vin": "WVWZZZ1JZXW000124",
+      "make": "Volkswagen",
+      "model": "Golf",
+      "year": 2024,
+      "listPrice": "21600.00",
+      "mileageKm": 150,
+      "status": "IN_STOCK",
+      "version": 0,
+      "contractId": null,
+      "leaseStartDate": null,
+      "returnId": null
+    },
+    {
+      "id": "4f6b2d80-a1c3-4e57-b9d4-7c0e8a2f1b36",
+      "vin": "WVWZZZ1JZXW000123",
+      "make": "Volkswagen",
+      "model": "Golf",
+      "year": 2024,
+      "listPrice": "25500.00",
+      "mileageKm": 300,
+      "status": "IN_STOCK",
+      "version": 0,
+      "contractId": null,
+      "leaseStartDate": null,
+      "returnId": null
+    }
+  ],
+  "page": 0,
+  "size": 100,
+  "total": 4
+}

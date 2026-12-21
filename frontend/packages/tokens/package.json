@@ -1,0 +1,19 @@
+{
+  "name": "@erp/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@erp/a11y-testing": "workspace:*",
+    "@types/node": "^26.6.6",
+    "vitest": "^5.1"
+  }
+}

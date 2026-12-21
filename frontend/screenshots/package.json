@@ -1,0 +1,17 @@
+{
+  "name": "screenshots",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "screenshots": "node capture.mjs",
+    "test:e2e": "node --test --test-timeout=300000 test/screenshots.test.mjs"
+  },
+  "devDependencies": {
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

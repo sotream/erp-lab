@@ -1,0 +1,115 @@
+{
+  "remote": {
+    "name": "customers",
+    "url": "http://localhost:3002/mf-manifest.json",
+    "route": "/customers",
+    "label": "Customers",
+    "icon": "users",
+    "roles": ["sales", "credit-officer", "accountant"]
+  },
+  "customers": [
+    {
+      "id": "0195f2a0-7c11-7a3e-9b20-000000000001",
+      "kind": "PERSON",
+      "firstName": "Olena",
+      "lastName": "Koval",
+      "dateOfBirth": "1990-04-12",
+      "email": "olena.koval@example.com",
+      "registeredAt": "2026-01-10T09:00:00Z",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b20-000000000002",
+      "kind": "COMPANY",
+      "companyName": "Nordlicht Logistik GmbH",
+      "registrationNumber": "HRB 123456",
+      "email": "office@nordlicht.example.com",
+      "registeredAt": "2026-01-14T13:30:00Z",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b20-000000000003",
+      "kind": "PERSON",
+      "firstName": "Marek",
+      "lastName": "Novak",
+      "dateOfBirth": "1984-11-02",
+      "email": "marek.novak@example.com",
+      "registeredAt": "2026-02-03T08:15:00Z",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b20-000000000004",
+      "kind": "COMPANY",
+      "companyName": "Baltic Bakery OÜ",
+      "registrationNumber": "EE 10456789",
+      "email": "hello@balticbakery.example.com",
+      "registeredAt": "2026-02-20T16:45:00Z",
+      "version": 0
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b20-000000000005",
+      "kind": "PERSON",
+      "firstName": "Sofia",
+      "lastName": "Rossi",
+      "dateOfBirth": "1996-07-23",
+      "email": "sofia.rossi@example.com",
+      "registeredAt": "2026-03-01T11:00:00Z",
+      "version": 0
+    }
+  ],
+  "applications": [
+    {
+      "id": "0195f2a0-7c11-7a3e-9b30-000000000001",
+      "customerId": "0195f2a0-7c11-7a3e-9b20-000000000001",
+      "vehicle": {
+        "id": "0195f2a0-7c11-7a3e-9b10-000000000001",
+        "vin": "WVWZZZ1KZBW123456",
+        "make": "Volkswagen",
+        "model": "Golf",
+        "listPrice": "24000.00"
+      },
+      "termMonths": 60,
+      "downPayment": "1000.00",
+      "monthlyIncome": "5200.00",
+      "monthlyObligations": "310.00",
+      "paymentEstimate": "383.33",
+      "burden": "0.1333",
+      "score": 87,
+      "status": "IN_REVIEW",
+      "reasons": [
+        "Monthly burden 13.33% is within the 35% limit",
+        "Down payment is below 10% of the list price"
+      ],
+      "version": 0,
+      "submittedAt": "2026-03-02T10:00:00Z",
+      "decision": null
+    },
+    {
+      "id": "0195f2a0-7c11-7a3e-9b30-000000000002",
+      "customerId": "0195f2a0-7c11-7a3e-9b20-000000000002",
+      "vehicle": {
+        "id": "0195f2a0-7c11-7a3e-9b10-000000000002",
+        "vin": "WBA3A5C50DF123789",
+        "make": "BMW",
+        "model": "320d",
+        "listPrice": "31450.00"
+      },
+      "termMonths": 36,
+      "downPayment": "9500.00",
+      "monthlyIncome": "18000.00",
+      "monthlyObligations": "1200.00",
+      "paymentEstimate": "609.72",
+      "burden": "0.1005",
+      "score": 90,
+      "status": "APPROVED",
+      "reasons": ["Monthly burden 10.05% is within the 35% limit"],
+      "version": 1,
+      "submittedAt": "2026-03-03T09:20:00Z",
+      "decision": {
+        "reason": "Stable company finances",
+        "decidedBy": "credit",
+        "decidedAt": "2026-03-03T11:30:00Z"
+      }
+    }
+  ]
+}

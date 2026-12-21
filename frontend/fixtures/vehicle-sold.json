@@ -1,0 +1,16 @@
+{
+  "id": "9f5b3cc6-7a84-4ec1-9352-61be0a2f4c87",
+  "vin": "WVWZZZ1KZ9W000009",
+  "make": "Volkswagen",
+  "model": "Golf",
+  "year": 2024,
+  "listPrice": "24000.00",
+  "mileageKm": 61250,
+  "status": "SOLD",
+  "version": 4,
+  "contractId": null,
+  "leaseStartDate": null,
+  "leaseListPrice": null,
+  "returnId": null,
+  "soldOn": "2030-12-10"
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "fleet",
+    "url": "http://localhost:3001/mf-manifest.json",
+    "route": "/fleet",
+    "label": "Fleet",
+    "icon": "car"
+  },
+  {
+    "name": "customers",
+    "url": "http://localhost:3002/mf-manifest.json",
+    "route": "/customers",
+    "label": "Customers",
+    "icon": "users",
+    "roles": ["sales", "credit-officer", "accountant"]
+  },
+  {
+    "name": "contracts",
+    "url": "http://localhost:3003/mf-manifest.json",
+    "route": "/contracts",
+    "label": "Contracts",
+    "icon": "document",
+    "roles": ["sales", "credit-officer", "accountant"]
+  },
+  {
+    "name": "billing",
+    "url": "http://localhost:3004/mf-manifest.json",
+    "route": "/billing",
+    "label": "Billing",
+    "icon": "receipt",
+    "roles": ["sales", "credit-officer", "accountant"]
+  }
+]
