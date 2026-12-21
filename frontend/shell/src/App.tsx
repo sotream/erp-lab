@@ -196,6 +196,37 @@ function Pages({
   return useRoutes(routes);
 }
 
+// What the main area shows while there is no user: no tenant, a failed sign-in, or loading.
+function Gate({ forbidden, failed }: { forbidden: boolean; failed: boolean }) {
+  if (forbidden)
+    return (
+      <Screen heading="No access">
+        <p className="state-error" role="alert">
+          Your account is not assigned to a tenant. Ask an administrator.
+        </p>
+        <button type="button" onClick={() => logout()}>
+          Sign out
+        </button>
+      </Screen>
+    );
+  if (failed)
+    return (
+      <Screen heading="Sign-in failed">
+        <p className="state-error" role="alert">
+          Sign-in failed.
+        </p>
+        <button type="button" onClick={() => login()}>
+          Retry
+        </button>
+      </Screen>
+    );
+  return (
+    <Screen heading="erp-lab" title="Loading: erp-lab">
+      <p role="status">Loading…</p>
+    </Screen>
+  );
+}
+
 // One always-mounted frame: auth state and the manifest decide only what its nav and main show.
 function Layout() {
   const { status, user } = useUser();
@@ -371,6 +402,11 @@ function Layout() {
             </span>
             <span className="who">
               <span className="user-name">{user.name}</span>
+              {user.tenant && (
+                <span className="role-chip" data-testid="tenant-name">
+                  {user.tenant.name}
+                </span>
+              )}
               {user.roles[0] && (
                 <span className="role-chip">{ROLE_LABEL[user.roles[0]] ?? user.roles[0]}</span>
               )}
@@ -405,19 +441,8 @@ function Layout() {
     >
       {entries && user ? (
         <Pages entries={entries} counts={counts} user={user} />
-      ) : failed ? (
-        <Screen heading="Sign-in failed">
-          <p className="state-error" role="alert">
-            Sign-in failed.
-          </p>
-          <button type="button" onClick={() => login()}>
-            Retry
-          </button>
-        </Screen>
       ) : (
-        <Screen heading="erp-lab" title="Loading: erp-lab">
-          <p role="status">Loading…</p>
-        </Screen>
+        <Gate forbidden={status === 'forbidden'} failed={failed} />
       )}
     </Frame>
   );

@@ -7,8 +7,14 @@ import {
   type ReactNode,
 } from 'react';
 
-export type User = { username: string; name: string; roles: string[] };
-export type AuthState = { status: 'loading' | 'signed-in' | 'signed-out'; user: User | null };
+export type Tenant = { id: string; name: string };
+// tenant is optional so remotes' test doubles of /api/me keep compiling; the gateway always sends it (ADR 0023).
+export type User = { username: string; name: string; roles: string[]; tenant?: Tenant };
+// forbidden: signed in at Keycloak but the gateway refused the account (no or unknown tenant). Do not log in again.
+export type AuthState = {
+  status: 'loading' | 'signed-in' | 'signed-out' | 'forbidden';
+  user: User | null;
+};
 
 const LOGIN_URL = '/oauth2/authorization/keycloak';
 export const RETURN_TO_KEY = 'erp.auth.returnTo';
@@ -24,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async (res) =>
         res.ok
           ? set({ status: 'signed-in', user: (await res.json()) as User })
-          : set({ status: 'signed-out', user: null }),
+          : set({ status: res.status === 403 ? 'forbidden' : 'signed-out', user: null }),
       )
       .catch(() => set({ status: 'signed-out', user: null }));
     return () => {

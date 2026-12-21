@@ -77,6 +77,16 @@ describe('provider states', () => {
     );
     expect(await screen.findByText('signed-out:-')).toBeTruthy();
   });
+
+  it('forbidden when /api/me answers 403 (no tenant)', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+    expect(await screen.findByText('forbidden:-')).toBeTruthy();
+  });
 });
 
 describe('hasRole', () => {
