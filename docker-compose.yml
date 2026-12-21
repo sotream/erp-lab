@@ -17,8 +17,11 @@ services:
       FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD}
       FLEET_APP_DB_PASSWORD: ${FLEET_APP_DB_PASSWORD}
       CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      CUSTOMER_APP_DB_PASSWORD: ${CUSTOMER_APP_DB_PASSWORD}
       CONTRACT_DB_PASSWORD: ${CONTRACT_DB_PASSWORD}
+      CONTRACT_APP_DB_PASSWORD: ${CONTRACT_APP_DB_PASSWORD}
       BILLING_DB_PASSWORD: ${BILLING_DB_PASSWORD}
+      BILLING_APP_DB_PASSWORD: ${BILLING_APP_DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -164,7 +167,8 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       CUSTOMER_DB_URL: jdbc:postgresql://postgres:5432/customer
-      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}  # schema owner, runs Flyway
+      CUSTOMER_APP_DB_PASSWORD: ${CUSTOMER_APP_DB_PASSWORD}  # customer_app, what the service queries as
       FLEET_SERVICE_URL: http://fleet-service:8081
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080/auth
       KEYCLOAK_PUBLIC_URL: http://localhost:${SHELL_PORT:-3000}/auth

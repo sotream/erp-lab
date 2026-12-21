@@ -42,6 +42,13 @@ Nothing is stored on a failure. Two applications for one car can both pass; the 
 
 401, 403, then 422 (`decision`, `reason` of 1 to 500 characters, `version`), 404, then 409 when the application is not in review or `version` is stale. Two parallel decisions with the same version give one 200 and one 409. `decidedBy` is the token's `preferred_username`.
 
+## Tenants
+
+Customers and applications belong to the tenant in the caller's token ([ADR 0023](../adr/0023-tenant-model.md),
+[ADR 0024](../adr/0024-tenant-data-isolation.md)). Another tenant's customer is a 404, email and registration number are
+unique per tenant, and a token without a valid `tenant_id` gets 403. The vehicle check forwards the caller's token to
+Fleet, so it runs in the same tenant.
+
 ## Scoring rule
 
 The rule is fixed and runs without an external call.

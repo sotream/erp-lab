@@ -6,6 +6,7 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
+    implementation(project(":services:tenancy"))
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)

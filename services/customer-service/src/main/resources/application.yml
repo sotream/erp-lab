@@ -6,12 +6,16 @@ spring:
   datasource:
     # CUSTOMER_DB_URL: JDBC URL; defaults to the local Postgres (POSTGRES_PORT, default 5432)
     url: ${CUSTOMER_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/customer}
-    # CUSTOMER_DB_USER: database user
-    username: ${CUSTOMER_DB_USER:customer}
-    # CUSTOMER_DB_PASSWORD: database password (see .env.example)
-    password: ${CUSTOMER_DB_PASSWORD:}
+    # The service connects as a role that owns nothing, so row-level security applies (ADR 0024).
+    # CUSTOMER_APP_DB_USER / CUSTOMER_APP_DB_PASSWORD: that login (see .env.example)
+    username: ${CUSTOMER_APP_DB_USER:customer_app}
+    password: ${CUSTOMER_APP_DB_PASSWORD:}
   flyway:
     enabled: true
+    # Migrations run as the schema owner (the database owner), which cannot be the service's own login.
+    url: ${spring.datasource.url}
+    user: ${CUSTOMER_DB_USER:customer}
+    password: ${CUSTOMER_DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate

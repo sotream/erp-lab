@@ -1,0 +1,9 @@
+-- Mirrors infra/postgres/init/02-app-roles.sh: customer_owner owns the schema and runs Flyway, customer_app is what the
+-- service connects as. Neither is a superuser, so row-level security applies to both (the owner through FORCE).
+create role customer_owner login password 'owner';
+create role customer_app login password 'app';
+alter schema public owner to customer_owner;
+alter default privileges for role customer_owner in schema public
+    grant select, insert, update, delete on tables to customer_app;
+alter default privileges for role customer_owner in schema public
+    grant usage, select on sequences to customer_app;

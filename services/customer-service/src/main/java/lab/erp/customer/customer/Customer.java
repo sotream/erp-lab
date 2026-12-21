@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.TenantId;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -15,6 +16,10 @@ public class Customer {
 
     @Id
     UUID id;
+
+    /** Filled and filtered by Hibernate from the tenant context; row-level security is the backstop (ADR 0024). */
+    @TenantId
+    String tenantId;
 
     @Enumerated(EnumType.STRING)
     CustomerKind kind;

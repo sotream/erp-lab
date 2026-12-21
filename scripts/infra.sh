@@ -10,6 +10,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 case "${1:-}" in
   up)
+    # Check the arguments first: a usage error must not touch docker.
+    case "${2:-}:${3:-}" in :|--app:|--observability:) ;; *) echo "$USAGE" >&2; exit 1 ;; esac
     # app database roles (ADR 0024): also for a data volume made before they existed, so before any service starts
     docker compose up -d --wait postgres
     docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-app-roles.sh

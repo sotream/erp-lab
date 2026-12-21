@@ -41,6 +41,9 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/applications/*/decision")
                         .hasAnyRole("credit-officer", "admin")
                         .anyRequest().denyAll())
+                // after the bearer filter: the token's tenant_id becomes the request's tenant, or 403 (ADR 0024)
+                .addFilterAfter(new lab.erp.tenancy.TenantFilter(),
+                        org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(converter()))
                         .authenticationEntryPoint((req, res, e) -> {
