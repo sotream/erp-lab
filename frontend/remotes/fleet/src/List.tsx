@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link, useSearchParams } from 'react-router';
 import { listCache } from './list-cache';
 import { useReducedMotion } from './motion';
 import { PAGE_SIZE, STATUSES, listVehicles, type Status, type VehiclePage } from './api';
 import { STATUS_LABEL, TONE, formatKm, formatPrice } from './format';
+import Kpis from './Kpis';
 
 type Result = { key: string; data: VehiclePage | null };
 
@@ -16,6 +17,7 @@ const NUMERIC = new Set(['Mileage', 'List price']);
 function Message({ children, alert }: { children: ReactNode; alert?: boolean }) {
   return (
     <div className="fleet-panel fleet-message" role={alert ? 'alert' : undefined}>
+      {!alert && <EmptyArt />}
       {children}
     </div>
   );
@@ -165,6 +167,7 @@ function Body({
   }
   return (
     <>
+      {data && <Kpis data={data} />}
       <Table data={data} motion={motion} />
       {data && data.total > PAGE_SIZE && (
         <Pager page={page} total={data.total} go={(p) => go({ page: p })} />

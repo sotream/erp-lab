@@ -1,10 +1,11 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listCustomers, type Customer, type Page } from './api';
 import { displayName, loadPrefix } from './format';
+import Kpis from './Kpis';
 
 type Result = { key: string; data: Page<Customer> | null };
 
@@ -13,6 +14,7 @@ const HEADS = ['Name', 'Kind', 'Email', 'Registration number'];
 function Message({ children, alert }: { children: ReactNode; alert?: boolean }) {
   return (
     <div className="customers-panel customers-message" role={alert ? 'alert' : undefined}>
+      {!alert && <EmptyArt />}
       {children}
     </div>
   );
@@ -119,6 +121,7 @@ function Body({
   }
   return (
     <>
+      {data && <Kpis data={data} />}
       <TableRegion prefix="customers" caption="Customers" busy={!data}>
         <thead>
           <tr>
