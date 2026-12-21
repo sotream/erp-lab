@@ -12,6 +12,6 @@
     "pngjs": "7.0.0"
   },
   "dependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.66.1"
   }
 }

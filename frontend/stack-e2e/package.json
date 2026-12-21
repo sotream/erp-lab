@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@erp/a11y-testing": "workspace:*",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.6"
   }
 }
