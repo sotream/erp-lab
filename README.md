@@ -98,8 +98,10 @@ Coming from Postgres 17: run `scripts/infra.sh reset` once (it deletes the local
 | `fleet` | `fleet-manager` |
 | `accountant` | `accountant` |
 | `admin` | `admin` |
+| `beta-sales`, `beta-credit`, `beta-fleet`, `beta-accountant`, `beta-admin` | the same roles, tenant Beta Fleet |
+| `no-tenant` | `sales`, but no tenant: sees "No access" |
 
-All five share the password `ERP_DEV_PASSWORD` from `.env`. See [Security](docs/security.md).
+All of them share the password `ERP_DEV_PASSWORD` from `.env`. See [Security](docs/security.md).
 
 ## Observability
 
@@ -121,6 +123,13 @@ scripts/infra.sh reset    # also deletes the data
 
 `scripts/test-affected.sh` runs only the tests your change touches. The dev loop with hot reload is in
 [Development](docs/development.md).
+
+## Tenancy
+
+Users belong to one tenant: "Acme Leasing" (`acme`, the five users above) or "Beta Fleet" (`beta`, the `beta-*` users).
+The tenant is a `tenant_id` user attribute in Keycloak, sent as a token claim. The gateway checks it on every `/api`
+call (403 if missing or unknown), shows it in `/api/me` and the shell, and passes it to services as `X-Tenant-Id`.
+Data isolation per tenant comes in later phases. See [ADR 0023](docs/adr/0023-tenant-model.md).
 
 ## Docs
 
@@ -156,6 +165,7 @@ Decisions that outlive one change, in [`docs/adr/`](docs/adr/):
 - [0020: Vehicle swap](docs/adr/0020-vehicle-swap.md)
 - [0021: Swap price band on the lease price](docs/adr/0021-swap-price-band-on-lease-price.md)
 - [0022: Vehicle buyout](docs/adr/0022-vehicle-buyout.md)
+- [0023: Tenant model](docs/adr/0023-tenant-model.md)
 
 ## How work is done
 
