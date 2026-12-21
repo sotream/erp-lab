@@ -189,19 +189,6 @@
   color: var(--color-ink);
 }
 
-.fleet-status {
-  display: inline-block;
-  color: var(--color-ink-2);
-}
-
-.fleet-status[data-status='IN_STOCK'] {
-  color: var(--color-accent-hi);
-}
-
-.fleet-status[data-status='IN_SERVICE'] {
-  color: var(--color-accent-2);
-}
-
 .fleet-skeleton {
   display: block;
   width: 100%;

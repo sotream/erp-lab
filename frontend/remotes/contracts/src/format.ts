@@ -1,3 +1,4 @@
+import type { Tone } from '@erp/ui';
 import type { Contract } from './api';
 
 export const STATUS_LABEL: Record<Contract['status'], string> = {
@@ -8,6 +9,16 @@ export const STATUS_LABEL: Record<Contract['status'], string> = {
   RETURNING: 'Returning',
   CLOSED: 'Closed',
   CANCELLED: 'Cancelled',
+};
+
+export const TONE: Record<Contract['status'], Tone> = {
+  DRAFT: 'neutral',
+  SIGNING: 'warning',
+  SIGNED: 'success',
+  BUYING_OUT: 'accent',
+  RETURNING: 'info',
+  CLOSED: 'neutral',
+  CANCELLED: 'danger',
 };
 
 export const formatDateTime = (iso: string) => iso.slice(0, 16).replace('T', ' ');

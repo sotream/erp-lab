@@ -3,3 +3,4 @@ export { useOverflow } from './useOverflow.ts';
 export { TableRegion } from './TableRegion.tsx';
 export { Facts } from './Facts.tsx';
 export { Dialog } from './Dialog.tsx';
+export { Badge, type Tone } from './Badge.tsx';

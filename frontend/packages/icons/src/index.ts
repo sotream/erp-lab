@@ -18,6 +18,7 @@ const paths: Record<string, string[]> = {
   plus: ['M12 5v14M5 12h14'],
   search: ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z', 'M15.5 15.5 20 20'],
   'sign-out': ['M10 4H5v16h5', 'M9 12h11', 'M16 8l4 4-4 4'],
+  'arrow-right': ['M4 12h15', 'M13 6l6 6-6 6'],
   'arrow-left': ['M20 12H5', 'M11 6l-6 6 6 6'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   x: ['M6 6l12 12M18 6 6 18'],

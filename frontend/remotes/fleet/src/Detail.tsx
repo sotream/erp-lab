@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Dialog, Facts, useScreenTitle } from '@erp/ui';
+import { Badge, Dialog, Facts, useScreenTitle } from '@erp/ui';
 import { Link, useLocation, useParams } from 'react-router';
 import {
   ApiError,
@@ -16,7 +16,7 @@ import {
   type Vehicle,
   type VehicleSwap,
 } from './api';
-import { STATUS_LABEL, formatKm, formatPrice } from './format';
+import { STATUS_LABEL, TONE, formatKm, formatPrice } from './format';
 import { MileageDialog } from './MileageDialog';
 import { useReducedMotion } from './motion';
 import { ReturnArea, returnOffered, swapOffered } from './ReturnPanel';
@@ -80,14 +80,15 @@ function Fields({ v, changedTo }: { v: Vehicle; changedTo: Status | null }) {
     ['List price', formatPrice(v.listPrice)],
     [
       'Status',
-      <span
+      <Badge
         key={changedTo === v.status ? changedTo : undefined}
         className="fleet-status"
+        tone={TONE[v.status]}
         data-status={v.status}
         data-changed={changedTo === v.status ? '' : undefined}
       >
         {STATUS_LABEL[v.status]}
-      </span>,
+      </Badge>,
     ],
   ];
   return <Facts prefix="fleet" items={rows} />;

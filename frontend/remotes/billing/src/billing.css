@@ -184,10 +184,6 @@
   text-align: right;
 }
 
-.billing-status {
-  color: var(--color-ink-2);
-}
-
 .billing-skeleton {
   display: block;
   width: 100%;
@@ -300,22 +296,6 @@
   margin: 0;
   color: var(--color-ink);
   font-size: var(--text-lg);
-}
-
-.billing-status[data-status='DRAFT'] {
-  color: var(--color-accent-hi);
-}
-
-.billing-status[data-status='SIGNING'] {
-  color: var(--color-ink-2);
-}
-
-.billing-status[data-status='SIGNED'] {
-  color: var(--color-ink);
-}
-
-.billing-status[data-status='CANCELLED'] {
-  color: var(--color-accent-2);
 }
 
 .billing-hint {

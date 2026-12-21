@@ -42,7 +42,7 @@ test('Rendered with Inter', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('heading').first()).toBeVisible();
   expect(await family(page, 'h1')).toMatch(/^"?Inter"?,/);
-  await page.getByRole('link', { name: 'Fleet' }).click();
+  await page.getByRole('link', { name: 'Fleet', exact: true }).click();
   await expect(page.getByRole('table')).toBeVisible();
   expect(await family(page, 'td')).toMatch(/^"?Inter"?,/);
   expect(await interStatus(page)).toContain('loaded');

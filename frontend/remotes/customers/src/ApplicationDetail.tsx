@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Dialog, Facts, useScreenTitle } from '@erp/ui';
+import { Badge, Dialog, Facts, useScreenTitle } from '@erp/ui';
 import { Link, useParams } from 'react-router';
 import {
   ApiError,
@@ -11,7 +11,7 @@ import {
   type Customer,
   type FullApplication,
 } from './api';
-import { STATUS_LABEL, displayName, formatDateTime, loadPrefix } from './format';
+import { STATUS_LABEL, TONE, displayName, formatDateTime, loadPrefix } from './format';
 
 type View =
   | { kind: 'loading' }
@@ -350,9 +350,9 @@ function Loaded({
           items={[
             [
               'Status',
-              <span key="s" className="customers-status" data-status={a.status}>
+              <Badge key="s" tone={TONE[a.status]} data-status={a.status}>
                 {STATUS_LABEL[a.status]}
-              </span>,
+              </Badge>,
             ],
             [
               'Customer',

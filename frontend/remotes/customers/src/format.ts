@@ -1,3 +1,4 @@
+import type { Tone } from '@erp/ui';
 import type { Application, Customer } from './api';
 
 export const displayName = (c: Customer) =>
@@ -7,6 +8,12 @@ export const STATUS_LABEL: Record<Application['status'], string> = {
   IN_REVIEW: 'In review',
   APPROVED: 'Approved',
   REJECTED: 'Rejected',
+};
+
+export const TONE: Record<Application['status'], Tone> = {
+  IN_REVIEW: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'danger',
 };
 
 export const formatDate = (iso: string) => iso.slice(0, 10);

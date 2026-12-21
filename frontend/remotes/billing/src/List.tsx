@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listInvoices, type Invoice, type Page } from './api';
-import { STATUS_LABEL } from './format';
+import { STATUS_LABEL, TONE } from './format';
 
 type Result = { key: string; data: Page<Invoice> | null };
 
@@ -37,21 +37,23 @@ function Rows({ data }: { data: Page<Invoice> | null }) {
         </Link>
       </td>
       <td>
-        {i.kind === 'FINAL'
-          ? 'Final'
-          : i.kind === 'SWAP'
-            ? 'Swap'
-            : i.kind === 'BUYOUT'
-              ? 'Buyout'
-              : `${i.installment} of ${i.installments}`}
+        {i.kind === 'FINAL' ? (
+          <Badge tone="accent">Final</Badge>
+        ) : i.kind === 'SWAP' ? (
+          <Badge tone="accent">Swap</Badge>
+        ) : i.kind === 'BUYOUT' ? (
+          <Badge tone="accent">Buyout</Badge>
+        ) : (
+          `${i.installment} of ${i.installments}`
+        )}
       </td>
       <td>{i.dueDate}</td>
       <td className="billing-num">{i.amount}</td>
       <td className="billing-num">{i.outstanding}</td>
       <td>
-        <span className="billing-status" data-status={i.status}>
+        <Badge tone={TONE[i.status]} data-status={i.status}>
           {STATUS_LABEL[i.status]}
-        </span>
+        </Badge>
       </td>
     </tr>
   ));

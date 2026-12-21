@@ -27,6 +27,9 @@ and the focus rings are in [ADR 0007](adr/0007-contrast-floor-screen-titles-focu
 - Every field has a visible or visually hidden `label`, never a placeholder alone. Radios are grouped in a `fieldset`
   with a `legend`.
 - Decorative icons are `aria-hidden`. A control's accessible name contains its visible text.
+- Statuses use the shared `Badge` (`@erp/ui`): the status text is the content, a shape marker backs up the colour
+  (dot, diamond, square, triangle, ring), and text over the tint reaches 5:1 (`contrast.test.ts`). Row edges and card
+  hues only decorate.
 
 **Screen readers**
 
