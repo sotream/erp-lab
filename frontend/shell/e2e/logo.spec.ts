@@ -17,22 +17,18 @@ test('Mark in the header', async ({ page }) => {
   expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
 });
 
-test('Mark uses the dusk colour', async ({ page }) => {
+test('Mark is white on the terracotta brand tile', async ({ page }) => {
   await open(page);
   const mark = page.locator('header .logo').first();
   await expect(mark).toBeVisible();
-  const { fill, dusk } = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--color-dusk)';
-    document.body.append(probe);
-    const dusk = getComputedStyle(probe).color;
-    probe.remove();
+  const { fill, tile } = await page.evaluate(() => {
     const el =
       document.querySelector('header .logo path') ?? document.querySelector('header .logo')!;
-    return { fill: getComputedStyle(el).fill, dusk };
+    const tile = document.querySelector('header .brand-mark')!;
+    return { fill: getComputedStyle(el).fill, tile: getComputedStyle(tile).backgroundImage };
   });
-  expect(dusk).not.toBe('');
-  expect(fill).toBe(dusk);
+  expect(fill).toBe('rgb(255, 255, 255)');
+  expect(tile).toContain('linear-gradient');
 });
 
 test('Favicon is linked and served', async ({ page, request }) => {

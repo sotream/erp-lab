@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
 import { Badge, Dialog, Facts, useScreenTitle } from '@erp/ui';
@@ -333,7 +341,7 @@ function DetailView({ id }: { id: string }) {
   const dialogProps = { returnFocusTo: opener, focusFallback: focusTitle, onClose: closeDlg };
   const alert = dialogMsg ?? undefined;
   // After a failed request the sell dialog's button is enabled again; only then can it take focus.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!busy && failFocus.current) {
       document.getElementById(failFocus.current)?.focus();
       failFocus.current = null;

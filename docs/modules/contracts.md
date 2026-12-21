@@ -168,7 +168,7 @@ The customers remote links to the prepare page from an approved application ("Pr
 - The contract list and the payment schedule have a visually hidden caption ("Contracts", "Schedule", "Vehicle swaps") and `scope="col"` headers. Their wrapper becomes a focusable named region only while it overflows (`TableRegion` from `@erp/ui`).
 - One live region per message. The detail page has one `role="status"` ("Loading contract…", then "Contract cancelled", "Contract signed" or "Contract bought out"); after a cancel or a buyout request focus moves to the h1 with `focusTitle()`. The "Buy out vehicle" dialog is named by its h2 and has no field. Prepare announces the quote and "Preparing contract…" in one persistent `role="status"` that also says "Loading…", the calculator in one `role="status"`. Errors use a `role="alert"` that exists only while there is an error.
 - Field errors (calculator, Prepare, the cancel reason) set `aria-invalid` and `aria-describedby` only while the error exists, and focus goes to the first invalid field.
-- Text on the page background sits on glass (title bar, pager, section headings); inputs have an opaque fill and 3:1 borders, links use `accent-hi` and are at least 24 px high. Tables scroll inside their wrapper at 320 px.
+- Text on the page background sits on the sand page (title, pager, section headings); inputs have an opaque fill and 3:1 borders, links use `accent-hi` and are at least 24 px high. Tables scroll inside their wrapper at 320 px.
 
 ## Metrics
 

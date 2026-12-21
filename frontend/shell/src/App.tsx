@@ -1,13 +1,4 @@
-import {
-  Component,
-  lazy,
-  type CSSProperties,
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   createBrowserRouter,
   Link,
@@ -17,9 +8,20 @@ import {
   useRoutes,
 } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { apiFetch, AuthProvider, hasRole, login, logout, RETURN_TO_KEY, useUser } from '@erp/auth';
+import {
+  apiFetch,
+  AuthProvider,
+  hasRole,
+  login,
+  logout,
+  RETURN_TO_KEY,
+  useUser,
+  type User,
+} from '@erp/auth';
 import { Icon, Logo } from '@erp/icons';
-import { CountUp, useScreenTitle } from '@erp/ui';
+import { useScreenTitle } from '@erp/ui';
+import { Dashboard } from './Dashboard';
+import { applyTheme, initialTheme, type Theme } from './theme';
 import { loadManifest, type RemoteEntry } from './manifest';
 import { loadRemoteComponent, registerManifestRemotes } from './remotes';
 
@@ -42,7 +44,6 @@ function Screen({
   );
 }
 
-// One accent hue per card, cycled; the label and an arrow carry the meaning, the hue only decorates.
 const ROLE_LABEL: Record<string, string> = {
   admin: 'Admin',
   'fleet-manager': 'Fleet manager',
@@ -50,43 +51,6 @@ const ROLE_LABEL: Record<string, string> = {
   accountant: 'Accountant',
   'credit-officer': 'Credit officer',
 };
-
-const HUES = [274, 62, 330, 150, 235];
-
-function ModuleCards({
-  entries,
-  counts,
-}: {
-  entries: RemoteEntry[];
-  counts: Record<string, number>;
-}) {
-  return (
-    <ul className="module-cards">
-      {entries.map((e, n) => (
-        <li key={e.name} style={{ '--hue': HUES[n % HUES.length], '--i': n } as CSSProperties}>
-          <Link to={e.route}>
-            <span className="module-card-icon">
-              <Icon name={e.icon} />
-            </span>
-            <span className="module-card-label">{e.label}</span>
-            {e.description && <span className="module-card-text">{e.description}</span>}
-            {e.count && counts[e.name] !== undefined && (
-              <span className="module-card-count">
-                <strong>
-                  <CountUp value={counts[e.name] ?? 0} />
-                </strong>{' '}
-                {e.count.label}
-              </span>
-            )}
-            <span className="module-card-open">
-              Open module <Icon name="arrow-right" />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Unavailable({ label }: { label: string }) {
   return (
@@ -130,15 +94,19 @@ function remotePage(entry: RemoteEntry) {
 function Frame({
   home,
   crumbs,
-  end,
-  links,
+  tools,
+  user,
+  note,
   collapsed,
   onToggle,
+  links,
   children,
 }: {
   home: ReactNode;
   crumbs?: ReactNode;
-  end?: ReactNode;
+  tools?: ReactNode;
+  user?: ReactNode;
+  note?: ReactNode;
   links?: ReactNode;
   collapsed: boolean;
   onToggle: () => void;
@@ -158,21 +126,41 @@ function Frame({
       >
         Skip to content
       </a>
-      <header aria-label="erp-lab">
+      <header aria-label="erp-lab" className="side" data-collapsed={collapsed || undefined}>
         {home}
-        {crumbs}
-        {end}
+        <nav aria-label="Modules" data-collapsed={collapsed || undefined}>
+          {links && (
+            <span className="nav-eyebrow" aria-hidden="true">
+              Workspace
+            </span>
+          )}
+          <ul>{links}</ul>
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={!collapsed}
+            onClick={onToggle}
+          >
+            <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} />
+            <span className="nav-label">{collapsed ? 'Expand menu' : 'Collapse menu'}</span>
+          </button>
+        </nav>
+        {note}
+        {user}
       </header>
-      <nav aria-label="Modules" data-collapsed={collapsed || undefined}>
-        <ul>{links}</ul>
-        <button type="button" className="nav-toggle" aria-expanded={!collapsed} onClick={onToggle}>
-          <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} />
-          <span className="nav-label">{collapsed ? 'Expand menu' : 'Collapse menu'}</span>
-        </button>
-      </nav>
-      <main id="main" tabIndex={-1}>
-        {children}
-      </main>
+      <div className="content">
+        <div className="bar">
+          {crumbs}
+          {tools && (
+            <div className="tools" role="region" aria-label="Page tools">
+              {tools}
+            </div>
+          )}
+        </div>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
     </>
   );
 }
@@ -181,15 +169,21 @@ function Frame({
 const isSafePath = (p: string | null): p is string =>
   !!p && /^\/(?![/\\])/.test(p) && !/[\t\r\n]/.test(p);
 
-function Pages({ entries, counts }: { entries: RemoteEntry[]; counts: Record<string, number> }) {
+function Pages({
+  entries,
+  counts,
+  user,
+}: {
+  entries: RemoteEntry[];
+  counts: Record<string, number>;
+  user: User;
+}) {
   const routes = useMemo(
     () => [
       {
         path: '/',
         element: entries.length ? (
-          <Screen heading="Select a module">
-            <ModuleCards entries={entries} counts={counts} />
-          </Screen>
+          <Dashboard user={user} entries={entries} counts={counts} />
         ) : (
           <Screen heading="No modules installed" />
         ),
@@ -197,7 +191,7 @@ function Pages({ entries, counts }: { entries: RemoteEntry[]; counts: Record<str
       ...entries.map((e) => ({ path: `${e.route}/*`, element: remotePage(e) })),
       { path: '*', element: <Screen heading="Page not found" /> },
     ],
-    [entries, counts],
+    [entries, counts, user],
   );
   return useRoutes(routes);
 }
@@ -273,6 +267,10 @@ function Layout() {
     };
   }, [entries]);
   const current = entries?.find((e) => pathname === e.route || pathname.startsWith(`${e.route}/`));
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  useEffect(() => applyTheme(theme), [theme]);
+  const canSearch = entries?.some((e) => e.name === 'customers') ?? false;
+  const monthEnd = daysToMonthEnd(new Date());
   return (
     <Frame
       collapsed={collapsed}
@@ -297,12 +295,70 @@ function Layout() {
           </ol>
         </nav>
       }
+      tools={
+        user && (
+          <>
+            {canSearch && (
+              <form
+                role="search"
+                className="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = String(new FormData(e.currentTarget).get('q') ?? '').trim();
+                  void navigate(q ? `/customers?q=${encodeURIComponent(q)}` : '/customers');
+                }}
+              >
+                <Icon name="search" />
+                <label className="visually-hidden" htmlFor="shell-search">
+                  Find a customer
+                </label>
+                <input
+                  id="shell-search"
+                  name="q"
+                  type="search"
+                  autoComplete="off"
+                  placeholder="Find a customer…"
+                />
+              </form>
+            )}
+            <Link to="/" className="icon-btn" aria-label="Needs attention">
+              <Icon name="bell" />
+            </Link>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Toggle dark mode"
+              aria-pressed={theme === 'dark'}
+              onClick={() => {
+                const next = theme === 'dark' ? 'light' : 'dark';
+                applyTheme(next, true);
+                setTheme(next);
+              }}
+            >
+              <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
+            </button>
+          </>
+        )
+      }
+      note={
+        user && (
+          <p className="note">
+            <b>
+              Month end in {monthEnd} {monthEnd === 1 ? 'day' : 'days'}
+            </b>
+            The month ends on {monthEndDate(new Date())}.
+          </p>
+        )
+      }
       home={
-        <Link to="/">
-          <Logo /> erp-lab
+        <Link to="/" className="brand">
+          <span className="brand-mark">
+            <Logo />
+          </span>
+          <span className="nav-label">erp-lab</span>
         </Link>
       }
-      end={
+      user={
         user && (
           <div className="user-menu">
             <span className="avatar" aria-hidden="true">
@@ -313,10 +369,12 @@ function Layout() {
                 .join('')
                 .toUpperCase()}
             </span>
-            <span className="user-name">{user.name}</span>
-            {user.roles[0] && (
-              <span className="role-chip">{ROLE_LABEL[user.roles[0]] ?? user.roles[0]}</span>
-            )}
+            <span className="who">
+              <span className="user-name">{user.name}</span>
+              {user.roles[0] && (
+                <span className="role-chip">{ROLE_LABEL[user.roles[0]] ?? user.roles[0]}</span>
+              )}
+            </span>
             <button type="button" onClick={() => logout()}>
               <Icon name="sign-out" />
               Sign out
@@ -324,17 +382,29 @@ function Layout() {
           </div>
         )
       }
-      links={entries?.map((e) => (
-        <li key={e.name}>
-          <NavLink to={e.route}>
-            <Icon name={e.icon} />
-            <span className="nav-label">{e.label}</span>
-          </NavLink>
-        </li>
-      ))}
+      links={
+        entries?.length
+          ? [
+              <li key="overview">
+                <NavLink to="/" end>
+                  <Icon name="home" />
+                  <span className="nav-label">Overview</span>
+                </NavLink>
+              </li>,
+              ...entries.map((e) => (
+                <li key={e.name}>
+                  <NavLink to={e.route} data-count={counts[e.name]}>
+                    <Icon name={e.icon} />
+                    <span className="nav-label">{e.label}</span>
+                  </NavLink>
+                </li>
+              )),
+            ]
+          : undefined
+      }
     >
-      {entries ? (
-        <Pages entries={entries} counts={counts} />
+      {entries && user ? (
+        <Pages entries={entries} counts={counts} user={user} />
       ) : failed ? (
         <Screen heading="Sign-in failed">
           <p className="state-error" role="alert">
@@ -351,6 +421,17 @@ function Layout() {
       )}
     </Frame>
   );
+}
+
+function monthEndDate(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth() + 1, 0).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+function daysToMonthEnd(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
 }
 
 export default function App() {

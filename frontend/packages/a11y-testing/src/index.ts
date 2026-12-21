@@ -2,7 +2,7 @@
 // layers, boxes); all compositing and luminance happen in Node with ./color.
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { type Rgba, composite, contrastRatio, luminance, parseColor } from './color';
+import { type Rgba, composite, contrastRatio, luminance } from './color';
 
 export * from './color';
 
@@ -526,18 +526,4 @@ export async function holdRoute(page: Page, glob: string | RegExp): Promise<() =
   return release;
 }
 
-/**
- * Brightest background the glass check computes: paper-3, then the field (null: none), glass, and the top of the
- * sheen. backdrop-filter saturate(1.4) is not modelled; the calibration test shows it never exceeds this (no safety
- * factor was needed).
- */
-export function glassBackground(tokensCss: string, field: string | null): Rgba {
-  const vars = Object.fromEntries(
-    [...tokensCss.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], (m[2] ?? '').trim()]),
-  );
-  const paper = parseColor(vars['--color-paper-3']);
-  const base = field ? composite(vars[field], paper) : paper;
-  const glass = composite(vars['--glass'], base);
-  return composite(vars['--glass-sheen'].match(/oklch\([^)]*\)/)![0], glass);
-}
 export { expect, test } from './csp-guard';

@@ -1,5 +1,5 @@
 // Parts shared by the return and the swap form: field, damage rows, step focus (ADR 0019).
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { centsText, damageAmountRule, damageDescriptionRule, toCents } from './vehicle-rules';
 
 export type Row = { key: number; description: string; amount: string };
@@ -53,13 +53,15 @@ export function useStepFocus(confirming: boolean) {
   const setFocusId = (id: string | null) => {
     focusId.current = id;
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusId.current && !confirming) {
-      document.getElementById(focusId.current)?.focus();
-      focusId.current = null;
+      const el = document.getElementById(focusId.current);
+      el?.focus();
+      // a disabled element ignores focus: keep the request for the render that enables it
+      if (!el || document.activeElement === el) focusId.current = null;
     }
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (confirming) stepText.current?.focus();
   }, [confirming]);
   return { stepText, setFocusId };

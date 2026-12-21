@@ -243,7 +243,7 @@ async function stub(page: Page, role: Role = 'sales', o: Opts = {}) {
 const LIST = /\/api\/contracts(\?.*)?$/;
 const DETAIL = /\/api\/contracts\/[0-9a-f-]{36}$/;
 const APPLICATION = /\/api\/applications\/[0-9a-f-]{36}$/;
-const h1 = (page: Page, name?: string) =>
+const h1 = (page: Page, name?: string | RegExp) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 const live = (page: Page, role: 'alert' | 'status', text: string | RegExp) =>
   page.getByRole(role).filter({ hasText: text });
@@ -1168,7 +1168,7 @@ test('Unknown contract @audit', async ({ page }) => {
 test('From the shell into a module @audit', async ({ page }) => {
   await stub(page);
   await page.goto('/');
-  await expect(h1(page, 'Select a module')).toBeVisible();
+  await expect(h1(page, /^Good (morning|afternoon|evening), /)).toBeVisible();
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Contracts' })

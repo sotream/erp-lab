@@ -187,7 +187,7 @@ async function stub(page: Page, role: Role = 'manager', o: Opts = {}) {
 
 const LIST = /\/api\/fleet\/vehicles(\?.*)?$/;
 const DETAIL = /\/api\/fleet\/vehicles\/[0-9a-f-]{36}$/;
-const h1 = (page: Page, name?: string) => page.getByRole('heading', { level: 1, name });
+const h1 = (page: Page, name?: string | RegExp) => page.getByRole('heading', { level: 1, name });
 const live = (page: Page, role: 'alert' | 'status', text: string | RegExp) =>
   page.getByRole(role).filter({ hasText: text });
 const detailUrl = `/fleet/${golf.id}`;
@@ -1062,7 +1062,7 @@ test('Title follows the screen @audit', async ({ page }) => {
 test('From the shell into a module @audit', async ({ page }) => {
   await stub(page);
   await page.goto('/');
-  await expect(h1(page, 'Select a module')).toBeVisible();
+  await expect(h1(page, /^Good (morning|afternoon|evening), /)).toBeVisible();
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Fleet' })

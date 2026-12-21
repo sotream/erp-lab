@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useLayoutEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '@erp/ui';
 import { ApiError, recordPayment } from './api';
 import type { FormProps } from './form-props';
@@ -31,10 +31,12 @@ export default function PaymentForm({
   const focusId = useRef<string | null>(null);
 
   // A focus request comes with a state change, so this render's effect finds the enabled element.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusId.current && !busy) {
-      document.getElementById(focusId.current)?.focus();
-      focusId.current = null;
+      const el = document.getElementById(focusId.current);
+      el?.focus();
+      // a disabled element ignores focus: keep the request for the render that enables it
+      if (!el || document.activeElement === el) focusId.current = null;
     }
   });
 

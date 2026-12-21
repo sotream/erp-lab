@@ -95,9 +95,10 @@ it('Manifest with one remote', async () => {
     { name: 'Fleet' },
   );
   expect(link.getAttribute('href')).toBe('/fleet');
+  // Overview, then one link per module
   expect(
     within(screen.getByRole('navigation', { name: 'Modules' })).getAllByRole('link'),
-  ).toHaveLength(1);
+  ).toHaveLength(2);
 });
 
 it('Navigation shows one link per manifest entry', async () => {
@@ -373,5 +374,30 @@ it('Sidebar collapses, keeps link names and remembers the choice', async () => {
     }),
   ).toBeTruthy();
   expect(localStorage.getItem('erp.nav.collapsed')).toBe('1');
+  localStorage.clear();
+});
+
+it('Header search sends the query to the customer list; the theme button toggles and saves', async () => {
+  const customers: RemoteEntry = {
+    ...fleet,
+    name: 'customers',
+    route: '/customers',
+    label: 'Customers',
+  };
+  localStorage.clear();
+  await open('/', [fleet, customers]);
+  const box = await screen.findByRole('searchbox', { name: 'Find a customer' });
+  fireEvent.change(box, { target: { value: 'Olena K' } });
+  fireEvent.submit(box.closest('form')!);
+  await waitFor(() =>
+    expect(window.location.pathname + window.location.search).toBe('/customers?q=Olena%20K'),
+  );
+  const toggle = screen.getByRole('button', { name: 'Toggle dark mode' });
+  const before = document.documentElement.dataset.theme;
+  fireEvent.click(toggle);
+  const after = before === 'dark' ? 'light' : 'dark';
+  expect(document.documentElement.dataset.theme).toBe(after);
+  expect(localStorage.getItem('erp.theme')).toBe(after);
+  expect(toggle.getAttribute('aria-pressed')).toBe(String(after === 'dark'));
   localStorage.clear();
 });

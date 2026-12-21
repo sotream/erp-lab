@@ -14,6 +14,12 @@ const names = [
   'check',
   'x',
   'receipt',
+  'home',
+  'bell',
+  'sun',
+  'moon',
+  'wrench',
+  'arrow-up-right',
 ];
 
 it('Decorative by default', () => {

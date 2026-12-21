@@ -117,7 +117,7 @@ The `customers` remote has three application screens next to the customer list, 
 - The search field has a visually hidden label "Search customers" and no placeholder. Status stays text ("In review", "Approved", "Rejected"); colour only reinforces it.
 - One visually hidden `role="status"` per screen: "Loading customers…", then "{n} customers" 500 ms after the list settled; on the customer detail "Loading customer…", then "Customer {name}"; on the application detail "Loading application…", then "Application {status}". Errors use the screen's `role="alert"`, which exists only while there is an error.
 - Field errors (Register, Apply, the decision reason) set `aria-invalid` and `aria-describedby` only while the error exists, and focus goes to the first invalid field.
-- Text on the page background sits on glass (title bar, pager, section headings); inputs have an opaque fill and 3:1 borders, links use `accent-hi`, row links and the Kind radios are at least 24 px.
+- Text on the page background sits on the sand page (title, pager, section headings); inputs have an opaque fill and 3:1 borders, links use `accent-hi`, row links and the Kind radios are at least 24 px.
 
 ## Run it
 

@@ -1,5 +1,5 @@
 import { Dialog } from '@erp/ui';
-import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useLayoutEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { mileageRule } from './vehicle-rules';
 
 /** `send` resolves to the server's message for the reading (422) or null when the screen handled the outcome. */
@@ -26,7 +26,7 @@ export function MileageDialog({
   const focusId = useRef<string | null>(null);
 
   // A focus request comes with a state change, so this render's effect finds the enabled element.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusId.current && !busy) {
       document.getElementById(focusId.current)?.focus();
       focusId.current = null;

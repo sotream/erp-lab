@@ -1,6 +1,3 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (locked by the shell) · redesign: none
- * nav: the shell's · signature: the payment schedule · states: loading, empty, error, full · dusk: fields/periwinkle-apricot/glass
- * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
 .contracts-title {
   margin: 0;
   color: var(--color-ink);
@@ -12,10 +9,8 @@
 .contracts-page > .contracts-subtitle,
 .contracts-error-box {
   padding: var(--space-lg);
-  background: var(--glass-sheen), var(--glass);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  box-shadow: var(--glass-hi), var(--shadow-card);
+  background: var(--color-paper-2);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-card);
 }
 
@@ -35,7 +30,7 @@
   color: var(--color-ink);
   font: inherit;
   font-size: var(--text-sm);
-  background: var(--control);
+  background: var(--color-paper-2);
   border: 1px solid var(--color-muted);
   border-radius: var(--radius-inner);
   transition:
@@ -93,7 +88,7 @@
 .contracts-control:disabled {
   cursor: not-allowed;
   color: var(--color-ink-disabled);
-  background: var(--control);
+  background: var(--color-paper-2);
   border: 1px dashed var(--color-muted);
 }
 
@@ -151,10 +146,8 @@
 
 .contracts-table-wrap {
   overflow-x: auto;
-  background: var(--glass-sheen), var(--glass);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  box-shadow: var(--glass-hi), var(--shadow-card);
+  background: var(--color-paper-2);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-card);
 }
 
@@ -220,8 +213,8 @@
 }
 
 .contracts-message[role='alert'] {
-  border-color: var(--color-accent-2);
-  color: var(--color-accent-2);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 .contracts-pager {
@@ -261,19 +254,19 @@
 }
 
 .contracts-control[aria-invalid='true'] {
-  border-color: var(--color-accent-2);
+  border-color: var(--color-danger);
 }
 
 .contracts-error {
   min-height: 1lh;
   margin: 0;
-  color: var(--color-accent-2);
+  color: var(--color-danger);
   font-size: var(--text-sm);
 }
 
 .contracts-error-box {
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-accent-2);
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-inner);
 }
 

@@ -1,4 +1,4 @@
-// Contract: the `frontend-shell` requirement "Header fits narrow screens" (task 1.1, design D5). Layout is measured in
+// Contract: `frontend-shell` "Header fits narrow screens" and `ui-home` "Shell chrome" (task 1.1, design D5). Layout is measured in
 // Chromium; /api/me, remotes.json and the Fleet API are stubbed. Tests are named after their scenario.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -77,7 +77,7 @@ async function expectSignOutOneLine(page: Page) {
 
 async function expectSignOutAtRight(page: Page) {
   const gap = await header(page).evaluate((h) => {
-    const b = h.querySelector('button')!.getBoundingClientRect();
+    const b = h.querySelector('.user-menu button')!.getBoundingClientRect();
     const inner = h.getBoundingClientRect().right - parseFloat(getComputedStyle(h).paddingRight);
     return inner - b.right;
   });
@@ -158,17 +158,20 @@ test('Header scrolls with the page on a phone', async ({ page }) => {
 
   await page.setViewportSize({ width: 1280, height: 800 });
   const desktop = await scrolled();
-  expect(desktop.before).toBe(16);
-  expect(desktop.after, 'header stays sticky at 1280').toBe(16);
+  expect(desktop.before).toBe(0);
+  expect(desktop.after, 'sidebar stays sticky at 1280').toBe(0);
 });
 
-test('Desktop header unchanged', async ({ page }) => {
+test('Desktop sidebar: brand on top, user card at the bottom, full height', async ({ page }) => {
   await open(page, 'Sales Representative', { width: 1280, height: 800 });
   await expect(nameOf(page, 'Sales Representative')).toBeVisible();
   const { b, s, n } = await rows(page, 'Sales Representative');
-  const mid = (x: { y: number; height: number }) => x.y + x.height / 2;
-  expect(Math.abs(mid(b) - mid(s))).toBeLessThan(2);
-  expect(Math.abs(mid(n) - mid(s))).toBeLessThan(2);
-  expect((await header(page).boundingBox())!.height).toBe(60);
+  const box = (await header(page).boundingBox())!;
+  expect(box.height, 'sidebar fills the viewport').toBe(800);
+  expect(box.width, 'sidebar is 248px wide').toBe(248);
+  expect(b.y, 'brand at the top').toBeLessThan(60);
+  expect(n.y, 'user name below the brand').toBeGreaterThan(b.y + 300);
+  expect(s.y, 'Sign out under the name').toBeGreaterThan(n.y);
+  expect(s.y + s.height, 'Sign out inside the sidebar').toBeLessThanOrEqual(800);
   expect(await lines(signOut(page))).toBe(1);
 });
