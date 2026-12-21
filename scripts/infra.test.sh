@@ -792,7 +792,7 @@ realm_after_reset() {
   want="accountant admin billing-service credit-officer fleet-manager sales"
   got="$(api /roles | jq -r '.[].name' | grep -Fxv -e default-roles-erp-lab -e offline_access -e uma_authorization | sort | xargs)"
   [[ "$got" == "$want" ]] || fail "realm roles are '$got', expected '$want'"
-  want="accountant admin credit fleet lockout sales"
+  want="accountant admin beta-accountant beta-admin beta-credit beta-fleet beta-sales credit fleet lockout no-tenant sales"
   got="$(api "/users?max=100" | jq -r '.[].username' | sort | xargs)"
   [[ "$got" == "$want" ]] || fail "users are '$got', expected '$want'"
   # [2.1 brute force] temporary lockout after 5 failures; the lockout user has no role of its own.
