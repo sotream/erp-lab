@@ -24,7 +24,7 @@
     "@erp/a11y-testing": "workspace:*",
     "@erp/security-headers": "workspace:*",
     "@module-federation/enhanced": "2.9.3",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@rspack/cli": "^2.3.3",
     "@rspack/core": "^2.3.7",
     "@rspack/dev-server": "^2.2.3",
