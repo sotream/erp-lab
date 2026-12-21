@@ -1119,7 +1119,12 @@ class VehicleSwapTests {
         assertThat(event.get("odometerKm").asInt()).isEqualTo(7512);
         assertThat(event.get("newStartKm").asInt()).isEqualTo(300);
         assertThat(eventsOf(e.leased().contractId(), "VehicleSwapped")).hasSize(1);
-        assertThat(event.toString()).doesNotContain("Dented").doesNotContain("420");
+        // Values, not the raw JSON: random ids and the event id can contain "420" by chance (a flake seen in CI).
+        // The field list above already excludes damage text and amounts; this guards the values of the allowed fields.
+        for (String field : fieldNames(event)) {
+            assertThat(event.get(field).asString()).as(field).doesNotContain("Dented").isNotEqualTo("420.00")
+                    .isNotEqualTo("420");
+        }
         Path file = Path.of("../../docs/events/VehicleSwapped.json");
         assertThat(file).as("event catalog example").exists();
         assertThat(fieldNames(event)).isEqualTo(fieldNames(JSON.readTree(Files.readString(file))));
