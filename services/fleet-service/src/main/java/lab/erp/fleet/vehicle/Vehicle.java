@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.TenantId;
 import org.hibernate.type.SqlTypes;
 
 @Entity
@@ -18,6 +19,10 @@ public class Vehicle {
 
     @Id
     UUID id;
+
+    /** Filled and filtered by Hibernate from the tenant context; row-level security is the backstop (ADR 0024). */
+    @TenantId
+    String tenantId;
 
     @JdbcTypeCode(SqlTypes.CHAR)
     String vin;

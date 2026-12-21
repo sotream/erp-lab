@@ -6,6 +6,8 @@ import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import lab.erp.tenancy.TenantContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -20,10 +22,13 @@ class VehicleCommandListener {
 
     private final JsonMapper json;
     private final CommandDispatcher dispatcher;
+    private final String defaultTenant;
 
-    VehicleCommandListener(JsonMapper json, CommandDispatcher dispatcher) {
+    VehicleCommandListener(JsonMapper json, CommandDispatcher dispatcher,
+                           @Value("${erp.tenancy.default-tenant}") String defaultTenant) {
         this.json = json;
         this.dispatcher = dispatcher;
+        this.defaultTenant = defaultTenant;
     }
 
     @KafkaListener(topics = MessagingConfig.COMMANDS) // group id: spring.kafka.consumer.group-id
@@ -34,7 +39,9 @@ class VehicleCommandListener {
             log.warn("Skipping malformed message {}-{}@{}", record.topic(), record.partition(), record.offset());
             return;
         }
-        dispatcher.dispatch(command);
+        // ponytail: commands carry no tenant yet, so they run as the default tenant (ADR 0024). The Kafka envelope
+        // change adds tenantId to the message and this becomes the message's tenant.
+        TenantContext.runAs(defaultTenant, () -> dispatcher.dispatch(command));
     }
 
     private VehicleCommand parse(String value) {

@@ -5,7 +5,13 @@ spring:
     name: fleet-service
   datasource:
     url: ${FLEET_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/fleet}
-    username: ${FLEET_DB_USER:fleet}
+    # The service connects as a role that owns nothing, so row-level security applies (ADR 0024).
+    username: ${FLEET_APP_DB_USER:fleet_app}
+    password: ${FLEET_APP_DB_PASSWORD:}
+  flyway:
+    # Migrations run as the schema owner, which cannot be the service's own login.
+    url: ${spring.datasource.url}
+    user: ${FLEET_DB_USER:fleet}
     password: ${FLEET_DB_PASSWORD:}
   jpa:
     hibernate:
@@ -46,6 +52,11 @@ spring:
           jwk-set-uri: ${KEYCLOAK_INTERNAL_URL:http://localhost:${KEYCLOAK_PORT:8180}/auth}/realms/erp-lab/protocol/openid-connect/certs
           # Tokens carry the public URL as issuer; checked without discovery because jwk-set-uri is set.
           issuer-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}/realms/erp-lab
+
+erp:
+  tenancy:
+    # Messages carry no tenant yet; consumers run as this one until the event envelope has tenantId (ADR 0024).
+    default-tenant: acme
 
 server:
   port: ${FLEET_SERVICE_PORT:8081}
