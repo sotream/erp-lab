@@ -25,7 +25,11 @@ class ContractEventListener {
     private final ContractClient contracts;
     private final FleetClient fleet;
 
-    ContractEventListener(JsonMapper json, ContractEventHandler handler, ContractClient contracts, FleetClient fleet) {
+    private final String defaultTenant;
+
+    ContractEventListener(JsonMapper json, ContractEventHandler handler, ContractClient contracts, FleetClient fleet,
+            @org.springframework.beans.factory.annotation.Value("${erp.tenancy.default-tenant}") String defaultTenant) {
+        this.defaultTenant = defaultTenant;
         this.json = json;
         this.handler = handler;
         this.contracts = contracts;
@@ -34,6 +38,11 @@ class ContractEventListener {
 
     @KafkaListener(topics = MessagingConfig.CONTRACT_EVENTS) // group id: spring.kafka.consumer.group-id
     void onMessage(ConsumerRecord<String, String> record) {
+        // Interim: the event has no tenant yet (ADR 0024), so every message is handled as the default tenant.
+        lab.erp.tenancy.TenantContext.runAs(defaultTenant, () -> handle(record));
+    }
+
+    private void handle(ConsumerRecord<String, String> record) {
         ContractEvent event = parse(record.value());
         if (event == null) {
             // Neither payload nor type: both come from the sender and may carry anything.

@@ -9,6 +9,8 @@ import java.util.UUID;
 import lab.erp.billing.invoice.LateFees.Kind;
 import lab.erp.billing.invoice.LateFees.Line;
 import lab.erp.billing.invoice.LateFees.Payment;
+import lab.erp.tenancy.SysJdbc;
+import lab.erp.tenancy.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -33,9 +35,13 @@ class BillingJob {
     private final Clock clock;
     private final TransactionTemplate tx;
     private final CreditBalance balances;
+    private final SysJdbc sys;
+    private final TransactionTemplate read;
 
-    BillingJob(JdbcTemplate jdbc, Clock clock, PlatformTransactionManager tm, CreditBalance balances) {
+    BillingJob(JdbcTemplate jdbc, Clock clock, PlatformTransactionManager tm, CreditBalance balances, SysJdbc sys) {
         this.jdbc = jdbc;
+        this.sys = sys;
+        this.read = new TransactionTemplate(tm);
         this.clock = clock;
         this.balances = balances;
         this.tx = new TransactionTemplate(tm);
@@ -64,10 +70,24 @@ class BillingJob {
         return LocalDate.now(clock.withZone(BERLIN));
     }
 
+    /** Walks the tenants one by one; a tenant that fails is logged and the others still run (ADR 0025). */
     void run(LocalDate businessDate) {
+        List<String> tenants = sys.template().queryForList("select tenant_id from invoice union select tenant_id from credit_balance "
+                + "order by 1", String.class);
+        for (String tenant : tenants) {
+            try {
+                TenantContext.runAs(tenant, () -> runTenant(businessDate));
+            } catch (RuntimeException e) {
+                log.error("Billing run failed for tenant {}: {}", tenant, e.getClass().getSimpleName());
+            }
+        }
+    }
+
+    private void runTenant(LocalDate businessDate) {
         // ponytail: reloads every OVERDUE invoice daily, capped ones too; add "and late_fees < cap" filter if the table grows
-        List<UUID> ids = jdbc.queryForList("select id from invoice where (status = 'SCHEDULED' and issue_date <= ?) "
-                + "or (status = 'ISSUED' and due_date < ?) or status = 'OVERDUE'", UUID.class, businessDate, businessDate);
+        // The tenant setting lives in a transaction, so the lists are read inside one.
+        List<UUID> ids = read.execute(s -> jdbc.queryForList("select id from invoice where (status = 'SCHEDULED' and issue_date <= ?) "
+                + "or (status = 'ISSUED' and due_date < ?) or status = 'OVERDUE'", UUID.class, businessDate, businessDate));
         for (UUID id : ids) {
             for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
                 try {
@@ -82,7 +102,7 @@ class BillingJob {
             }
         }
         // ponytail: scans every positive balance daily; fine while few contracts hold credit
-        for (UUID contractId : jdbc.queryForList("select contract_id from credit_balance where balance > 0.00", UUID.class)) {
+        for (UUID contractId : read.execute(s -> jdbc.queryForList("select contract_id from credit_balance where balance > 0.00", UUID.class))) {
             try {
                 tx.executeWithoutResult(s -> balances.apply(contractId, businessDate));
             } catch (RuntimeException e) {
