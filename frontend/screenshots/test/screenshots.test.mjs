@@ -338,6 +338,7 @@ describe('ui-screenshots billing', () => {
 
 const allTargets = [
   'shell-home.png',
+  'shell-home-dark.png',
   'fleet-list.png',
   'fleet-detail.png',
   'customers-list.png',
@@ -374,13 +375,13 @@ describe('ui-screenshots signed-in user', () => {
     for (const t of allTargets) {
       assert.ok(existsSync(t), `${t} missing`);
       const { width, data } = readPng(t);
-      // Header bar spans y 16..75; the "erp-lab" brand sits at the left, so look right of x=300.
-      // A signed-out header is empty there; the user name ("Fleet Manager") draws text pixels.
+      // The user card sits at the bottom of the sidebar; a signed-out sidebar is empty there and the
+      // user name ("Fleet Manager") draws text pixels.
       const px = (x, y) => (y * width + x) * 4;
-      const bg = px(310, 45);
+      const bg = px(235, 818);
       let text = 0;
-      for (let y = 24; y < 68; y++) {
-        for (let x = 310; x < 1400; x++) {
+      for (let y = 800; y < 836; y++) {
+        for (let x = 64; x < 200; x++) {
           const i = px(x, y);
           const d =
             Math.abs(data[i] - data[bg]) +
@@ -389,7 +390,7 @@ describe('ui-screenshots signed-in user', () => {
           if (d > 90) text++;
         }
       }
-      assert.ok(text > 50, `${t}: no user name drawn in the header (${text} text pixels)`);
+      assert.ok(text > 50, `${t}: no user name drawn in the sidebar (${text} text pixels)`);
     }
   });
 });

@@ -5,7 +5,11 @@
 A training ERP for a car-leasing company. It is a playground for Spring Boot 4 microservices and Module Federation 2
 microfrontends on a domain with real rules. It is not production software.
 
-![erp-lab dashboard: one glass card per module with a live count](docs/screenshots/shell-home.png)
+![erp-lab dashboard in the light theme: receivables, overdue, fleet utilisation, needs attention and upcoming installments](docs/screenshots/shell-home.png)
+
+The UI has a light theme (default) and a dark one; the toggle is in the bar, and the system preference decides until you pick.
+
+![The same dashboard in the dark theme](docs/screenshots/shell-home-dark.png)
 
 ![Invoice list with its KPI strip](docs/screenshots/billing-list.png)
 

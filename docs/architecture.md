@@ -116,14 +116,15 @@ openspec/    specs and changes
 
 ## Frontend packages
 
-**Look.** `@erp/tokens` defines the ground and the glass. The shell draws nine blurred fields (`--field-a/-b/-c`:
-periwinkle, apricot, lilac) on a fixed `body::before` layer over a plain gradient, with no lines; the layer drifts slowly (transform only, off for reduced motion).
-Panels (header, nav, module panels and table wrappers) are glass: `--glass` (alpha 0.48) with `--glass-sheen`,
-`--glass-blur` (18px), the lit edge `--glass-hi`, radius `--radius-card` (12px). Form controls use the nearly opaque
-`--control` and `--radius-inner` (6px), so text in them stays readable. A Vitest check in the tokens package keeps
-`--color-ink` and `--color-muted` at 4.6:1 on the worst field-and-glass blend.
+**Look.** `@erp/tokens` holds the A6a palette ("sand and terracotta") as CSS variables: warm sand page and surfaces
+(`--color-paper*`), warm ink text (`--color-ink*`, `--color-muted`), one terracotta accent (`--color-accent*`,
+`--color-data` for charts), a warm near-black sidebar (`--ink-*`), status tones (`--tone-*`), radii and the soft
+`--shadow-card`. Light is the default; `html[data-theme='dark']` swaps the values. The shell sets the attribute before
+the first render from `localStorage` (`erp.theme`, written by the toggle in the bar) or `prefers-color-scheme`, so
+every remote follows without code of its own. Panels are opaque surfaces with a hairline; there is no blur, aurora or
+gradient fill. A Vitest check in the tokens package holds every text token to 5:1 on every surface in both themes.
 
-**Typeface.** Body text and tables use Inter 4.1, headings and big numbers use Sora (display face, Latin subset, both variable WOFF2, OFL 1.1). The files live in
+**Typeface.** Body text and tables use Inter 4.1, headings and big numbers use Inter too (weight 650 and 700, tight tracking, tabular figures); there is no serif and no second face. The variable WOFF2 (OFL 1.1) lives in
 `frontend/packages/tokens/fonts/`, with `SOURCE.md` recording the release and the SHA-256 of each file. Every app
 loads it through `@erp/tokens/fonts.css`, so the file is served from that app's own origin; inside the shell the
 remotes use the shell's copy. `font-feature-settings: 'ss02'` is set on `body` for the whole UI (slashed zero, serifed
@@ -140,7 +141,7 @@ are decorative by default (`aria-hidden`); pass `title` to make one a labelled i
 nothing.
 
 `Logo` from the same package is the erp-lab mark (64 grid, one filled path, `currentColor`), decorative unless given a
-`title`. `docs/images/logo.svg` is its hand-made copy for the README, with fixed paper and dusk colours that follow
+`title`. `docs/images/logo.svg` is its hand-made copy for the README, with fixed ink and terracotta colours that follow
 `prefers-color-scheme`; a test in the icons package fails if the path drifts.
 
 **Dialogs.** `Dialog` from `@erp/ui` is the one modal for action forms on detail screens (ADR 0019). It is a native

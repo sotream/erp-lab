@@ -10,7 +10,7 @@ and the focus rings are in [ADR 0007](adr/0007-contrast-floor-screen-titles-focu
 
 - All text reaches 5:1 against its real background, placeholders and disabled-looking text included. WCAG asks for 4.5:1
   and exempts inactive controls; this project does not.
-- Over glass, the ratio holds against the brightest and the darkest backdrop.
+- The ratio holds in the light and in the dark theme; the tokens test checks every text token on every surface.
 - Borders of fields and the focus ring reach 3:1.
 - Status is text. Colour only reinforces it.
 - Disabled controls use `--color-ink-disabled`, a dashed border and `cursor: not-allowed`, not `opacity`.
@@ -92,7 +92,7 @@ logout-confirm pages are not audited.
 
 | Helper                           | Checks                                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `expectTextContrast(page, 5)`    | Every visible text, field value and placeholder reaches 5:1. Includes opacity, gradients and glass, both extremes. Visually hidden text is skipped.   |
+| `expectTextContrast(page, 5)`    | Every visible text, field value and placeholder reaches 5:1. Includes opacity and gradients. Visually hidden text is skipped.   |
 | `expectNonTextContrast(page, 3)` | Borders of inputs, selects and textareas reach 3:1 against their surface.                                                                             |
 | `expectNoA11yViolations(page)`   | axe-core for WCAG 2.0 to 2.2 A and AA, plus `label-content-name-mismatch`. Unresolved `color-contrast` fails unless `expectTextContrast` measured it. |
 | `expectTargetSize(page, 24)`     | Buttons, inputs, selects, textareas and links are at least 24x24 px. A link in a sentence is exempt.                                                  |
@@ -106,13 +106,10 @@ How the contrast helpers work:
 
 - The page only extracts: resolved colours (any CSS colour, through a canvas), the opacity chain, background layers and
   boxes. Node does all compositing and luminance with `./color`, which also serves the token test.
-- Over glass or the shell background, the helper uses the brightest and darkest field from the tokens and keeps the
-  lower ratio. A gradient counts with its lightest and darkest stop.
+- A gradient counts with its lightest and darkest stop.
 - Animations and transitions are switched off before reading, so a colour is read at its end value.
-- It does not model the blur or the saturation of `backdrop-filter`. The calibration test renders real glass over each
-  field and fails if any pixel is brighter than the computed background, so the helper is never looser than the pixels.
 - Limits: it does not see a `<dialog>` `::backdrop` (the token matrix covers the dialog surface, controls on it,
-  `accent-2`, links and focus), skips `display: contents` wrappers, and throws on a `url()` background under text.
+  `danger`, links and focus), skips `display: contents` wrappers, and throws on a `url()` background under text.
 
 Layout checks (target size, 320 px and 640 px reflow, text spacing, focus not obscured) run on the full state of each
 screen and on each open-dialog state at 1280 and 320 px. Contrast, axe and roles run on every state.

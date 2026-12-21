@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const outDir = join(root, 'docs/screenshots');
+const outDir = process.env.SCREENSHOT_OUT
+  ? resolve(process.env.SCREENSHOT_OUT)
+  : join(root, 'docs/screenshots');
+// SCREENSHOT_THEME=dark renders the dark theme; SCREENSHOT_ONLY=a,b limits the screens (for previews)
+const theme = process.env.SCREENSHOT_THEME === 'dark' ? 'dark' : 'light';
+const only = process.env.SCREENSHOT_ONLY?.split(',');
 
 const fixtures = JSON.parse(
   readFileSync(join(root, 'frontend/screenshots/fixtures/fleet.json'), 'utf8'),
@@ -138,6 +143,14 @@ const screens = [
     name: 'shell-home',
     user: 'accountant',
     clock: true,
+    path: '/',
+    ready: (p) => p.getByText('Select a module'),
+  },
+  {
+    name: 'shell-home-dark',
+    user: 'accountant',
+    clock: true,
+    scheme: 'dark',
     path: '/',
     ready: (p) => p.getByText('Select a module'),
   },
@@ -514,7 +527,7 @@ async function main() {
     const context = await browser.newContext({
       baseURL,
       viewport: { width: 1440, height: 900 },
-      colorScheme: 'light',
+      colorScheme: theme,
       reducedMotion: 'reduce',
     });
     await context.route('**/remotes.json', (route) => route.fulfill({ json: manifest }));
@@ -524,11 +537,13 @@ async function main() {
     await context.route('**/api/quotes', contractsApi);
     await context.route('**/api/contracts**', contractsApi);
     await context.route('**/api/billing/**', billingApi);
-    for (const { name, user: who, clock, viewport, path, ready, stub } of screens) {
+    for (const { name, user: who, clock, scheme, viewport, path, ready, stub } of screens) {
+      if (only && !only.includes(name)) continue;
       const page = await context.newPage();
       await page.setViewportSize(viewport ?? { width: 1440, height: 900 });
       if (clock) await page.clock.setFixedTime(new Date('2031-01-12T09:00:00Z'));
       await page.route('**/api/me', (route) => route.fulfill({ json: users[who] }));
+      await page.emulateMedia({ colorScheme: scheme ?? theme });
       await stub?.(page);
       await page.goto(path);
       await (await ready(page)).waitFor({ timeout: 30_000 });
