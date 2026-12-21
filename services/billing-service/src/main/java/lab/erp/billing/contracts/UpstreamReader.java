@@ -71,7 +71,12 @@ final class UpstreamReader {
         var oauth = new OAuth2ClientHttpRequestInterceptor(manager);
         oauth.setClientRegistrationIdResolver(request -> "contracts");
         oauth.setAuthorizationFailureHandler(OAuth2ClientHttpRequestInterceptor.authorizationFailureHandler(clients));
-        this.client = rest.clone().baseUrl(baseUrl).requestFactory(factory()).requestInterceptor(oauth).build();
+        this.client = rest.clone().baseUrl(baseUrl).requestFactory(factory())
+                .requestInterceptor((req, body, exec) -> { // the service token has no tenant: name the one being worked for
+                    lab.erp.tenancy.TenantContext.current().ifPresent(t -> req.getHeaders().set("X-Tenant-Id", t));
+                    return exec.execute(req, body);
+                })
+                .requestInterceptor(oauth).build();
     }
 
     private static JdkClientHttpRequestFactory factory() {
