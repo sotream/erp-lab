@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@erp/icons';
-import { TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listContracts, type Contract, type Page } from './api';
-import { STATUS_LABEL } from './format';
+import { STATUS_LABEL, TONE } from './format';
 
 type Result = { key: string; data: Page<Contract> | null };
 
@@ -41,9 +41,9 @@ function Rows({ data }: { data: Page<Contract> | null }) {
       </td>
       <td className="contracts-num">{c.monthlyPayment}</td>
       <td>
-        <span className="contracts-status" data-status={c.status}>
+        <Badge tone={TONE[c.status]} data-status={c.status}>
           {STATUS_LABEL[c.status]}
-        </span>
+        </Badge>
       </td>
     </tr>
   ));

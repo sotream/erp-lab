@@ -93,6 +93,24 @@ describe('Text contrast is at least 5:1', () => {
   }
 });
 
+describe('Status badge text is at least 5:1 over its own tint', () => {
+  const tones = ['success', 'warning', 'danger', 'info', 'neutral', 'accent'];
+  const bases: Record<string, () => ReturnType<typeof color>[]> = { glass, dialog };
+  for (const tone of tones) {
+    for (const [name, bgs] of Object.entries(bases)) {
+      it(`${tone} on ${name}`, () => {
+        const tint = color(`--tone-${tone}-bg`);
+        const fg = color(`--tone-${tone}`);
+        const ratio = minContrast(
+          fg,
+          bgs().map((b) => composite(tint, b)),
+        );
+        expect(ratio, `${tone} on ${name}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(TEXT_MIN);
+      });
+    }
+  }
+});
+
 type Bgs = () => ReturnType<typeof color>[];
 
 describe('Focus indicator is a two-ring pair, each at least 3:1 where it must read', () => {

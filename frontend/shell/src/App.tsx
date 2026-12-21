@@ -1,4 +1,13 @@
-import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  Component,
+  lazy,
+  type CSSProperties,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createBrowserRouter, Link, NavLink, useNavigate, useRoutes } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AuthProvider, hasRole, login, logout, RETURN_TO_KEY, useUser } from '@erp/auth';
@@ -23,6 +32,29 @@ function Screen({
       <h1 ref={titleRef}>{heading}</h1>
       {children}
     </>
+  );
+}
+
+// One accent hue per card, cycled; the label and an arrow carry the meaning, the hue only decorates.
+const HUES = [274, 62, 330, 150, 235];
+
+function ModuleCards({ entries }: { entries: RemoteEntry[] }) {
+  return (
+    <ul className="module-cards">
+      {entries.map((e, n) => (
+        <li key={e.name} style={{ '--hue': HUES[n % HUES.length] } as CSSProperties}>
+          <Link to={e.route}>
+            <span className="module-card-icon">
+              <Icon name={e.icon} />
+            </span>
+            <span className="module-card-label">{e.label}</span>
+            <span className="module-card-open">
+              Open module <Icon name="arrow-right" />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -114,7 +146,9 @@ function Pages({ entries }: { entries: RemoteEntry[] }) {
       {
         path: '/',
         element: entries.length ? (
-          <Screen heading="Select a module" />
+          <Screen heading="Select a module">
+            <ModuleCards entries={entries} />
+          </Screen>
         ) : (
           <Screen heading="No modules installed" />
         ),

@@ -1,3 +1,4 @@
+import type { Tone } from '@erp/ui';
 import type { Invoice } from './api';
 
 export const STATUS_LABEL: Record<Invoice['status'], string> = {
@@ -6,6 +7,14 @@ export const STATUS_LABEL: Record<Invoice['status'], string> = {
   OVERDUE: 'Overdue',
   PAID: 'Paid',
   VOID: 'Void',
+};
+
+export const TONE: Record<Invoice['status'], Tone> = {
+  SCHEDULED: 'neutral',
+  ISSUED: 'info',
+  OVERDUE: 'danger',
+  PAID: 'success',
+  VOID: 'neutral',
 };
 
 const km = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 0 });

@@ -327,3 +327,108 @@ button:focus-visible {
   height: 1.1em;
   flex: none;
 }
+
+/* Home: one card per module. Hue is decoration only; label and "Open module" carry the meaning. */
+.module-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.module-cards li {
+  --hue: 274;
+  animation: card-in var(--dur-long) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.module-cards li:nth-child(2) {
+  --i: 1;
+}
+.module-cards li:nth-child(3) {
+  --i: 2;
+}
+.module-cards li:nth-child(4) {
+  --i: 3;
+}
+.module-cards li:nth-child(5) {
+  --i: 4;
+}
+
+.module-cards a {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  color: var(--color-ink);
+  text-decoration: none;
+  background:
+    linear-gradient(150deg, oklch(70% 0.14 var(--hue) / 0.16), transparent 62%), var(--glass-sheen),
+    var(--glass);
+  border: 1px solid oklch(80% 0.1 var(--hue) / 0.35);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.module-cards a:hover {
+  border-color: oklch(86% 0.12 var(--hue) / 0.7);
+  transform: translateY(-3px);
+}
+
+.module-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: oklch(88% 0.1 var(--hue));
+  background: oklch(70% 0.14 var(--hue) / 0.25);
+  border-radius: 12px;
+}
+.module-card-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.module-card-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--display-weight);
+}
+.module-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+.module-card-open svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.module-cards a:hover .module-card-open svg {
+  transform: translateX(4px);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-cards li {
+    animation: none;
+  }
+  .module-cards a,
+  .module-card-open svg {
+    transition: none;
+  }
+  .module-cards a:hover,
+  .module-cards a:hover .module-card-open svg {
+    transform: none;
+  }
+}

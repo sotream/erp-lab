@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listCustomers, type Customer, type Page } from './api';
 import { displayName, loadPrefix } from './format';
@@ -37,7 +37,11 @@ function Rows({ data }: { data: Page<Customer> | null }) {
           {displayName(c)}
         </Link>
       </td>
-      <td>{c.kind === 'PERSON' ? 'Person' : 'Company'}</td>
+      <td>
+        <Badge tone={c.kind === 'PERSON' ? 'neutral' : 'accent'}>
+          {c.kind === 'PERSON' ? 'Person' : 'Company'}
+        </Badge>
+      </td>
       <td>{c.email}</td>
       <td>{c.registrationNumber ?? ''}</td>
     </tr>

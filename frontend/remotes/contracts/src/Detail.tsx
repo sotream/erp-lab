@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Dialog, Facts, useScreenTitle } from '@erp/ui';
+import { Badge, Dialog, Facts, useScreenTitle } from '@erp/ui';
 import { Link, useParams } from 'react-router';
 import {
   ApiError,
@@ -11,7 +11,7 @@ import {
   signContract,
   type Contract,
 } from './api';
-import { STATUS_LABEL, berlinDate, formatDateTime, formatRate, todayBerlin } from './format';
+import { STATUS_LABEL, TONE, berlinDate, formatDateTime, formatRate, todayBerlin } from './format';
 import Schedule from './Schedule';
 import Swaps from './Swaps';
 
@@ -568,9 +568,9 @@ function Loaded({
             ['Customer', c.customerName],
             [
               'Status',
-              <span key="status" className="contracts-status" data-status={c.status}>
+              <Badge key="status" tone={TONE[c.status]} data-status={c.status}>
                 {STATUS_LABEL[c.status]}
-              </span>,
+              </Badge>,
             ],
             ['Vehicle', `${v.make} ${v.model}`],
             ['VIN', v.vin],

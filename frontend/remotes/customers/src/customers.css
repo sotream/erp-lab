@@ -195,18 +195,6 @@
   color: var(--color-ink);
 }
 
-.customers-status {
-  color: var(--color-ink-2);
-}
-
-.customers-status[data-status='IN_STOCK'] {
-  color: var(--color-accent-hi);
-}
-
-.customers-status[data-status='IN_SERVICE'] {
-  color: var(--color-accent-2);
-}
-
 .customers-skeleton {
   display: block;
   width: 100%;
@@ -404,14 +392,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-}
-
-.customers-status[data-status='APPROVED'] {
-  color: var(--color-accent-hi);
-}
-
-.customers-status[data-status='IN_REVIEW'] {
-  color: var(--color-accent-2);
 }
 
 .customers-estimate {

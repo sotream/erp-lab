@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link, useSearchParams } from 'react-router';
 import { listCache } from './list-cache';
 import { useReducedMotion } from './motion';
 import { PAGE_SIZE, STATUSES, listVehicles, type Status, type VehiclePage } from './api';
-import { STATUS_LABEL, formatKm, formatPrice } from './format';
+import { STATUS_LABEL, TONE, formatKm, formatPrice } from './format';
 
 type Result = { key: string; data: VehiclePage | null };
 
@@ -52,9 +52,9 @@ function Rows({ data, motion }: { data: VehiclePage | null; motion: boolean }) {
       <td className="fleet-num">{formatKm(v.mileageKm)}</td>
       <td className="fleet-num">{formatPrice(v.listPrice)}</td>
       <td>
-        <span className="fleet-status" data-status={v.status}>
+        <Badge tone={TONE[v.status]} data-status={v.status}>
           {STATUS_LABEL[v.status]}
-        </span>
+        </Badge>
       </td>
     </tr>
   ));

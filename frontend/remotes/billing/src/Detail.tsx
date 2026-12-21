@@ -1,13 +1,13 @@
 import { hasRole, useUser } from '@erp/auth';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Icon } from '@erp/icons';
-import { Facts, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, Facts, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link, useParams } from 'react-router';
 import { ApiError, getInvoice, type Buyout, type Invoice } from './api';
 import WaiverForm from './WaiverForm';
 import CreditNoteForm from './CreditNoteForm';
 import PaymentForm from './PaymentForm';
-import { KIND_LABEL, STATUS_LABEL, cents, dateBerlin, formatKm } from './format';
+import { KIND_LABEL, STATUS_LABEL, TONE, cents, dateBerlin, formatKm } from './format';
 
 type View =
   { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ok'; i: Invoice };
@@ -184,9 +184,9 @@ function Loaded({ i, openers }: { i: Invoice; openers: React.ReactNode }) {
             ['Installment', installmentLabel(i)],
             [
               'Status',
-              <span key="status" className="billing-status" data-status={i.status}>
+              <Badge key="status" tone={TONE[i.status]} data-status={i.status}>
                 {STATUS_LABEL[i.status]}
-              </span>,
+              </Badge>,
             ],
             ['Issue date', i.issueDate],
             ['Due date', i.dueDate],

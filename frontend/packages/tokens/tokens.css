@@ -82,6 +82,25 @@
   --glass-sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.07), transparent 40%);
   --control: oklch(24% 0.018 268 / 0.86);
   --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
+  /* Status tones (ui-badge): text, tint and edge per tone. Text is checked at 5:1 over its own tint on every surface. */
+  --tone-success: oklch(87% 0.14 150);
+  --tone-success-bg: oklch(87% 0.14 150 / 0.1);
+  --tone-success-edge: oklch(87% 0.14 150 / 0.4);
+  --tone-warning: oklch(89% 0.14 85);
+  --tone-warning-bg: oklch(89% 0.14 85 / 0.1);
+  --tone-warning-edge: oklch(89% 0.14 85 / 0.4);
+  --tone-danger: oklch(92% 0.1 25);
+  --tone-danger-bg: oklch(92% 0.1 25 / 0.1);
+  --tone-danger-edge: oklch(92% 0.1 25 / 0.4);
+  --tone-info: oklch(90% 0.12 235);
+  --tone-info-bg: oklch(90% 0.12 235 / 0.1);
+  --tone-info-edge: oklch(90% 0.12 235 / 0.4);
+  --tone-neutral: oklch(89% 0.02 262);
+  --tone-neutral-bg: oklch(89% 0.02 262 / 0.1);
+  --tone-neutral-edge: oklch(89% 0.02 262 / 0.4);
+  --tone-accent: oklch(91% 0.1 274);
+  --tone-accent-bg: oklch(91% 0.1 274 / 0.1);
+  --tone-accent-edge: oklch(91% 0.1 274 / 0.4);
   --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --radius-card: 12px;

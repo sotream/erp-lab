@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { hasRole, useUser } from '@erp/auth';
-import { TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { listAllApplications, type Application, type Page } from './api';
-import { STATUS_LABEL, loadPrefix } from './format';
+import { STATUS_LABEL, TONE, loadPrefix } from './format';
 
 type Result = { status: string; data: Page<Application> | null };
 
@@ -50,9 +50,9 @@ function Body({
               <tr key={a.id}>
                 <td>
                   <Link className="customers-link" to={`/customers/applications/${a.id}`}>
-                    <span className="customers-status" data-status={a.status}>
+                    <Badge tone={TONE[a.status]} data-status={a.status}>
                       {STATUS_LABEL[a.status]}
-                    </span>
+                    </Badge>
                   </Link>
                 </td>
                 <td>

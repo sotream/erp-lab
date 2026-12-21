@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Facts, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, Facts, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link, useParams } from 'react-router';
 import { ApiError, getCustomer, listApplications, type Application, type Customer } from './api';
-import { STATUS_LABEL, displayName, formatDate, loadPrefix } from './format';
+import { STATUS_LABEL, TONE, displayName, formatDate, loadPrefix } from './format';
 
 type View =
   | { kind: 'loading' }
@@ -136,9 +136,9 @@ function Loaded({ c, apps, canApply }: { c: Customer; apps: Application[]; canAp
               <tr key={a.id}>
                 <td>
                   <Link className="customers-link" to={`/customers/applications/${a.id}`}>
-                    <span className="customers-status" data-status={a.status}>
+                    <Badge tone={TONE[a.status]} data-status={a.status}>
                       {STATUS_LABEL[a.status]}
-                    </span>
+                    </Badge>
                   </Link>
                 </td>
                 <td>

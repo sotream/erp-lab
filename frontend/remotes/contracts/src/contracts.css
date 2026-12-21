@@ -186,10 +186,6 @@
   text-align: right;
 }
 
-.contracts-status {
-  color: var(--color-ink-2);
-}
-
 .contracts-skeleton {
   display: block;
   width: 100%;
@@ -308,31 +304,6 @@
   margin: 0;
   color: var(--color-ink);
   font-size: var(--text-lg);
-}
-
-.contracts-status[data-status='DRAFT'] {
-  color: var(--color-accent-hi);
-}
-
-.contracts-status[data-status='SIGNING'] {
-  color: var(--color-ink-2);
-}
-
-.contracts-status[data-status='SIGNED'] {
-  color: var(--color-ink);
-}
-
-.contracts-status[data-status='CANCELLED'] {
-  color: var(--color-accent-2);
-}
-
-/* Same tokens as Signed/Cancelled: text colors the contrast matrix checks. */
-.contracts-status[data-status='RETURNING'] {
-  color: var(--color-accent-hi);
-}
-
-.contracts-status[data-status='CLOSED'] {
-  color: var(--color-ink-2);
 }
 
 .contracts-hint {
