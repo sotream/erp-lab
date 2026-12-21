@@ -15,7 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Polls unsent outbox rows and publishes them (at-least-once, ADR 0008).
@@ -31,9 +32,13 @@ public class OutboxRelay {
     private final Clock clock;
     private final Tracer tracer;
     private final Propagator propagator;
+    private final TransactionTemplate tx;
 
+    /** @param jdbc the system login's template (ADR 0025): the relay serves every tenant and owns its transaction */
     public OutboxRelay(JdbcTemplate jdbc, KafkaTemplate<String, String> kafka, Clock clock, Tracer tracer,
             Propagator propagator) {
+        this.tx = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
+        this.tx.setTimeout(30);
         this.tracer = tracer;
         this.propagator = propagator;
         this.jdbc = jdbc;
@@ -47,8 +52,11 @@ public class OutboxRelay {
      * The transaction is bounded by the producer timeouts.
      */
     @Scheduled(fixedDelay = 500)
-    @Transactional(timeout = 30)
     void relay() {
+        tx.executeWithoutResult(s -> relayBatch());
+    }
+
+    private void relayBatch() {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 select seq, topic, message_key, payload, traceparent from outbox where sent_at is null
                 order by seq limit 100 for update skip locked""");

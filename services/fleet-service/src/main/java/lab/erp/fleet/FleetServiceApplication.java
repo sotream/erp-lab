@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Import;
 import lab.erp.tenancy.TenancyConfiguration;
 
 @SpringBootApplication
-@Import(TenancyConfiguration.class)
+@Import({TenancyConfiguration.class, lab.erp.tenancy.SysJdbc.Config.class})
 public class FleetServiceApplication {
 
     public static void main(String[] args) {
