@@ -33,8 +33,10 @@ export default function CreditNoteForm({
 
   useEffect(() => {
     if (focusId.current && !confirming) {
-      document.getElementById(focusId.current)?.focus();
-      focusId.current = null;
+      const el = document.getElementById(focusId.current);
+      el?.focus();
+      // a disabled element ignores focus: keep the request for the render that enables it
+      if (!el || document.activeElement === el) focusId.current = null;
     }
   });
   useEffect(() => {
