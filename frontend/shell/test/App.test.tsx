@@ -84,20 +84,25 @@ it('Home page', async () => {
   await open('/', [fleet]);
   const header = screen.getByRole('banner');
   expect(within(header).getByRole('link', { name: 'erp-lab' }).getAttribute('href')).toBe('/');
-  expect(screen.getByRole('navigation')).toBeTruthy();
+  expect(screen.getByRole('navigation', { name: 'Modules' })).toBeTruthy();
   expect(screen.getByRole('main')).toBeTruthy();
 });
 
 it('Manifest with one remote', async () => {
   await open('/', [fleet]);
-  const link = await within(screen.getByRole('navigation')).findByRole('link', { name: 'Fleet' });
+  const link = await within(screen.getByRole('navigation', { name: 'Modules' })).findByRole(
+    'link',
+    { name: 'Fleet' },
+  );
   expect(link.getAttribute('href')).toBe('/fleet');
-  expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(1);
+  expect(
+    within(screen.getByRole('navigation', { name: 'Modules' })).getAllByRole('link'),
+  ).toHaveLength(1);
 });
 
 it('Navigation shows one link per manifest entry', async () => {
   await open('/', [fleet, billing]);
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: 'Modules' });
   expect(await within(nav).findByRole('link', { name: 'Fleet' })).toBeTruthy();
   expect(within(nav).getByRole('link', { name: 'Billing' }).getAttribute('href')).toBe('/billing');
 });
@@ -105,7 +110,9 @@ it('Navigation shows one link per manifest entry', async () => {
 it('Empty manifest', async () => {
   await open('/', []);
   expect(await screen.findByText('No modules installed')).toBeTruthy();
-  expect(within(screen.getByRole('navigation')).queryAllByRole('link')).toHaveLength(0);
+  expect(
+    within(screen.getByRole('navigation', { name: 'Modules' })).queryAllByRole('link'),
+  ).toHaveLength(0);
 });
 
 it('Direct load of a deep route', async () => {
@@ -125,14 +132,18 @@ it('Remote URL unreachable: rejected load shows fallback, header and nav usable'
   await open('/fleet', [fleet]);
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'erp-lab' })).toBeTruthy();
-  expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Fleet' })).toBeTruthy();
+  expect(
+    within(screen.getByRole('navigation', { name: 'Modules' })).getByRole('link', {
+      name: 'Fleet',
+    }),
+  ).toBeTruthy();
 });
 
 it('Remote render error shows fallback', async () => {
   state.remote = 'throws';
   await open('/fleet', [fleet]);
   expect(await screen.findByRole('alert')).toBeTruthy();
-  expect(screen.getByRole('navigation')).toBeTruthy();
+  expect(screen.getByRole('navigation', { name: 'Modules' })).toBeTruthy();
 });
 
 it('Navigate away from a failed remote', async () => {
@@ -147,14 +158,18 @@ it('Navigate away from a failed remote', async () => {
 it('Unknown route', async () => {
   await open('/no-such-page', [fleet]);
   expect(await screen.findByText('Page not found')).toBeTruthy();
-  expect(screen.getByRole('navigation')).toBeTruthy();
+  expect(screen.getByRole('navigation', { name: 'Modules' })).toBeTruthy();
 });
 
 it('failed remote does not affect another remote route', async () => {
   state.remote = 'rejects';
   await open('/fleet', [fleet, billing]);
   await screen.findByRole('alert');
-  fireEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Billing' }));
+  fireEvent.click(
+    within(screen.getByRole('navigation', { name: 'Modules' })).getByRole('link', {
+      name: 'Billing',
+    }),
+  );
   expect(await screen.findByText('Billing remote')).toBeTruthy();
   expect(screen.queryByRole('heading', { name: 'Module unavailable' })).toBeNull();
 });
@@ -299,7 +314,7 @@ it('Module hidden by role', async () => {
   const sales = { username: 'sales', name: 'Sales', roles: ['sales'] };
   await open('/billing', [fleet, accountantOnly], sales);
   expect(await screen.findByText('Page not found')).toBeTruthy();
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: 'Modules' });
   expect(within(nav).getByRole('link', { name: 'Fleet' })).toBeTruthy();
   expect(within(nav).queryByRole('link', { name: 'Billing' })).toBeNull();
   expect(screen.queryByText('Billing remote')).toBeNull();
@@ -308,7 +323,9 @@ it('Module hidden by role', async () => {
 it('Entry without roles is shown to every signed-in user', async () => {
   await open('/', [fleet], { username: 'sales', name: 'Sales', roles: ['sales'] });
   expect(
-    await within(screen.getByRole('navigation')).findByRole('link', { name: 'Fleet' }),
+    await within(screen.getByRole('navigation', { name: 'Modules' })).findByRole('link', {
+      name: 'Fleet',
+    }),
   ).toBeTruthy();
 });
 
@@ -317,7 +334,9 @@ it('Admin sees everything', async () => {
   await open('/billing', [fleet, accountantOnly], admin);
   expect(await screen.findByText('Billing remote')).toBeTruthy();
   expect(
-    within(screen.getByRole('navigation')).getByRole('link', { name: 'Billing' }),
+    within(screen.getByRole('navigation', { name: 'Modules' })).getByRole('link', {
+      name: 'Billing',
+    }),
   ).toBeTruthy();
 });
 
@@ -327,4 +346,32 @@ it('Mark in the header', async () => {
   const mark = link.querySelector('svg.logo');
   expect(mark).toBeTruthy();
   expect(mark?.getAttribute('aria-hidden')).toBe('true');
+});
+
+it('Header shows the user with a role chip and a breadcrumb for the open module', async () => {
+  await open('/fleet', [fleet]);
+  expect(screen.getByText('Fleet manager')).toBeTruthy();
+  const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(await within(crumbs).findByRole('link', { name: 'Home' })).toBeTruthy();
+  expect(within(crumbs).getByRole('link', { name: 'Fleet' }).getAttribute('aria-current')).toBe(
+    'page',
+  );
+});
+
+it('Sidebar collapses, keeps link names and remembers the choice', async () => {
+  localStorage.clear();
+  await open('/', [fleet]);
+  const toggle = screen.getByRole('button', { name: 'Collapse menu' });
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(toggle);
+  expect(screen.getByRole('button', { name: 'Expand menu' }).getAttribute('aria-expanded')).toBe(
+    'false',
+  );
+  expect(
+    await within(screen.getByRole('navigation', { name: 'Modules' })).findByRole('link', {
+      name: 'Fleet',
+    }),
+  ).toBeTruthy();
+  expect(localStorage.getItem('erp.nav.collapsed')).toBe('1');
+  localStorage.clear();
 });

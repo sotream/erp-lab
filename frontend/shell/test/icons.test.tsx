@@ -32,7 +32,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 it('Icon from the manifest', async () => {
   await open([{ ...base, name: 'fleet', label: 'Fleet', icon: 'car' }]);
-  const link = await within(screen.getByRole('navigation')).findByRole('link', { name: 'Fleet' });
+  const link = await within(screen.getByRole('navigation', { name: 'Modules' })).findByRole(
+    'link',
+    { name: 'Fleet' },
+  );
   expect(link.querySelector('svg')).not.toBeNull();
 });
 
@@ -41,7 +44,7 @@ it('Unknown or bad icon', async () => {
     { ...base, name: 'fleet', label: 'Fleet', icon: 'rocket' },
     { ...base, name: 'billing', route: '/billing', label: 'Billing', icon: 5 },
   ]);
-  const nav = screen.getByRole('navigation');
+  const nav = screen.getByRole('navigation', { name: 'Modules' });
   for (const name of ['Fleet', 'Billing']) {
     const link = await within(nav).findByRole('link', { name });
     expect(link.querySelector('svg')).toBeNull();

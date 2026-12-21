@@ -18,7 +18,10 @@ for (const name of ['fleet', 'customers', 'contracts']) {
     await expect(page.getByRole('heading').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const fonts = urls.filter(isFont);
-    expect(fonts.map((u) => new URL(u).origin)).toEqual([`http://localhost:${port}`]);
+    expect(fonts).toHaveLength(2); // Inter and Sora
+    expect(fonts.map((u) => new URL(u).origin)).toEqual(
+      fonts.map(() => `http://localhost:${port}`),
+    );
     expect(offenders(urls)).toEqual([]);
   });
 }

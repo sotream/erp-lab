@@ -21,6 +21,7 @@ async function open(page: Page, path = '/') {
   await page.route('**/api/customers**', (r) => r.fulfill({ json: paged([]) }));
   await page.route('**/api/applications**', (r) => r.fulfill({ json: paged([]) }));
   await page.route('**/api/contracts**', (r) => r.fulfill({ json: paged([]) }));
+  await page.route('**/api/billing/**', (r) => r.fulfill({ json: paged([]) }));
   await page.goto(path);
 }
 
@@ -38,10 +39,10 @@ const family = (page: Page, selector: string) =>
     .first()
     .evaluate((e) => getComputedStyle(e).fontFamily);
 
-test('Rendered with Inter', async ({ page }) => {
+test('Rendered with Inter body and Sora headings', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('heading').first()).toBeVisible();
-  expect(await family(page, 'h1')).toMatch(/^"?Inter"?,/);
+  expect(await family(page, 'h1')).toMatch(/^"?Sora"?, "?Inter"?,/);
   await page.getByRole('link', { name: 'Fleet', exact: true }).click();
   await expect(page.getByRole('table')).toBeVisible();
   expect(await family(page, 'td')).toMatch(/^"?Inter"?,/);
@@ -103,5 +104,5 @@ test('Inside the shell', async ({ page }) => {
   expect(fonts.map((u) => new URL(u).origin)).toEqual(
     fonts.map(() => `http://localhost:${shellPort}`),
   );
-  expect(fonts).toHaveLength(1);
+  expect(fonts).toHaveLength(2); // Inter and Sora, each fetched once
 });

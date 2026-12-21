@@ -4,7 +4,12 @@
     "url": "http://localhost:3001/mf-manifest.json",
     "route": "/fleet",
     "label": "Fleet",
-    "icon": "car"
+    "icon": "car",
+    "description": "Vehicles, VINs, mileage and returns",
+    "count": {
+      "url": "/api/fleet/vehicles?size=1",
+      "label": "vehicles"
+    }
   },
   "vehicles": [
     {

@@ -135,7 +135,9 @@ test('Page behind is out of reach', async ({ page }) => {
   await stubs(page);
   const field = await openMileage(page);
   await field.fill('13000'); // dirty, so a click on the backdrop leaves the dialog open
-  const link = page.getByRole('navigation').getByRole('link', { name: 'Fleet' });
+  const link = page
+    .getByRole('navigation', { name: 'Modules' })
+    .getByRole('link', { name: 'Fleet' });
   const box = (await link.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;

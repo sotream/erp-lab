@@ -5,7 +5,12 @@
     "route": "/customers",
     "label": "Customers",
     "icon": "users",
-    "roles": ["sales", "credit-officer", "accountant"]
+    "roles": ["sales", "credit-officer", "accountant"],
+    "description": "Customers, credit applications and scoring",
+    "count": {
+      "url": "/api/customers?size=1",
+      "label": "customers"
+    }
   },
   "customers": [
     {
@@ -40,7 +45,7 @@
     {
       "id": "0195f2a0-7c11-7a3e-9b20-000000000004",
       "kind": "COMPANY",
-      "companyName": "Baltic Bakery OÜ",
+      "companyName": "Baltic Bakery O\u00dc",
       "registrationNumber": "EE 10456789",
       "email": "hello@balticbakery.example.com",
       "registeredAt": "2026-02-20T16:45:00Z",
