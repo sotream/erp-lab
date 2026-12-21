@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useLayoutEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '@erp/ui';
 import { ApiError, waiveFees } from './api';
 import type { FormProps } from './form-props';
@@ -25,7 +25,7 @@ export default function WaiverForm({
   const stepText = useRef<HTMLParagraphElement>(null);
   const focusId = useRef<string | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focusId.current && !confirming) {
       const el = document.getElementById(focusId.current);
       el?.focus();
@@ -33,7 +33,7 @@ export default function WaiverForm({
       if (!el || document.activeElement === el) focusId.current = null;
     }
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (confirming) stepText.current?.focus();
   }, [confirming]);
 
