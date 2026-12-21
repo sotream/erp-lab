@@ -74,6 +74,19 @@
             "id.token.claim": "true",
             "userinfo.token.claim": "false"
           }
+        },
+        {
+          "name": "tenant id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
         }
       ]
     },
@@ -128,7 +141,12 @@
           "value": "${ERP_DEV_PASSWORD}",
           "temporary": false
         }
-      ]
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
     },
     {
       "username": "credit",
@@ -146,7 +164,12 @@
           "value": "${ERP_DEV_PASSWORD}",
           "temporary": false
         }
-      ]
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
     },
     {
       "username": "fleet",
@@ -164,7 +187,12 @@
           "value": "${ERP_DEV_PASSWORD}",
           "temporary": false
         }
-      ]
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
     },
     {
       "username": "accountant",
@@ -182,7 +210,12 @@
           "value": "${ERP_DEV_PASSWORD}",
           "temporary": false
         }
-      ]
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
     },
     {
       "username": "admin",
@@ -193,6 +226,144 @@
       "lastName": "Admin",
       "realmRoles": [
         "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
+    },
+    {
+      "username": "beta-sales",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "beta-sales@erp-lab.local",
+      "firstName": "Beta",
+      "lastName": "Sales",
+      "realmRoles": [
+        "sales"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "username": "beta-credit",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "beta-credit@erp-lab.local",
+      "firstName": "Beta",
+      "lastName": "Credit Officer",
+      "realmRoles": [
+        "credit-officer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "username": "beta-fleet",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "beta-fleet@erp-lab.local",
+      "firstName": "Beta",
+      "lastName": "Fleet Manager",
+      "realmRoles": [
+        "fleet-manager"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "username": "beta-accountant",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "beta-accountant@erp-lab.local",
+      "firstName": "Beta",
+      "lastName": "Accountant",
+      "realmRoles": [
+        "accountant"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "username": "beta-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "beta-admin@erp-lab.local",
+      "firstName": "Beta",
+      "lastName": "Admin",
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ERP_DEV_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "tenant_id": [
+          "beta"
+        ]
+      }
+    },
+    {
+      "username": "no-tenant",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "no-tenant@erp-lab.local",
+      "firstName": "No",
+      "lastName": "Tenant",
+      "realmRoles": [
+        "sales"
       ],
       "credentials": [
         {
@@ -215,7 +386,12 @@
           "value": "${ERP_DEV_PASSWORD}",
           "temporary": false
         }
-      ]
+      ],
+      "attributes": {
+        "tenant_id": [
+          "acme"
+        ]
+      }
     }
   ]
 }

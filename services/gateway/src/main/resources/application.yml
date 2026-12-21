@@ -89,6 +89,11 @@ management:
         http.server.requests: true
 erp:
   shell-origin: http://localhost:3000
+  # ADR 0023: tenant id (the tenant_id token claim) to display name. Unknown ids get 403.
+  tenancy:
+    tenants:
+      acme: Acme Leasing
+      beta: Beta Fleet
   keycloak:
     # Browser-facing URL: authorization and logout endpoints, and the issuer of every token.
     public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}

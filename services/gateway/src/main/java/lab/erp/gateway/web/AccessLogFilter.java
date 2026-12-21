@@ -14,7 +14,7 @@ import reactor.core.publisher.Mono;
 
 /**
  * Design D5: one INFO line per routed request, written after the response completes: route id, method, status,
- * duration. No path, query, header or cookie. The trace id comes from the MDC (context propagation is on).
+ * duration, and the tenant id set by TenantFilter. No path, query, header or cookie. The trace id comes from the MDC (context propagation is on).
  */
 @Component
 class AccessLogFilter implements GlobalFilter, Ordered {
@@ -29,8 +29,9 @@ class AccessLogFilter implements GlobalFilter, Ordered {
                 e instanceof ResponseStatusException r ? r.getStatusCode().value() : 500).doFinally(signal -> {
             Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
             var status = exchange.getResponse().getStatusCode();
-            ACCESS.info("route={} method={} status={} duration={}ms",
+            ACCESS.info("route={} tenant={} method={} status={} duration={}ms",
                     route == null ? "-" : route.getId(),
+                    exchange.getRequest().getHeaders().getFirst("X-Tenant-Id"),
                     exchange.getRequest().getMethod(),
                     status != null ? status.value() : errorStatus[0] != 0 ? errorStatus[0] : "-",
                     (System.nanoTime() - start) / 1_000_000);

@@ -168,6 +168,28 @@ test('Successful login', async ({ browser }) => {
   await context.close();
 });
 
+// openspec tenant-identity: the tenant comes from the realm's tenant_id user attribute.
+for (const [user, tenant, name] of [
+  ['fleet', 'acme', 'Acme Leasing'],
+  ['beta-fleet', 'beta', 'Beta Fleet'],
+] as const) {
+  test(`Tenant of ${user}`, async ({ browser }) => {
+    const { context, page } = await freshPage(browser);
+    await signIn(page, user);
+    await expect(page.getByTestId('tenant-name')).toHaveText(name);
+    expect((await (await me(page)).json()).tenant).toEqual({ id: tenant, name });
+    await context.close();
+  });
+}
+
+test('Account without a tenant', async ({ browser }) => {
+  const { context, page } = await freshPage(browser);
+  await signIn(page, 'no-tenant');
+  await expect(page.getByRole('heading', { name: 'No access' })).toBeVisible();
+  expect((await me(page)).status()).toBe(403);
+  await context.close();
+});
+
 test('Wrong password', async ({ browser }) => {
   const { context, page } = await freshPage(browser);
   await page.goto(LOGIN);

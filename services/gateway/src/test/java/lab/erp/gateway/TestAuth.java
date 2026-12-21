@@ -34,7 +34,7 @@ final class TestAuth {
         return SecurityMockServerConfigurers.mockOidcLogin().clientRegistration(appRegistration(ctx))
                 .idToken(t -> t.claim("preferred_username", "fleet")
                         .claim("name", "Fleet Manager")
-                        .claim("realm_access", Map.of("roles", List.of(
+                        .claim("tenant_id", "acme").claim("realm_access", Map.of("roles", List.of(
                                 "fleet-manager", "offline_access", "uma_authorization", "default-roles-erp-lab"))))
                 .userInfoToken(u -> u.claim("preferred_username", "fleet"))
                 .authorities(new SimpleGrantedAuthority("ROLE_fleet-manager"),

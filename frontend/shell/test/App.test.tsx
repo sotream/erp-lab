@@ -45,7 +45,11 @@ vi.mock('@erp/auth', async (orig) => ({
 
 import App from '../src/App';
 
-type Me = { username: string; name: string; roles: string[] } | 401 | 'pending';
+type Me =
+  | { username: string; name: string; roles: string[]; tenant?: { id: string; name: string } }
+  | 401
+  | 403
+  | 'pending';
 const fleetUser = { username: 'fleet', name: 'Fleet Manager', roles: ['fleet-manager'] };
 
 function stubMe(me: Me) {
@@ -54,7 +58,7 @@ function stubMe(me: Me) {
     vi.fn(async (input: unknown) => {
       if (String(input).includes('/api/me')) {
         if (me === 'pending') return new Promise(() => {});
-        return me === 401 ? new Response(null, { status: 401 }) : Response.json(me);
+        return me === 401 || me === 403 ? new Response(null, { status: me }) : Response.json(me);
       }
       return new Response('not stubbed', { status: 404 });
     }),
@@ -184,6 +188,22 @@ it('Deep link while signed out', async () => {
   await open('/fleet/abc', [fleet], 401);
   await waitFor(() => expect(auth.login).toHaveBeenCalledTimes(1));
   expect(screen.queryByText('Fleet remote content')).toBeNull();
+});
+
+it('Header shows the tenant name', async () => {
+  await open('/', [fleet], { ...fleetUser, tenant: { id: 'beta', name: 'Beta Fleet' } });
+  expect((await screen.findByTestId('tenant-name')).textContent).toBe('Beta Fleet');
+});
+
+it('Account without a tenant gets a message, not a login loop', async () => {
+  state.entries = [fleet];
+  stubMe(403);
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: 'No access' })).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toMatch(/not assigned to a tenant/);
+  expect(auth.login).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: /sign out/i }));
+  expect(auth.logout).toHaveBeenCalledTimes(1);
 });
 
 it('Loading state while /api/me is pending', async () => {

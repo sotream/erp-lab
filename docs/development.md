@@ -272,7 +272,7 @@ Contracts signed before this change have no invoices: Billing starts from the ev
 
 ### Sign in locally
 
-Keycloak imports the `erp-lab` realm on start, with one dev user per role: `sales`, `credit`, `fleet`, `accountant`, `admin`. All share the password `ERP_DEV_PASSWORD` from `.env`. Start the stack, open http://localhost:3000 and the shell sends you to Keycloak. Sign in as `fleet` to write in Fleet, or as `sales` for read-only. See [security](security.md) for the flow and the roles.
+Keycloak imports the `erp-lab` realm on start, with one dev user per role: `sales`, `credit`, `fleet`, `accountant`, `admin` (tenant Acme Leasing), plus `beta-sales`, `beta-credit`, `beta-fleet`, `beta-accountant`, `beta-admin` (tenant Beta Fleet) and `no-tenant` (no tenant: the shell shows "No access"). All share the password `ERP_DEV_PASSWORD` from `.env`. Start the stack, open http://localhost:3000 and the shell sends you to Keycloak. Sign in as `fleet` to write in Fleet, or as `sales` for read-only. See [security](security.md) for the flow and the roles.
 
 An `.env` that predates this change lacks `ERP_GATEWAY_CLIENT_SECRET` and `ERP_DEV_PASSWORD`: run `scripts/init-env.sh --missing` to add them. Without them, Compose and `bootRun` fall back to the same defaults, but the full-stack tests read them from `.env`.
 

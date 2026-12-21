@@ -54,6 +54,15 @@ No access, ID or refresh token is sent to the browser. The gateway refreshes an 
 
 Every `/api/**` call without a valid session gets `401` with `application/problem+json`. It is never a redirect, so `fetch` callers can handle it. `apiFetch` turns a 401 into a new login. A service called directly without a valid token also answers 401. A valid token without the needed role gets 403. An unsafe request without a valid CSRF token gets 403 `application/problem+json` before the session check, so it never reaches the 401 path.
 
+## Tenant
+
+Every user has a `tenant_id` attribute in Keycloak. The `erp-gateway` client maps it into the access and ID tokens
+([ADR 0023](adr/0023-tenant-model.md)). For each `/api/**` call the gateway reads the claim from the ID token. A missing,
+blank or unknown tenant gets `403` `application/problem+json` and nothing reaches a service. Otherwise the gateway sets
+`X-Tenant-Id` (it overwrites a client-sent value) and writes `tenant=<id>` in its access log. `/api/me` returns
+`tenant: {id, name}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
+starting another login. Known tenants are `erp.tenancy.tenants` in the gateway config.
+
 ## Roles
 
 Five realm roles: `sales`, `credit-officer`, `fleet-manager`, `accountant`, `admin`. `admin` may do everything the others may. Services read the roles from `realm_access.roles` in the access token. The gateway reads the same claim from the ID token for `/api/me`. Keycloak's own roles (`default-roles-*`, `offline_access`, `uma_authorization`) are ignored.

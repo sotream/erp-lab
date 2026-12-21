@@ -66,7 +66,7 @@ class BillingRouteTest {
     static SecurityMockServerConfigurers.OidcLoginMutator accountantUser(ApplicationContext ctx) {
         return SecurityMockServerConfigurers.mockOidcLogin().clientRegistration(TestAuth.appRegistration(ctx))
                 .idToken(t -> t.claim("preferred_username", "accountant")
-                        .claim("realm_access", Map.of("roles", List.of("accountant"))))
+                        .claim("tenant_id", "acme").claim("realm_access", Map.of("roles", List.of("accountant"))))
                 .userInfoToken(u -> u.claim("preferred_username", "accountant"))
                 .authorities(new SimpleGrantedAuthority("ROLE_accountant"));
     }
