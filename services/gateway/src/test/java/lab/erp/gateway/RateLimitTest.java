@@ -162,7 +162,7 @@ class RateLimitTest {
         WebTestClient session(String subject, String userName) {
             var login = SecurityMockServerConfigurers.mockOidcLogin().clientRegistration(TestAuth.appRegistration(ctx))
                     .idToken(t -> t.subject(subject).claim("preferred_username", userName)
-                            .claim("realm_access", Map.of("roles", List.of("fleet-manager", "admin"))))
+                            .claim("tenant_id", "acme").claim("realm_access", Map.of("roles", List.of("fleet-manager", "admin"))))
                     .userInfoToken(u -> u.claim("preferred_username", userName))
                     .authorities(new SimpleGrantedAuthority("ROLE_fleet-manager"),
                             new SimpleGrantedAuthority("ROLE_admin"));

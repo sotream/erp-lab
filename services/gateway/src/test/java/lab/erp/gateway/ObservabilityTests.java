@@ -114,7 +114,7 @@ class ObservabilityTests {
         return TestAuth.secure(ctx).mutateWith(SecurityMockServerConfigurers.mockOidcLogin()
                 .clientRegistration(TestAuth.appRegistration(ctx))
                 .idToken(t -> t.claim("preferred_username", "sales")
-                        .claim("realm_access", Map.of("roles", List.of("sales"))))
+                        .claim("tenant_id", "acme").claim("realm_access", Map.of("roles", List.of("sales"))))
                 .userInfoToken(u -> u.claim("preferred_username", "sales"))
                 .authorities(new SimpleGrantedAuthority("ROLE_sales")));
     }

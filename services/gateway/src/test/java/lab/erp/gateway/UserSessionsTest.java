@@ -171,7 +171,9 @@ class UserSessionsTest {
                 .jsonPath("$.username").isEqualTo("fleet")
                 .jsonPath("$.name").isEqualTo("Fleet Manager")
                 .jsonPath("$.roles.length()").isEqualTo(1)
-                .jsonPath("$.roles[0]").isEqualTo("fleet-manager");
+                .jsonPath("$.roles[0]").isEqualTo("fleet-manager")
+                .jsonPath("$.tenant.id").isEqualTo("acme")
+                .jsonPath("$.tenant.name").isEqualTo("Acme Leasing");
     }
 
     @Test
@@ -251,7 +253,7 @@ class UserSessionsTest {
         var claims = new JWTClaimsSet.Builder()
                 .issuer(publicUrl + "/realms/erp-lab").subject("u-1").audience("erp-gateway")
                 .claim("nonce", started.nonce()).claim("preferred_username", "fleet")
-                .claim("realm_access", Map.of("roles", List.of("fleet-manager")))
+                .claim("tenant_id", "acme").claim("realm_access", Map.of("roles", List.of("fleet-manager")))
                 .issueTime(now).expirationTime(new Date(now.getTime() + 300_000)).build();
         var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("k1").build(), claims);
         jwt.sign(new RSASSASigner(KC_KEY));
