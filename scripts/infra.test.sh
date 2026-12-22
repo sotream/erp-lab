@@ -651,6 +651,24 @@ stack_browser_flows() {
   (cd frontend && pnpm --filter stack-e2e run test:stack) || fail "frontend/stack-e2e failed"
 }
 
+# Spec tenant-settings "Script creates tenant and admin": the tenant row and a Keycloak admin user with tenant_id.
+tenant_added_by_script() {
+  load_env
+  local out n attr roles
+  out="$(scripts/tenant-add.sh gamma "Gamma Cars" gamma-admin GC 2>&1)" || fail "tenant-add.sh failed: ${out//$'\n'/ | }"
+  [[ "$out" == *"password: "* ]] || fail "tenant-add.sh printed no password"
+  n="$(psql_su "select name || '|' || initials || '|' || accent from tenant where id='gamma'" gateway)"
+  [[ "$n" == "Gamma Cars|GC|terracotta" ]] || fail "tenant row is '$n'"
+  attr="$(dc exec -T keycloak bash -c '
+    K=/opt/keycloak/bin/kcadm.sh
+    $K config credentials --server http://localhost:8080/auth --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null
+    $K get users -r erp-lab -q exact=true -q username=gamma-admin --fields attributes,username --format csv --noquotes
+    $K get-roles -r erp-lab --uusername gamma-admin --effective --fields name --format csv --noquotes' 2>&1)" || fail "keycloak lookup failed"
+  [[ "$attr" == *gamma* && "$attr" == *admin* ]] || fail "keycloak user lacks tenant_id or role: $attr"
+  out="$(scripts/tenant-add.sh gamma2 "Gamma Two" gamma-admin 2>&1)" && fail "a second tenant-add with an existing user must fail"
+  [[ "$(psql_su "select count(*) from tenant where id='gamma2'" gateway)" == 0 ]] || fail "a refused user left a tenant row"
+}
+
 gateway_down() {
   load_env
   local code index jar; jar="$(mktemp)"
@@ -1817,6 +1835,7 @@ if [[ $WITH_APP == 1 ]]; then
   run vehicle_buyout_through_the_shell
   run remote_assets_load_cross_origin
   run stack_browser_flows
+  run tenant_added_by_script
   run fleet_data_survives_a_restart
   run customer_data_survives_a_restart
   run contract_data_survives_a_restart
