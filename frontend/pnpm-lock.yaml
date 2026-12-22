@@ -375,8 +375,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rspack/cli':
-        specifier: ^2.3.3
-        version: 2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7(@module-federation/runtime-tools@2.9.7)
@@ -442,8 +442,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rspack/cli':
-        specifier: ^2.3.3
-        version: 2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7(@module-federation/runtime-tools@2.9.7)
@@ -509,8 +509,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rspack/cli':
-        specifier: ^2.3.3
-        version: 2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7(@module-federation/runtime-tools@2.9.7)
@@ -576,8 +576,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rspack/cli':
-        specifier: ^2.3.3
-        version: 2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7(@module-federation/runtime-tools@2.9.7)
@@ -656,8 +656,8 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       '@rspack/cli':
-        specifier: ^2.3.3
-        version: 2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
       '@rspack/core':
         specifier: ^2.3.7
         version: 2.3.7(@module-federation/runtime-tools@2.9.7)
@@ -1223,8 +1223,8 @@ packages:
   '@rspack/binding@2.3.7':
     resolution: {integrity: sha512-lMHhmXZ56jQrnEw+Kp9HAJh10B93e+40faL+k6oVCzA8g1kqL/HpI1IzyAZBm8rXM3xXbVIlaDjafqmS9FB2vQ==}
 
-  '@rspack/cli@2.3.4':
-    resolution: {integrity: sha512-K6TTCSCR/u96jLll0pp3efSrrDz0gDuD5Or4AEMFEG3mm7jFghoNGRQ26cX9gbsKNBD/hoeqrJdbPq1p4fpkVA==}
+  '@rspack/cli@2.3.7':
+    resolution: {integrity: sha512-vYXXwzSuAWEjAhNPTuYqRb/LIXP7tntAcHiBSmoq2I5VNGR22EaWzOqC1xdm4a+xnkNwBVyTBiyHVM2Ot1ASLA==}
     hasBin: true
     peerDependencies:
       '@rspack/core': ^2.3.0-0
@@ -3288,7 +3288,7 @@ snapshots:
       '@rspack/binding-win32-ia32-msvc': 2.3.7
       '@rspack/binding-win32-x64-msvc': 2.3.7
 
-  '@rspack/cli@2.3.4(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))':
+  '@rspack/cli@2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.3(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))':
     dependencies:
       '@rspack/core': 2.3.7(@module-federation/runtime-tools@2.9.7)
     optionalDependencies:
