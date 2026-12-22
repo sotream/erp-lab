@@ -1,7 +1,14 @@
 package lab.erp.gateway.security;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -13,17 +20,43 @@ class TenantRepository {
 
     record Tenant(String id, String name, String accent, String initials) {}
 
-    private final JdbcClient jdbc;
+    private record Cached(Tenant tenant, Instant expires) {}
 
-    TenantRepository(JdbcClient jdbc) {
+    private final JdbcClient jdbc;
+    private final InstantSource clock;
+    private final Duration ttl;
+    // Only found tenants, so the map holds at most one entry per row and a new tenant is accepted at once.
+    // ponytail: eviction reaches this instance only; other gateway instances catch up after the TTL.
+    private final Map<String, Cached> cache = new ConcurrentHashMap<>();
+    private final AtomicLong updates = new AtomicLong();
+
+    TenantRepository(JdbcClient jdbc, InstantSource clock,
+            @Value("${erp.gateway.tenant-cache-ttl:30s}") Duration ttl) {
         this.jdbc = jdbc;
+        this.clock = clock;
+        this.ttl = ttl;
     }
 
-    // ponytail: one primary-key read per /api call, no cache; add a short-TTL cache if the gateway DB gets hot.
     Mono<Tenant> find(String id) {
-        return Mono.fromCallable(() -> jdbc.sql("select id, name, accent, initials from tenant where id = ?")
-                        .param(id).query(Tenant.class).optional())
-                .subscribeOn(Schedulers.boundedElastic()).flatMap(o -> Mono.justOrEmpty(o));
+        return Mono.defer(() -> {
+            var hit = cache.get(id);
+            if (hit != null && clock.instant().isBefore(hit.expires())) {
+                return Mono.just(hit.tenant());
+            }
+            return Mono.fromCallable(() -> load(id)).subscribeOn(Schedulers.boundedElastic())
+                    .flatMap(o -> Mono.justOrEmpty(o));
+        });
+    }
+
+    private Optional<Tenant> load(String id) {
+        long seen = updates.get();
+        var expires = clock.instant().plus(ttl);
+        var tenant = jdbc.sql("select id, name, accent, initials from tenant where id = ?")
+                .param(id).query(Tenant.class).optional();
+        tenant.ifPresent(t -> cache.put(id, new Cached(t, expires)));
+        // an update that ran meanwhile may have left the old row in the cache: drop it
+        if (updates.get() != seen) cache.remove(id);
+        return tenant;
     }
 
     /** Only ever called with the caller's own tenant id. */
@@ -31,6 +64,8 @@ class TenantRepository {
         return Mono.fromCallable(() -> {
             jdbc.sql("update tenant set name = ?, accent = ?, initials = ?, updated_at = now() where id = ?")
                     .params(name, accent, initials, id).update();
+            updates.incrementAndGet();
+            cache.remove(id);
             return Optional.<Void>empty();
         }).subscribeOn(Schedulers.boundedElastic()).then(find(id));
     }

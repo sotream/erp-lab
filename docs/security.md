@@ -61,7 +61,7 @@ Every user has a `tenant_id` attribute in Keycloak. The `erp-gateway` client map
 blank or unknown tenant gets `403` `application/problem+json` and nothing reaches a service. Otherwise the gateway sets
 `X-Tenant-Id` (it overwrites a client-sent value) and writes `tenant=<id>` in its access log. `/api/me` returns
 `tenant: {id, name, accent, initials}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
-starting another login. Known tenants are rows of the gateway's `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)).
+starting another login. Known tenants are rows of the gateway's `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)). Found tenants are cached in memory for 30 seconds (`erp.gateway.tenant-cache-ttl`), so a row removed by hand is refused only after that time.
 
 ### Tenant admin API
 

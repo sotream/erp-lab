@@ -19,7 +19,7 @@ import org.springframework.security.test.web.reactive.server.SecurityMockServerC
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 /** Spec tenant-settings: tenants in a table, the admin API is admin-only and always scoped to the caller's tenant. */
-@SpringBootTest
+@SpringBootTest(properties = "erp.gateway.tenant-cache-ttl=0s") // rows are edited behind the gateway here
 @AutoConfigureWebTestClient
 @Import(TestAuth.Repo.class)
 class TenantAdminTest {
