@@ -553,9 +553,10 @@ billing_data_survives_a_restart() {
 
 remote_assets_load_cross_origin() {
   load_env
-  curl -s -D - -o /dev/null -H "Origin: http://localhost:$SH_PORT" "http://localhost:$FL_PORT/mf-manifest.json" \
-    | grep -qi "^access-control-allow-origin: *\(http://localhost:$SH_PORT\|\*\)" \
-    || fail "manifest response does not allow origin http://localhost:$SH_PORT"
+  local headers # captured first: under pipefail, grep -q closing the pipe early can fail curl
+  headers="$(curl -s -D - -o /dev/null -H "Origin: http://localhost:$SH_PORT" "http://localhost:$FL_PORT/mf-manifest.json")" || true
+  grep -qi "^access-control-allow-origin: *\(http://localhost:$SH_PORT\|\*\)" <<<"$headers" \
+    || fail "manifest response does not allow origin http://localhost:$SH_PORT: $headers"
 }
 
 fleet_data_survives_a_restart() {
