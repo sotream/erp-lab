@@ -1033,6 +1033,9 @@ main > button:hover {
 
 /* Brand mark: tenant logo initials (ADR 0027). The gradient comes from --brand-a/--brand-b, white text is
    checked against both by the tokens contrast test. */
+.brand-mark:has(.brand-initials) {
+  background: var(--brand-a); /* a flat fill: text over a gradient cannot be contrast-checked */
+}
 .brand-initials {
   font-size: var(--text-xs);
   font-weight: 700;
@@ -1087,9 +1090,4 @@ main > button:hover {
 }
 .settings-button:hover {
   background: var(--color-accent-hi);
-}
-.settings-button:disabled {
-  color: var(--color-ink-disabled);
-  background: var(--color-paper-2);
-  border: 1px dashed var(--color-muted);
 }

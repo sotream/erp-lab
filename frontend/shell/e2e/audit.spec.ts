@@ -34,6 +34,10 @@ const FLEET_MANIFEST = '**/localhost:3001/mf-manifest.json';
 const me = (name: string, roles: string[]) => ({ username: name, name, roles });
 const fleetManager = me('fleet', ['fleet-manager']);
 const sales = me('sales', ['sales']);
+const tenantAdmin = {
+  ...me('admin', ['admin']),
+  tenant: { id: 'acme', name: 'Acme Leasing', accent: 'ocean', initials: 'AL' },
+};
 
 async function stub(page: Page, user: unknown, remotes: unknown[]) {
   await page.route('**/api/me', (r) => r.fulfill({ json: user }));
@@ -91,6 +95,29 @@ const states: State[] = [
     open: async (page) => {
       await stub(page, sales, []);
       await page.goto('/');
+      return nothing;
+    },
+  },
+  {
+    name: 'tenant settings',
+    h1: 'Tenant settings',
+    title: 'Tenant settings · erp-lab',
+    open: async (page) => {
+      await stub(page, tenantAdmin, [fakeFleet]);
+      await page.goto('/settings');
+      return nothing;
+    },
+  },
+  {
+    name: 'tenant settings rejected',
+    h1: 'Tenant settings',
+    title: 'Tenant settings · erp-lab',
+    live: { role: 'alert', text: /not saved/ },
+    open: async (page) => {
+      await stub(page, tenantAdmin, [fakeFleet]);
+      await page.route('**/api/tenants/acme', (r) => r.fulfill({ status: 403, body: '' }));
+      await page.goto('/settings');
+      await page.getByRole('button', { name: 'Save' }).click();
       return nothing;
     },
   },
@@ -242,6 +269,7 @@ for (const role of ['fleet-manager', 'sales', 'credit-officer', 'accountant', 'a
     await expect(page.getByRole('navigation', { name: 'Modules' }).getByRole('link')).toHaveText([
       'Overview',
       ...visible.map((e) => e.label),
+      ...(role === 'admin' ? ['Settings'] : []),
     ]);
     await expectLandmarks(page);
     const measured = await expectTextContrast(page, 5);

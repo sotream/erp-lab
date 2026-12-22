@@ -34,6 +34,7 @@ export function Settings({ tenant }: { tenant: Tenant }) {
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (busy) return; // not `disabled`: a button that flips disabled mid-request is measured at the wrong moment
     const next = {
       name: name.trim() ? undefined : 'Enter a name',
       initials: /^[A-Za-z0-9]{1,3}$/.test(initials) ? undefined : 'Use 1 to 3 letters or digits',
@@ -107,7 +108,7 @@ export function Settings({ tenant }: { tenant: Tenant }) {
           )}
         </div>
         <div className="settings-actions">
-          <button type="submit" className="settings-button" disabled={busy}>
+          <button type="submit" className="settings-button" aria-busy={busy}>
             Save
           </button>
         </div>
