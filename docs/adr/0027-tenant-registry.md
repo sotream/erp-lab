@@ -37,7 +37,8 @@ clamping at runtime); realm per tenant (rejected in ADR 0023).
 
 - The gateway now needs Postgres (`GATEWAY_DB_PASSWORD`, `scripts/infra.sh up` creates the database also on an old
   volume via `03-gateway-database.sh`).
-- One primary-key read per `/api` call; add a short-lived cache if that ever shows up (`ponytail:` note in
-  `TenantRepository`).
+- The gateway caches found tenants in memory for 30 seconds (`erp.gateway.tenant-cache-ttl`), keyed by id, and drops
+  the entry after `PUT /api/tenants/{id}`. Unknown ids are not cached, so a new tenant works at once. A row changed or
+  removed by hand (psql), and an update served by another gateway instance, take effect within that time.
 - A tenant rename or accent change shows at once for the admin and at the next page load for other users.
 - A new tenant needs a Keycloak user with `tenant_id` and a row; users without a row are refused (403).
