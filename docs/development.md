@@ -368,6 +368,12 @@ scripts/infra.sh seed
 
 Inserts 10 demo vehicles (VIN `SEED0000000000001` to `...0010`: 7 in stock, 2 in service, 1 sold) into `fleet` and 6 demo customers (4 persons, 2 companies, emails `...@seed.example.com`) into `customer`. It needs the stack running and the services started once, so Flyway has created the tables; otherwise it exits non-zero and inserts nothing. It runs only when you call it, never from `up`, and can run again: existing demo rows are skipped and other rows are kept. Contracts and invoices are not seeded; create them in the app. It connects as the `postgres` superuser over the container's local socket, so it reads no password.
 
+For a richer data set, run `scripts/seed-demo.sh` (needs `curl`, `jq` and a full stack, `scripts/infra.sh up --app`). It
+generates fleet, customers, applications, contracts and invoices for `acme` and `beta` through the API, then moves
+some contracts into the past with SQL and restarts `billing-service`, so there are paid and overdue invoices, late
+fees, returns and a buyout. It refuses a tenant that already has customers, so use it instead of `infra.sh seed`, not
+after it. `--seed N` repeats the same choices. It reads `ERP_DEV_PASSWORD` from `.env` to sign in.
+
 ### Self-check
 
 ```bash

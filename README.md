@@ -84,6 +84,9 @@ Demo vehicles and customers are opt-in. After the services have started once, ru
 scripts/infra.sh seed
 ```
 
+For a full data set for both tenants (contracts, invoices, payments, overdue) use `scripts/seed-demo.sh` on a fresh
+full stack instead; see [Development](docs/development.md).
+
 Upgrading an older `.env`: run `scripts/init-env.sh --missing`, then `scripts/infra.sh stop` and `up`.
 
 Coming from Postgres 17: run `scripts/infra.sh reset` once (it deletes the local data), then `up`. See
