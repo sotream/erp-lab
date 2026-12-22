@@ -14,8 +14,8 @@ case "${1:-}" in
     case "${2:-}:${3:-}" in :|--app:|--observability:) ;; *) echo "$USAGE" >&2; exit 1 ;; esac
     # app database roles (ADR 0024): also for a data volume made before they existed, so before any service starts
     docker compose up -d --wait postgres
-    docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-app-roles.sh
     docker compose exec -T postgres bash /docker-entrypoint-initdb.d/03-gateway-database.sh
+    docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-app-roles.sh
     if [[ "${2:-}" == "--app" && -z "${3:-}" ]]; then docker compose --profile app up -d --build --wait
     elif [[ "${2:-}" == "--observability" && -z "${3:-}" ]]; then
       ERP_TRACING_EXPORT=true docker compose --profile app --profile observability up -d --build --wait

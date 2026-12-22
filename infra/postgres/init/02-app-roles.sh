@@ -40,3 +40,13 @@ select format('grant usage on schema public to %I', :'role') \gexec
 SQL
   fi
 done
+
+# The gateway (ADR 0027). No default privileges: its migrations grant gateway_app what it needs on each table.
+pw="${GATEWAY_APP_DB_PASSWORD:?GATEWAY_APP_DB_PASSWORD is not set}"
+psql -v ON_ERROR_STOP=1 -q -U "$su" -d postgres -v pw="$pw" <<'SQL'
+select format('create role gateway_app login password %L', :'pw')
+  where not exists (select from pg_roles where rolname = 'gateway_app') \gexec
+select format('alter role gateway_app password %L', :'pw') \gexec
+grant connect on database gateway to gateway_app;
+SQL
+psql -v ON_ERROR_STOP=1 -q -U "$su" -d gateway -c 'grant usage on schema public to gateway_app'
