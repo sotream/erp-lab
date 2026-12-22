@@ -60,6 +60,7 @@ async function open(path: string, user: unknown) {
   render(<App />);
   await screen.findByRole('banner');
   await screen.findByTestId('tenant-name');
+  await screen.findByRole('link', { name: 'Fleet' }); // the manifest has loaded
 }
 
 const brandMark = () => document.querySelector('.brand-mark') as HTMLElement;
