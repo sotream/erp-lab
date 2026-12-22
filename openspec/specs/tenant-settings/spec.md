@@ -67,7 +67,7 @@ role `admin`, and only for the tenant of the caller's token.
 
 #### Scenario: Invalid input is 400
 
-- **WHEN** an admin sends a blank name, a name over 60 characters, an accent outside the palette, initials that are
+- **WHEN** an admin sends a blank name, a name over 60 characters, an accent that is neither a preset nor `#rrggbb`, initials that are
   empty, longer than 3 or not letters and digits, or a body missing a field
 - **THEN** the answer is 400 problem+json and the row is unchanged
 
@@ -75,6 +75,11 @@ role `admin`, and only for the tenant of the caller's token.
 
 - **WHEN** an admin sends name "  Acme Cars  " and initials "ab1"
 - **THEN** the stored name is "Acme Cars" and the initials are "AB1"
+
+#### Scenario: A custom colour is accepted
+
+- **WHEN** an admin sends accent `#1A2B3C`
+- **THEN** the answer is 200 and the stored accent is `#1a2b3c`
 
 ### Requirement: Onboarding a tenant
 

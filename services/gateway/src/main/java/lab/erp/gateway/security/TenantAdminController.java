@@ -59,9 +59,9 @@ class TenantAdminController {
         var own = own(user, id);
         return body.defaultIfEmpty(Map.of()).flatMap(b -> {
             var name = b.get("name") instanceof String s ? s.strip() : "";
-            var accent = b.get("accent") instanceof String s ? s : "";
+            var accent = b.get("accent") instanceof String s ? (s.startsWith("#") ? s.toLowerCase(Locale.ROOT) : s) : "";
             var initials = b.get("initials") instanceof String s ? s.toUpperCase(Locale.ROOT) : "";
-            if (name.isEmpty() || name.length() > 60 || !TenantRepository.accents().contains(accent)
+            if (name.isEmpty() || name.length() > 60 || !TenantRepository.isAccent(accent)
                     || !initials.matches("[A-Z0-9]{1,3}")) {
                 return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST));
             }

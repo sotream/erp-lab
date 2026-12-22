@@ -115,6 +115,13 @@ class TenantAdminTest {
     }
 
     @Test
+    void customColourIsStoredInLowerCase() {
+        as("acme", "admin").put().uri("/api/tenants/acme").bodyValue(body("Acme", "#1A2B3C", "AC")).exchange()
+                .expectStatus().isOk().expectBody().jsonPath("$.accent").isEqualTo("#1a2b3c");
+        assertThat(row("acme")).isEqualTo("Acme|#1a2b3c|AC");
+    }
+
+    @Test
     void anotherTenantIsNeverReachable() {
         var admin = as("acme", "admin");
         admin.get().uri("/api/tenants/beta").exchange().expectStatus().isForbidden();
@@ -161,6 +168,10 @@ class TenantAdminTest {
                 body("   ", "ocean", "AC"),
                 body("x".repeat(61), "ocean", "AC"),
                 body("Acme", "neon", "AC"),
+                body("Acme", "#12345", "AC"),
+                body("Acme", "#1234567", "AC"),
+                body("Acme", "#ggg000", "AC"),
+                body("Acme", "#123456;x:y", "AC"),
                 body("Acme", "ocean", ""),
                 body("Acme", "ocean", "ABCD"),
                 body("Acme", "ocean", "A-"),

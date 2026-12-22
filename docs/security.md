@@ -67,8 +67,8 @@ starting another login. Known tenants are rows of the gateway's `tenant` table (
 
 `GET /api/tenants`, `GET /api/tenants/{id}` and `PUT /api/tenants/{id}` (name, accent, initials) are served by the gateway
 for the role `admin` only and only for the tenant of the caller's token: any other id, existing or not, is `403`, a
-non-admin is `403`, a bad body is `400`. The shell's Settings screen (`/settings`, admins) uses them. Accents are a fixed
-palette (`tokens.css`, contrast-tested in both themes) set through `data-accent`; no inline style is injected, so the strict
+non-admin is `403`, a bad body is `400`. The shell's Settings screen (`/settings`, admins) uses them. An accent is a preset
+(`tokens.css`, `data-accent`) or a custom `#rrggbb` that the shell adjusts to readable shades ([ADR 0028](adr/0028-custom-tenant-accent.md)); no inline style is injected, so the strict
 CSP stays.
 
 ### Onboarding a tenant

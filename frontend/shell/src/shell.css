@@ -1076,6 +1076,33 @@ main > button:hover {
 .settings-control[aria-invalid='true'] {
   border-color: var(--color-danger);
 }
+.settings-colour {
+  width: 72px;
+  padding: 4px;
+}
+.settings-hint,
+.settings-swatches {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.settings-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.settings-swatch {
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-inner);
+}
+/* the two adjusted shades (set by Settings), each with the text colour its theme puts on it */
+.settings-swatch-light {
+  color: #fff;
+  background: var(--preview-light);
+}
+.settings-swatch-dark {
+  color: #14100c;
+  background: var(--preview-dark);
+}
 .settings-error {
   margin: 0;
   color: var(--color-danger);

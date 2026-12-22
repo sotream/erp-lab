@@ -313,7 +313,8 @@ show a "No access" message with a Sign out action and SHALL NOT start another lo
 
 ### Requirement: Tenant branding
 
-The shell SHALL apply the accent of the user's tenant through the `data-accent` attribute of `<html>` and SHALL show
+The shell SHALL apply the accent of the user's tenant through the `data-accent` attribute of `<html>` (a preset slug, or
+`custom` for a hex) and SHALL show
 the tenant's logo initials in the sidebar brand mark. It SHALL inject no inline style or style element for it.
 
 #### Scenario: Accent and initials from the tenant
@@ -330,6 +331,17 @@ the tenant's logo initials in the sidebar brand mark. It SHALL inject no inline 
 
 - **WHEN** the contrast matrix runs for every accent in the light and the dark theme
 - **THEN** every text token passes 5:1 and accent-ink on accent passes 5:1
+
+#### Scenario: Custom colour in both themes
+
+- **WHEN** the tenant's accent is `#ffff00`
+- **THEN** `data-accent` is `custom`, the light theme uses a darker shade and the dark theme a lighter or equal one,
+  text stays at 5:1 in both, and no element or style tag carries the accent
+
+#### Scenario: Any colour is readable
+
+- **WHEN** the contrast matrix runs for colours across the whole colour cube
+- **THEN** every derived text token passes 5:1 and every derived graphic 3:1 in the light and the dark theme
 
 ### Requirement: Tenant settings screen
 
@@ -362,6 +374,11 @@ logo initials.
 
 - **WHEN** an admin saves with an empty name or invalid initials
 - **THEN** the field is `aria-invalid` with `aria-describedby` to its message, nothing is sent
+
+#### Scenario: Custom colour shows the adjusted result
+
+- **WHEN** an admin chooses "Custom colour" and picks a hex
+- **THEN** the screen shows the picked value and the light and dark shades that will be used
 
 ### Requirement: Brand mark on its tile
 

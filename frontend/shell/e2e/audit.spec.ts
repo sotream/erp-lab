@@ -122,6 +122,17 @@ const states: State[] = [
     },
   },
   {
+    name: 'tenant settings custom colour',
+    h1: 'Tenant settings',
+    title: 'Tenant settings · erp-lab',
+    open: async (page) => {
+      const tenant = { ...tenantAdmin.tenant, accent: '#ffcc00' };
+      await stub(page, { ...tenantAdmin, tenant }, [fakeFleet]);
+      await page.goto('/settings');
+      return nothing;
+    },
+  },
+  {
     name: 'not found',
     h1: 'Page not found',
     title: 'Page not found · erp-lab',
