@@ -146,3 +146,12 @@ of the connection it received.
 - **WHEN** the gateway receives three sign-in requests with `X-Forwarded-For: 10.0.0.1` and one with
   `X-Forwarded-For: 10.0.0.2`
 - **THEN** the third `10.0.0.1` request gets 429 and the `10.0.0.2` request is redirected to Keycloak
+
+### Requirement: Instances share one allowance
+
+The rate limits SHALL count per user or address across all gateway instances, not per instance.
+
+#### Scenario: Two instances
+
+- **WHEN** a limit of 2 is used once on each of two instances and then tried again
+- **THEN** the third request is answered 429

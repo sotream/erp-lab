@@ -20,7 +20,7 @@ Out of scope: multi-currency, taxes, double-entry accounting, real scoring, insu
 
 ## Stack
 
-- Backend: Java 25, Spring Boot 4, Spring Cloud Gateway, Postgres (database per service), Flyway, Kafka with
+- Backend: Java 25, Spring Boot 4, Spring Cloud Gateway, Postgres (database per service), Redis (gateway sessions and rate limits), Flyway, Kafka with
   transactional outbox and idempotent consumers, Keycloak (OIDC), JUnit 5 + Testcontainers.
 - Frontend: React shell + one remote per module, Module Federation 2 + Rspack, pnpm workspace.
 - Money: `BigDecimal`, EUR only.

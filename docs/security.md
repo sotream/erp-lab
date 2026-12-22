@@ -61,7 +61,7 @@ Every user has a `tenant_id` attribute in Keycloak. The `erp-gateway` client map
 blank or unknown tenant gets `403` `application/problem+json` and nothing reaches a service. Otherwise the gateway sets
 `X-Tenant-Id` (it overwrites a client-sent value) and writes `tenant=<id>` in its access log. `/api/me` returns
 `tenant: {id, name, accent, initials}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
-starting another login. Known tenants are rows of the gateway's `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)). Found tenants are cached in memory for 30 seconds (`erp.gateway.tenant-cache-ttl`), so a row removed by hand is refused only after that time.
+starting another login. Known tenants are rows of the gateway's `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)). The gateway reads the row on every request, so a change or removal applies at once on every instance ([ADR 0029](adr/0029-gateway-multiple-instances.md)).
 
 ### Tenant admin API
 
@@ -200,7 +200,7 @@ billing-service reads the contract detail with its own token, because no user is
 
 ## Rate limits
 
-The gateway limits two things with an in-memory token bucket: a bucket holds `capacity` tokens and refills evenly at
+The gateway limits two things with a token bucket in Redis, shared by all gateway instances: a bucket holds `capacity` tokens and refills evenly at
 `capacity` per `period`; a request takes one token.
 
 | Limit | Counts | Key |
@@ -251,7 +251,7 @@ The shell origin does not serve it: `/api/actuator/prometheus` is a 401 for anon
 
 ## Known limits
 
-- ponytail: rate limits are in memory per gateway instance (Redis or Bucket4j-JCache for more than one). Memory is bounded only per period: spoofed sign-in keys between sweeps are uncapped (add a size cap if that matters). Behind Docker Desktop every client may arrive from one gateway-network address, so all browsers share one sign-in allowance. The dev proxy (`xfwd: true`) appends to `X-Forwarded-For`, so a dev client can pick its key. With `bootRun` a local client can call the gateway port directly with any `X-Forwarded-For` and get a fresh sign-in allowance per value.
+- ponytail: a bucket expires from Redis one period after its last request, so spoofed sign-in keys are uncapped within a period (set a Redis `maxmemory` if that matters). Behind Docker Desktop every client may arrive from one gateway-network address, so all browsers share one sign-in allowance. The dev proxy (`xfwd: true`) appends to `X-Forwarded-For`, so a dev client can pick its key. With `bootRun` a local client can call the gateway port directly with any `X-Forwarded-For` and get a fresh sign-in allowance per value.
 - ponytail: the `billing-service` role is not tied to the token's `azp`, so any token that carries the role works at contract-service, whichever client got it. Only `erp-billing` has the role here. Check `azp` too if another client ever gets it.
 - ponytail: the `erp-billing` secret has a known default (`billing-secret-local`) only in `.env.example`: a generated `.env` has a random secret, and only an `.env` copied by hand from `.env.example` keeps the known one. The `billing-service` role opens contract-service (`GET /api/contracts/{id}`) and fleet-service (`GET /api/fleet/returns/{id}` and `GET /api/fleet/swaps/{id}`, whose damage text may name a person) to whoever holds it. With `--app` the services publish no host port, so only the compose network reaches them. With `bootRun` they listen on `127.0.0.1` (8080 for the gateway, 8081 to 8084), so a local user can still fetch a billing-service token and call them. Dev only; set a real secret.
 - ponytail: Testcontainers publish their ports on all interfaces (random host ports) while tests run. Docker's default, not changed here.
@@ -267,7 +267,7 @@ The shell origin does not serve it: `/api/actuator/prometheus` is a 401 for anon
 - The 422 for a return whose odometer reading is below the current mileage names both values (for example `Reading 900 km is below the current 1000 km`). This is accepted: the caller sent the reading, and the vehicle GET shows the current mileage to the roles that can record a return.
 - ponytail: a contract that contract-service answers with a persistent 5xx, or with a 4xx other than "Contract not found", stalls its whole partition. The retry is unlimited at 1 s, with a WARN per retry. Upgrade path: a dead-letter topic, or a capped retry with an alert.
 
-- ponytail: sessions live in gateway memory (one instance). A restart signs everyone out. Use Spring Session with Redis for more instances.
+- ponytail: sessions, with the users' tokens, are serialized into Redis. It is password-protected, has no TLS and no volume (a Redis restart signs everyone out). Add TLS before it leaves one host.
 - ponytail: `ERP_SESSION` is not `Secure`, because local dev is HTTP. Set `server.reactive.session.cookie.secure` when served over HTTPS.
 - ponytail: the gateway trusts `X-Forwarded-*` from any caller, so its port must be reached through the shell proxy. Add a trusted-proxy filter before exposing it.
 - ponytail: only an OAuth2 authorization error on refresh maps to 401. A Keycloak outage during refresh stays a 5xx.

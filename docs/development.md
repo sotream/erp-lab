@@ -204,6 +204,7 @@ Postgres keeps the passwords it was first started with in the `pgdata` volume. I
 | postgres | `postgres:19`                              | `POSTGRES_PORT`    | 5432         | `127.0.0.1` |
 | kafka    | `apache/kafka:4.1.0`                       | `KAFKA_PORT`       | 9092         | `127.0.0.1` |
 | keycloak | `quay.io/keycloak/keycloak:26.4.0`         | `KEYCLOAK_PORT`    | 8180 (loopback, `/auth`) | `127.0.0.1` |
+| redis    | `redis:8.4-alpine`                         | `REDIS_PORT`       | 6379         | `127.0.0.1` |
 | gateway  | built from `infra/docker/` (with `--app`)  | `GATEWAY_PORT`     | 8080         | `127.0.0.1` |
 | shell    | built from `infra/docker/` (with `--app`)  | `SHELL_PORT`       | 3000         | `127.0.0.1` |
 | fleet-service | built from `infra/docker/` (with `--app`) | `FLEET_SERVICE_PORT` | 8081      | none in containers; `127.0.0.1` with `bootRun` |
@@ -342,7 +343,7 @@ It creates the Keycloak user `gamma-admin` (attribute `tenant_id=gamma`, role `a
 
 ### Old Kafka messages without a tenant
 
-Before multi-tenancy phase 3, events had no `tenantId` ([ADR 0026](adr/0026-tenant-in-events.md)). Consumers refuse such a message, so a dev stack that still holds old topic data or unsent outbox rows logs refusals and the sagas stall. There is no migration for dev data: reset the stack once after upgrading, `scripts/infra.sh reset` then `scripts/infra.sh up --app` (this deletes the local Postgres data, and Kafka restarts empty anyway), and load demo data again with `scripts/infra.sh seed`. A stack started fresh needs nothing. Add `GATEWAY_DB_PASSWORD` and `GATEWAY_APP_DB_PASSWORD` to an older `.env` with `scripts/init-env.sh --missing`.
+Before multi-tenancy phase 3, events had no `tenantId` ([ADR 0026](adr/0026-tenant-in-events.md)). Consumers refuse such a message, so a dev stack that still holds old topic data or unsent outbox rows logs refusals and the sagas stall. There is no migration for dev data: reset the stack once after upgrading, `scripts/infra.sh reset` then `scripts/infra.sh up --app` (this deletes the local Postgres data, and Kafka restarts empty anyway), and load demo data again with `scripts/infra.sh seed`. A stack started fresh needs nothing. Add `GATEWAY_DB_PASSWORD`, `GATEWAY_APP_DB_PASSWORD` and `REDIS_PASSWORD` to an older `.env` with `scripts/init-env.sh --missing`.
 
 ### Stop and reset
 

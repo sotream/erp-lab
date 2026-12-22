@@ -50,7 +50,7 @@ closed).
 
 ## Stack
 
-- Backend: Java 25, Spring Boot 4, Spring Cloud Gateway, Postgres 19 (database per service), Flyway, Kafka, Keycloak.
+- Backend: Java 25, Spring Boot 4, Spring Cloud Gateway, Postgres 19 (database per service), Flyway, Kafka, Keycloak, Redis (gateway sessions).
 - Frontend: React shell and one remote per module, Module Federation 2, Rspack, pnpm workspace.
 - Tests: JUnit 5, Testcontainers, Vitest, Playwright.
 

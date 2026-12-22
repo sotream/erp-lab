@@ -96,33 +96,6 @@ A script SHALL create a tenant and its first admin user.
 - **WHEN** `scripts/tenant-add.sh gamma "Gamma Cars" gamma-admin` runs against the running stack
 - **THEN** the tenant row exists and `gamma-admin` can sign in, lands in tenant `gamma` with the role `admin`
 
-### Requirement: Tenant lookups are cached briefly
-
-The gateway MAY answer a tenant lookup from memory for at most the configured time (30 seconds by default). A cached
-entry SHALL only ever be returned for its own tenant id. A successful update through the admin API SHALL be visible at
-once on the gateway that served it. A change made directly in the table, including a removed row, SHALL be visible
-after at most that time. A tenant that was not found SHALL NOT be cached.
-
-#### Scenario: Repeated calls within the time
-
-- **WHEN** the row of `acme` changes directly in the table right after a call by an `acme` user
-- **THEN** the next call within 30 seconds still shows the old name
-
-#### Scenario: After the time
-
-- **WHEN** 30 seconds have passed since the lookup
-- **THEN** the next call shows the new name
-
-#### Scenario: Update evicts
-
-- **WHEN** an admin of `acme` saves a new name and `acme` had been looked up before
-- **THEN** the next `/api/me` of an `acme` user shows the new name
-
-#### Scenario: Other tenants
-
-- **WHEN** `acme` and `beta` are both cached and `acme` is renamed
-- **THEN** `beta` users see `beta`'s name only
-
 ### Requirement: Database enforcement of the tenant registry
 
 The `tenant` table SHALL be protected by row-level security that also binds its owner. The gateway SHALL query as a
@@ -149,3 +122,18 @@ the gateway SHALL name the tenant of the signed token.
 
 - **WHEN** users of `acme` and `beta` call the API
 - **THEN** each is accepted and sees their own tenant, and an unknown tenant is refused
+
+### Requirement: Tenant changes apply at once
+
+A change of a tenant, through the admin API or directly in the table, SHALL be visible on every gateway instance from
+the next request, and a removed tenant SHALL be refused from the next request.
+
+#### Scenario: Update through another instance
+
+- **WHEN** an admin saves a new name on one instance
+- **THEN** the next `/api/me` on another instance shows it
+
+#### Scenario: Change in the table
+
+- **WHEN** the row of `acme` changes directly in the table
+- **THEN** the next call of an `acme` user shows the new value
