@@ -40,12 +40,14 @@ flowchart LR
         dbs[("fleet, customer,<br/>contract, billing, gateway<br/>one database each")]
     end
     kafka[["Kafka<br/>KRaft, single broker"]]
+    redis[("Redis<br/>sessions, rate limits")]
 
     shell -->|"/api/** (shell proxy)"| gw
     fleetmfe -->|"/api/fleet/** (same origin, via shell proxy)"| shell
     custmfe & contmfe & billmfe -->|"/api/** (same origin, via shell proxy)"| shell
     shell -. login .-> kc
     gw -. validate token .-> kc
+    gw --> redis
     gw -->|"/api/fleet/**"| fleet
     gw -->|"/api/customers/**, /api/applications/**"| customer
     gw -->|"/api/contracts/**, /api/quotes"| contract

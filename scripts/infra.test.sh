@@ -7,9 +7,9 @@
 #
 # Names the implementation must match:
 #   compose project : erp-lab-test (set here via COMPOSE_PROJECT_NAME); dev stack is erp-lab
-#   compose service : postgres (also gateway, shell under profile "app")
+#   compose service : postgres, redis (also gateway, shell under profile "app")
 #   .env vars       : POSTGRES_PASSWORD (superuser "postgres"), FLEET_DB_PASSWORD, CUSTOMER_DB_PASSWORD,
-#                     CONTRACT_DB_PASSWORD, BILLING_DB_PASSWORD, ERP_BILLING_CLIENT_SECRET (no compose default: `:?`); logins equal database names
+#                     CONTRACT_DB_PASSWORD, BILLING_DB_PASSWORD, REDIS_PASSWORD, ERP_BILLING_CLIENT_SECRET (no compose default: `:?`); logins equal database names
 #   postgres image  : postgres:19 (compose and every service's TestcontainersConfiguration.POSTGRES_IMAGE);
 #                     volume pgdata mounted at /var/lib/postgresql (spec: upgrade-postgres-19 local-environment)
 #   databases       : fleet, customer, contract, billing (each owned by its own login)
@@ -37,6 +37,7 @@ ORIG="$(mktemp)"                             # remotes.json as found at start: t
 BODY="$(mktemp)"
 SEEDDIR="$(mktemp -d)"                      # seed outputs and notes; scenarios run in subshells, so files carry state
 STUB="kc-stub-$$"; PROBE="shell-probe-$$"   # containers of nginx_strips_app_cookies
+GW2="gateway-two-$$"                           # the second gateway of gateway_two_instances
 PG17="pg17-old-volume-$$"                    # container that initialises the old volume in old_volume_refused
 WITH_APP=0; WITH_OBS=0
 [[ "${1:-}" == "--app" ]] && WITH_APP=1
@@ -53,7 +54,7 @@ cleanup() {
   # Always put back the file as found at start (scenarios run in subshells and may fail half way through an edit).
   if [[ -s $ORIG ]]; then cat "$ORIG" > "$REMOTES"; fi
   rm -rf "$BACKUP" "$ORIG" "$BODY" "$SEEDDIR"
-  docker rm -f "$STUB" "$PROBE" "$PG17" >/dev/null 2>&1 || true
+  docker rm -f "$STUB" "$PROBE" "$PG17" "$GW2" >/dev/null 2>&1 || true
   if [[ -x $INFRA || -f $INFRA ]]; then bash "$INFRA" reset >/dev/null 2>&1 || true; fi
 }
 trap cleanup EXIT
@@ -526,7 +527,7 @@ vehicle_return_roles_through_the_shell() {
 # contract-service (that would close a cycle through customer-service).
 compose_billing_reaches_fleet() {
   local out blk fleet
-  out="$(env POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+  out="$(env POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null --profile app config 2>&1)" || fail "docker compose config failed: $out"
   blk="$(awk '$0=="  billing-service:"{f=1;next} f&&/^  [^ ]/{f=0} f' <<<"$out")"
   grep -Eq 'FLEET_SERVICE_URL: "?http://fleet-service:8081"?$' <<<"$blk" || fail "billing-service has no FLEET_SERVICE_URL=http://fleet-service:8081"
@@ -569,7 +570,8 @@ fleet_data_survives_a_restart() {
     -d "{\"vin\":\"$vin\",\"make\":\"Volkswagen\",\"model\":\"Golf\",\"year\":2024,\"listPrice\":\"28990.00\",\"mileageKm\":12}" >/dev/null \
     || fail "POST vehicle through shell origin failed"
   infra stop; infra up --app; load_env
-  [[ "$(curl -s -b "$jar" -o /dev/null -w '%{http_code}' "$url")" == 401 ]] || fail "old session still valid after the gateway restarted"
+  # `stop` removes Redis too, and it keeps no volume
+  [[ "$(curl -s -b "$jar" -o /dev/null -w '%{http_code}' "$url")" == 401 ]] || fail "old session still valid after the stack restarted"
   signin fleet "$jar"
   curl -fsS -b "$jar" "$url?size=100" | grep -q "$vin" || fail "vehicle $vin missing after stop+up --app"
   rm -f "$jar"
@@ -652,6 +654,56 @@ stack_browser_flows() {
   (cd frontend && pnpm --filter stack-e2e run test:stack) || fail "frontend/stack-e2e failed"
 }
 
+# Spec api-gateway "Any gateway instance serves any request" (ADR 0029): a second gateway container next to the first.
+# The shell (:SH_PORT) reaches the first; the second is called directly, with the headers the shell proxy would send.
+gateway_two_instances() {
+  load_env
+  local port=18080 jar action callback name i
+  local one="http://localhost:$SH_PORT" two="http://localhost:$port"
+  local fwd=(-H "X-Forwarded-Host: localhost:$SH_PORT" -H "X-Forwarded-Proto: http" -H "X-Forwarded-Port: $SH_PORT")
+  jar="$(mktemp)"
+  dc --profile app run -d --no-deps --name "$GW2" -p "127.0.0.1:$port:8080" gateway >/dev/null 2>&1 || fail "second gateway did not start"
+  for i in $(seq 40); do curl -fsS "$two/actuator/health" >/dev/null 2>&1 && break; sleep 2; done
+  curl -fsS "$two/actuator/health" | grep -q UP || fail "second gateway is not UP"
+
+  # sign-in starts on the first instance and its callback lands on the second (OAuth2 state is shared)
+  action="$(curl -sS -L -c "$jar" -b "$jar" "$one/oauth2/authorization/keycloak" \
+    | grep -o 'action="[^"]*"' | head -1 | sed -e 's/^action="//' -e 's/"$//' -e 's/&amp;/\&/g')"
+  [[ -n $action ]] || fail "no Keycloak login form"
+  callback="$(curl -sS -c "$jar" -b "$jar" -o /dev/null -w '%{redirect_url}' --data-urlencode "username=admin" \
+    --data-urlencode "password=${ERP_DEV_PASSWORD:-erp-dev-local}" "$action")"
+  [[ $callback == "$one/login/oauth2/code/keycloak?"* ]] || fail "unexpected redirect after the Keycloak form"
+  curl -sS "${fwd[@]}" -c "$jar" -b "$jar" -o /dev/null "$two/${callback#"$one/"}"
+  [[ "$(curl -s -b "$jar" -o /dev/null -w '%{http_code}' "$two/api/me")" == 200 ]] || fail "no session on the second instance"
+  [[ "$(curl -s -b "$jar" -o /dev/null -w '%{http_code}' "$one/api/me")" == 200 ]] || fail "no session on the first instance"
+  # the tokens are shared too: each instance relays the call to a service
+  for i in "$one" "$two"; do
+    curl -fsS -b "$jar" -o /dev/null "$i/api/fleet/vehicles" || fail "relayed call failed on $i"
+  done
+
+  # update through one, read through the other, both ways
+  put() { curl -fsS -b "$jar" -o /dev/null -X PUT -H 'Content-Type: application/json' -H "X-XSRF-TOKEN: $(xsrf "$jar")" \
+    "${fwd[@]}" "$1/api/tenants/acme" -d "{\"name\":\"$2\",\"accent\":\"terracotta\",\"initials\":\"AL\"}"; }
+  me() { curl -fsS -b "$jar" "$1/api/me" | jq -er .tenant.name; }
+  name="$(me "$one")"
+  for i in 1 2; do
+    put "$two" "Two $i" || fail "PUT on the second instance failed"
+    [[ "$(me "$one")" == "Two $i" ]] || fail "the first instance still shows '$(me "$one")'"
+    put "$one" "One $i" || fail "PUT on the first instance failed"
+    [[ "$(me "$two")" == "One $i" ]] || fail "the second instance still shows '$(me "$two")'"
+  done
+  # a change made in the table shows on both at once
+  psql_su "update tenant set name='By hand' where id='acme'" gateway >/dev/null
+  [[ "$(me "$one")" == "By hand" && "$(me "$two")" == "By hand" ]] || fail "a manual change is not visible on both"
+  put "$one" "$name" || fail "could not restore the tenant name"
+
+  # logout on one signs out on the other
+  curl -sS "${fwd[@]}" -b "$jar" -c "$jar" -o /dev/null -X POST -H "X-XSRF-TOKEN: $(xsrf "$jar")" "$two/logout"
+  [[ "$(curl -s -b "$jar" -o /dev/null -w '%{http_code}' "$one/api/me")" == 401 ]] || fail "still signed in after logout on the other instance"
+  docker rm -f "$GW2" >/dev/null
+  rm -f "$jar"
+}
+
 # Spec tenant-settings "Script creates tenant and admin": the tenant row and a Keycloak admin user with tenant_id.
 tenant_added_by_script() {
   load_env
@@ -686,7 +738,7 @@ gateway_down() {
 default_ports() {
   local out svc want
   out="$(env -u POSTGRES_PORT -u KAFKA_PORT -u KEYCLOAK_PORT -u GATEWAY_PORT -u SHELL_PORT -u CUSTOMER_SERVICE_PORT -u CUSTOMERS_MFE_PORT -u CONTRACT_SERVICE_PORT -u CONTRACTS_MFE_PORT -u BILLING_SERVICE_PORT -u BILLING_MFE_PORT \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null --profile app config 2>&1)" || fail "docker compose config failed: $out"
   for want in postgres:5432 kafka:9092 keycloak:8180 customer-mfe:3002 contract-mfe:3003 billing-mfe:3004; do
     svc="${want%%:*}"
@@ -699,7 +751,7 @@ default_ports() {
 billing_port_overrides() {
   local out svc want
   out="$(env BILLING_MFE_PORT=13004 \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null --profile app config 2>&1)" || fail "docker compose config failed: $out"
   for want in billing-mfe:13004; do
     svc="${want%%:*}"
@@ -713,7 +765,7 @@ billing_port_overrides() {
 billing_secret_missing() {
   local out rc=0
   out="$(env -u ERP_BILLING_CLIENT_SECRET \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x \
     docker compose --env-file /dev/null config 2>&1)" || rc=$?
   [[ $rc != 0 ]] || fail "docker compose config succeeded without ERP_BILLING_CLIENT_SECRET"
   grep -q 'ERP_BILLING_CLIENT_SECRET' <<<"$out" || fail "the message does not name ERP_BILLING_CLIENT_SECRET: $out"
@@ -722,7 +774,7 @@ billing_secret_missing() {
 # Static helper: rendered compose config as JSON, every profile, default ports.
 compose_json() {
   env -u POSTGRES_PORT -u KAFKA_PORT -u KEYCLOAK_PORT -u GATEWAY_PORT -u SHELL_PORT -u FLEET_SERVICE_PORT -u CUSTOMER_SERVICE_PORT -u CUSTOMERS_MFE_PORT -u CONTRACT_SERVICE_PORT -u CONTRACTS_MFE_PORT -u BILLING_SERVICE_PORT -u BILLING_MFE_PORT -u FLEET_MFE_PORT \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     KEYCLOAK_ADMIN=x KEYCLOAK_ADMIN_PASSWORD=x docker compose --env-file /dev/null --profile '*' config --format json 2>/dev/null
 }
 
@@ -1244,7 +1296,7 @@ kafka_password_missing() {
     rc=0; set_vars=()
     for v in KAFKA_ADMIN_PASSWORD FLEET_KAFKA_PASSWORD CONTRACT_KAFKA_PASSWORD BILLING_KAFKA_PASSWORD; do [[ $v == "$var" ]] || set_vars+=("$v=x"); done
     out="$(env -u KAFKA_ADMIN_PASSWORD -u FLEET_KAFKA_PASSWORD -u CONTRACT_KAFKA_PASSWORD -u BILLING_KAFKA_PASSWORD \
-      POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+      POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
       KEYCLOAK_ADMIN=x KEYCLOAK_ADMIN_PASSWORD=x \
       "${set_vars[@]}" \
       docker compose --env-file /dev/null config 2>&1)" || rc=$?
@@ -1285,7 +1337,7 @@ obs_containers() {
 # Rendered compose config with defaults only (no .env, no port vars, no tracing switch); args are compose flags + command.
 render() {
   env -u POSTGRES_PORT -u KAFKA_PORT -u KEYCLOAK_PORT -u PROMETHEUS_PORT -u TEMPO_PORT -u GRAFANA_PORT -u ERP_TRACING_EXPORT \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null "$@" 2>&1
 }
 svc_block() { awk -v s="  $1:" '$0==s{f=1;next} f&&/^  [^ ]/{f=0} f'; }
@@ -1325,7 +1377,7 @@ observability_loopback_only() {
 observability_port_overrides() {
   local out svc want blk
   out="$(env PROMETHEUS_PORT=19090 TEMPO_PORT=13200 GRAFANA_PORT=13300 \
-    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+    POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null --profile app --profile observability config 2>&1)" || fail "docker compose config failed: $out"
   for want in prometheus:19090 tempo:13200 grafana:13300; do
     svc="${want%%:*}"
@@ -1347,7 +1399,7 @@ app_services_log_json_and_export_off() {
     grep -Eq 'ERP_TRACING_EXPORT: "?false"?$' <<<"$blk" || fail "$svc does not default ERP_TRACING_EXPORT to false"
     grep -Eq 'ERP_OTLP_TRACES_URL: "?http://tempo:4318/v1/traces"?$' <<<"$blk" || fail "$svc has no ERP_OTLP_TRACES_URL=http://tempo:4318/v1/traces"
   done
-  out="$(env ERP_TRACING_EXPORT=true POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
+  out="$(env ERP_TRACING_EXPORT=true POSTGRES_PASSWORD=x FLEET_DB_PASSWORD=x FLEET_APP_DB_PASSWORD=x FLEET_SYS_DB_PASSWORD=x CUSTOMER_APP_DB_PASSWORD=x CONTRACT_APP_DB_PASSWORD=x CONTRACT_SYS_DB_PASSWORD=x BILLING_SYS_DB_PASSWORD=x BILLING_APP_DB_PASSWORD=x CUSTOMER_DB_PASSWORD=x CONTRACT_DB_PASSWORD=x BILLING_DB_PASSWORD=x GATEWAY_DB_PASSWORD=x GATEWAY_APP_DB_PASSWORD=x REDIS_PASSWORD=x KAFKA_ADMIN_PASSWORD=x FLEET_KAFKA_PASSWORD=x CONTRACT_KAFKA_PASSWORD=x BILLING_KAFKA_PASSWORD=x ERP_BILLING_CLIENT_SECRET=x \
     docker compose --env-file /dev/null --profile app config 2>&1)" || fail "docker compose config failed: $out"
   for svc in $APP_SERVICES; do
     svc_block "$svc" <<<"$out" | grep -Eq 'ERP_TRACING_EXPORT: "?true"?$' || fail "$svc ignores ERP_TRACING_EXPORT=true from the environment"
@@ -1836,6 +1888,7 @@ if [[ $WITH_APP == 1 ]]; then
   run vehicle_buyout_through_the_shell
   run remote_assets_load_cross_origin
   run stack_browser_flows
+  run gateway_two_instances
   run tenant_added_by_script
   run fleet_data_survives_a_restart
   run customer_data_survives_a_restart
