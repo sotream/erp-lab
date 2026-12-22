@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { hasRole, useUser } from '@erp/auth';
-import { Badge, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, Select, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { listAllApplications, type Application, type Page } from './api';
 import { STATUS_LABEL, TONE, loadPrefix } from './format';
@@ -110,21 +110,18 @@ export default function Applications() {
         <p className="visually-hidden" role="status">
           {current ? '' : 'Loading applications…'}
         </p>
-        <label className="customers-filter">
-          Status
-          <select
-            className="customers-control"
+        <div className="customers-filter">
+          <label htmlFor="customers-status">Status</label>
+          <Select
+            id="customers-status"
             value={status}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            <option value="">All</option>
-            {Object.entries(STATUS_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
+            onValueChange={setPicked}
+            options={[
+              { value: '', label: 'All' },
+              ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })),
+            ]}
+          />
+        </div>
       </div>
       <Body data={data} failed={failed} retry={() => setAttempt((a) => a + 1)} />
     </section>

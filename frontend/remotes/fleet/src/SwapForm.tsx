@@ -1,4 +1,4 @@
-import { Dialog } from '@erp/ui';
+import { Dialog, Select } from '@erp/ui';
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { listInStock, type Damage, type FieldError, type Vehicle } from './api';
 import { DamageRows, Field, useDamageRows, useStepFocus, type Errors } from './DamageRows';
@@ -76,22 +76,19 @@ function Choice({
       )}
       <div className="fleet-field">
         <label htmlFor={SELECT}>Replacement vehicle</label>
-        <select
+        <Select
           id={SELECT}
-          className="fleet-control"
           value={value}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${SELECT}-error` : undefined}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value="">{status === 'loading' ? 'Loading…' : 'Choose a vehicle'}</option>
-          {cars.map((c) => (
-            <option key={c.id} value={c.id}>
-              {`${c.make} ${c.model} · ${c.vin} · ${c.listPrice}`}
-            </option>
-          ))}
-        </select>
+          onValueChange={onChange}
+          placeholder={status === 'loading' ? 'Loading…' : 'Choose a vehicle'}
+          options={cars.map((c) => ({
+            value: c.id,
+            label: `${c.make} ${c.model} · ${c.vin} · ${c.listPrice}`,
+          }))}
+        />
         {error && (
           <p className="fleet-error" id={`${SELECT}-error`}>
             {error}

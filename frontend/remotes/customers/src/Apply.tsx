@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { hasRole, useUser } from '@erp/auth';
-import { useScreenTitle } from '@erp/ui';
+import { Select, useScreenTitle } from '@erp/ui';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError, listInStock, submitApplication, type Vehicle } from './api';
 import { estimate, loadPrefix } from './format';
@@ -148,22 +148,19 @@ export default function Apply() {
           {none && <p className="customers-message">No vehicle is available in stock.</p>}
           <div className="customers-field">
             <label htmlFor="customers-vehicleId">Vehicle</label>
-            <select
+            <Select
               id="customers-vehicleId"
-              className="customers-control"
               name="vehicleId"
               value={vehicleId}
               aria-invalid={errors.vehicleId ? true : undefined}
               aria-describedby={errors.vehicleId ? 'customers-vehicleId-error' : undefined}
-              onChange={(e) => setVehicleId(e.target.value)}
-            >
-              <option value="">Select a vehicle</option>
-              {items.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.vin} · {v.make} {v.model} · {v.listPrice}
-                </option>
-              ))}
-            </select>
+              onValueChange={setVehicleId}
+              placeholder="Select a vehicle"
+              options={items.map((v) => ({
+                value: v.id,
+                label: `${v.vin} · ${v.make} ${v.model} · ${v.listPrice}`,
+              }))}
+            />
             <p className="customers-error" id="customers-vehicleId-error">
               {errors.vehicleId}
             </p>
