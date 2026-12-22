@@ -347,13 +347,11 @@ nav:has(> ul:empty) .nav-toggle {
   background: transparent;
   border: 0;
   font-size: var(--text-sm);
+  border-radius: var(--radius-pill);
 }
 .search input::placeholder {
   color: var(--color-muted);
   opacity: 1;
-}
-.search input:focus-visible {
-  outline: none;
 }
 .icon-btn {
   display: grid;
