@@ -9,7 +9,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @TestConfiguration(proxyBeanMethods = false)
 class TestDb {
 
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:19");
+    static final String POSTGRES_IMAGE = "postgres:19";
+    static final PostgreSQLContainer DB = new PostgreSQLContainer(POSTGRES_IMAGE);
 
     static {
         DB.start();

@@ -177,10 +177,41 @@ for (const [user, tenant, name] of [
     const { context, page } = await freshPage(browser);
     await signIn(page, user);
     await expect(page.getByTestId('tenant-name')).toHaveText(name);
-    expect((await (await me(page)).json()).tenant).toEqual({ id: tenant, name });
+    expect((await (await me(page)).json()).tenant).toMatchObject({ id: tenant, name });
     await context.close();
   });
 }
+
+// openspec tenant-settings: an admin edits their own tenant in the shell; another tenant stays out of reach.
+test('Tenant settings: own tenant only', async ({ browser }) => {
+  const { context, page } = await freshPage(browser);
+  await signIn(page, 'admin');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('textbox', { name: 'Logo initials' }).fill('zz');
+  await page.getByRole('combobox', { name: 'Accent' }).click();
+  await page.getByRole('option', { name: 'Forest' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Settings saved');
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'forest');
+  await expect(page.locator('.brand-mark')).toHaveText('ZZ');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'forest');
+  expect((await page.request.get(`${shell}/api/tenants/beta`)).status()).toBe(403);
+  expect(await (await page.request.get(`${shell}/api/tenants`)).json()).toHaveLength(1);
+  // put the demo look back
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('textbox', { name: 'Logo initials' }).fill('AL');
+  await page.getByRole('combobox', { name: 'Accent' }).click();
+  await page.getByRole('option', { name: 'Terracotta' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Settings saved');
+  await context.close();
+  const other = await freshPage(browser);
+  await signIn(other.page, 'beta-sales');
+  expect((await other.page.request.get(`${shell}/api/tenants/beta`)).status()).toBe(403); // not an admin
+  await expect(other.page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  await other.context.close();
+});
 
 test('Account without a tenant', async ({ browser }) => {
   const { context, page } = await freshPage(browser);
