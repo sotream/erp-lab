@@ -37,6 +37,21 @@ services:
       retries: 20
       start_period: 30s
 
+  # Gateway sessions and rate-limit buckets, shared by all gateway instances (ADR 0029). No volume: a Redis restart
+  # signs everyone out and empties the buckets.
+  redis:
+    image: redis:8.4-alpine
+    # for bootRun; containers use redis:6379
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --save '' --requirepass \"$$REDIS_PASSWORD\""]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   kafka:
     image: apache/kafka:4.3.1
     # container port == host port so the advertised address works for external clients
@@ -314,6 +329,8 @@ services:
       GATEWAY_APP_DB_PASSWORD: ${GATEWAY_APP_DB_PASSWORD}  # gateway_app, what the gateway queries as
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080/auth
       KEYCLOAK_PUBLIC_URL: http://localhost:${SHELL_PORT:-3000}/auth
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
       ERP_GATEWAY_CLIENT_SECRET: ${ERP_GATEWAY_CLIENT_SECRET:-gateway-secret-local}
       ERP_RATE_LIMIT_WRITES_CAPACITY: ${ERP_RATE_LIMIT_WRITES_CAPACITY:-60}
       ERP_RATE_LIMIT_WRITES_PERIOD: ${ERP_RATE_LIMIT_WRITES_PERIOD:-1m}
@@ -323,6 +340,8 @@ services:
       ERP_TRACING_EXPORT: ${ERP_TRACING_EXPORT:-false}
       ERP_OTLP_TRACES_URL: http://tempo:4318/v1/traces
     depends_on:
+      redis:
+        condition: service_healthy
       keycloak:
         condition: service_healthy
       customer-service:

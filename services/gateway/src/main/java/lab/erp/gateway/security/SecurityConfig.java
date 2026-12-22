@@ -10,6 +10,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
@@ -52,7 +53,7 @@ import reactor.core.publisher.Mono;
 /**
  * BFF security (design D2/D3): the browser holds only the ERP_SESSION and XSRF-TOKEN cookies, tokens stay here.
  *
- * <p>ponytail: sessions live in gateway memory (one instance); use Spring Session with Redis for more than one.
+ * <p>Sessions are in Redis (Spring Session), so any gateway instance can serve any request (ADR 0029).
  * ponytail: ERP_SESSION is not Secure because local dev is HTTP; set server.reactive.session.cookie.secure
  * once the gateway is served over HTTPS.
  */
@@ -139,7 +140,7 @@ class SecurityConfig {
     @Bean
     SecurityWebFilterChain securityWebFilterChain(
             ServerHttpSecurity http, ReactiveClientRegistrationRepository registrations, Clock clock,
-            RateLimitProperties limits, TenantRepository tenants) {
+            RateLimitProperties limits, TenantRepository tenants, ReactiveStringRedisTemplate redis) {
         var csrfRepo = CookieServerCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepo.setCookieCustomizer(c -> c.sameSite("Lax"));
         var logoutHandler = new OidcClientInitiatedServerLogoutSuccessHandler(registrations);
@@ -149,9 +150,9 @@ class SecurityConfig {
             Mono<CsrfToken> token = exchange.getAttribute(CsrfToken.class.getName());
             return (token == null ? Mono.<Void>empty() : token.then()).then(chain.filter(exchange));
         };
-        var signInLimit = new RateLimitFilter(clock, limits.signIn(), RateLimitFilter.signInPaths(),
+        var signInLimit = new RateLimitFilter(redis, "sign-in", clock, limits.signIn(), RateLimitFilter.signInPaths(),
                 RateLimitFilter::clientAddress);
-        var writeLimit = new RateLimitFilter(clock, limits.writes(), RateLimitFilter.apiWrites(),
+        var writeLimit = new RateLimitFilter(redis, "writes", clock, limits.writes(), RateLimitFilter.apiWrites(),
                 RateLimitFilter::userSubject);
         return http
                 .cors(withDefaults())

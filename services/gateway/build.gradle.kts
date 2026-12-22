@@ -3,6 +3,7 @@ plugins { id("erp.java-service") }
 dependencies {
     implementation(libs.spring.cloud.gateway)
     implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.session.data.redis)  // sessions and rate limits, shared by instances
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     runtimeOnly(libs.postgresql)

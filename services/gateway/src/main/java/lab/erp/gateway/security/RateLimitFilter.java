@@ -2,10 +2,11 @@ package lab.erp.gateway.security;
 
 import java.net.InetSocketAddress;
 import java.time.Clock;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
@@ -16,32 +17,48 @@ import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 /**
- * Token bucket per key, in memory (design D5). Not a bean: SecurityConfig adds two instances to the security chain.
- *
- * <p>ponytail: in-memory, per gateway instance; Redis or Bucket4j-JCache once there is more than one instance.
+ * Token bucket per key, in Redis so that all gateway instances share it (design D5, ADR 0029). Not a bean:
+ * SecurityConfig adds two instances to the security chain.
  */
 final class RateLimitFilter implements WebFilter {
 
-    private record State(double tokens, long last) {
-    }
+    /** Takes one token atomically: 0 when allowed, otherwise whole seconds to wait (at least 1). */
+    private static final RedisScript<Long> TAKE = RedisScript.of("""
+            local s = redis.call('HMGET', KEYS[1], 'tokens', 'at')
+            local capacity, period, now = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3])
+            local tokens = capacity
+            if s[1] then
+              tokens = math.min(capacity, tonumber(s[1]) + math.max(0, now - tonumber(s[2])) * capacity / period)
+            end
+            local wait = 0
+            if tokens >= 1 then
+              tokens = tokens - 1
+            else
+              wait = math.max(1, math.ceil((1 - tokens) * period / capacity / 1000))
+            end
+            redis.call('HSET', KEYS[1], 'tokens', tostring(tokens), 'at', now)
+            -- after one period the bucket is full again, the same as no bucket
+            redis.call('PEXPIRE', KEYS[1], period)
+            return wait
+            """, Long.class);
 
+    private final ReactiveStringRedisTemplate redis;
+    private final String prefix;
     private final Clock clock;
     private final int capacity;
     private final long periodMillis;
     private final Predicate<ServerWebExchange> counts;
     private final Function<ServerWebExchange, Mono<String>> key;
-    // ponytail: memory is bounded only per period; spoofed sign-in keys between sweeps are uncapped. Add a size cap if that matters.
-    private final ConcurrentHashMap<String, State> buckets = new ConcurrentHashMap<>();
-    private final AtomicLong lastSweep;
 
-    RateLimitFilter(Clock clock, RateLimitProperties.Limit limit, Predicate<ServerWebExchange> counts,
-            Function<ServerWebExchange, Mono<String>> key) {
+    RateLimitFilter(ReactiveStringRedisTemplate redis, String name, Clock clock, RateLimitProperties.Limit limit,
+            Predicate<ServerWebExchange> counts, Function<ServerWebExchange, Mono<String>> key) {
+        this.redis = redis;
+        this.prefix = "ratelimit:" + name + ":";
         this.clock = clock;
         this.capacity = limit.capacity();
         this.periodMillis = limit.period().toMillis();
         this.counts = counts;
         this.key = key;
-        this.lastSweep = new AtomicLong(clock.millis());
     }
 
     @Override
@@ -50,34 +67,14 @@ final class RateLimitFilter implements WebFilter {
             return chain.filter(exchange);
         }
         // no key (nobody signed in) passes; map + defaultIfEmpty because the Mono<Void> of a response is empty too
-        return key.apply(exchange).map(this::take).defaultIfEmpty(0L)
+        return key.apply(exchange).flatMap(this::take).defaultIfEmpty(0L)
                 .flatMap(wait -> wait == 0 ? chain.filter(exchange)
                         : SecurityConfig.problem(exchange, HttpStatus.TOO_MANY_REQUESTS, wait));
     }
 
-    /** Takes one token: 0 when allowed, otherwise whole seconds to wait (at least 1). */
-    private long take(String k) {
-        long now = clock.millis();
-        sweep(now);
-        long[] wait = {0};
-        buckets.compute(k, (x, s) -> {
-            double tokens = s == null ? capacity
-                    : Math.min(capacity, s.tokens + (double) Math.max(0, now - s.last) * capacity / periodMillis);
-            if (tokens >= 1) {
-                return new State(tokens - 1, now);
-            }
-            wait[0] = Math.max(1, (long) Math.ceil((1 - tokens) * periodMillis / capacity / 1000));
-            return new State(tokens, now);
-        });
-        return wait[0];
-    }
-
-    /** At most once per period: the request that wins the compare-and-set drops buckets that are full again. */
-    private void sweep(long now) {
-        long last = lastSweep.get();
-        if (now - last >= periodMillis && lastSweep.compareAndSet(last, now)) {
-            buckets.entrySet().removeIf(e -> now - e.getValue().last >= periodMillis);
-        }
+    private Mono<Long> take(String k) {
+        return redis.execute(TAKE, List.of(prefix + k),
+                List.of(Integer.toString(capacity), Long.toString(periodMillis), Long.toString(clock.millis()))).next();
     }
 
     static Predicate<ServerWebExchange> signInPaths() {

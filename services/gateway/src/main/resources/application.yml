@@ -1,6 +1,12 @@
 spring:
   reactor:
     context-propagation: auto  # the MDC (trace id in the access line) follows the Reactor context
+  data:
+    # Sessions (login, OAuth2 state and tokens) and rate-limit buckets live here, so any instance serves any request.
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
   datasource:
     # ADR 0027: the gateway's own database holds the tenant table. It queries as a role that owns nothing, so
     # row-level security applies. Passwords: see .env.example
