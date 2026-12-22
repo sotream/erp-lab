@@ -1,5 +1,6 @@
 package lab.erp.billing.invoice;
 
+import tools.jackson.databind.node.ObjectNode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -426,7 +427,9 @@ class InvoiceApiTests {
         assertThat(conflict.status()).isEqualTo(409);
         assertThat(unprocessable.status()).isEqualTo(422);
         for (Resp r : List.of(conflict, unprocessable)) {
-            assertThat(r.raw().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain(NAME).doesNotContain("316").doesNotContain("Leasing");
+            ObjectNode fields = (ObjectNode) r.body().deepCopy();
+            fields.remove("instance"); // the request path: its ids can contain "316" by chance
+            assertThat(fields.toString()).doesNotContain(NAME).doesNotContain("316").doesNotContain("Leasing");
         }
     }
 

@@ -1,5 +1,6 @@
 package lab.erp.fleet.vehicle;
 
+import tools.jackson.databind.node.ObjectNode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,6 +69,13 @@ class VehicleSwapTests {
     static final String START = "2027-01-01";
 
     record Resp(int status, String contentType, String location, JsonNode body, String text) {}
+
+    /** The problem without {@code instance}, the request path: its random ids can contain any digit run. */
+    private static String exceptInstance(Resp r) {
+        ObjectNode fields = (ObjectNode) r.body().deepCopy();
+        fields.remove("instance");
+        return fields.toString();
+    }
 
     record Lease(String vehicleId, String contractId) {}
 
@@ -1088,8 +1096,8 @@ class VehicleSwapTests {
             Resp ok = swap(l.vehicleId(), swapBody(version(l.vehicleId()), r, 9500, lines));
             assertThat(ok.status()).isEqualTo(201);
 
-            for (Resp f : failures) assertThat(f.text()).doesNotContain(text).doesNotContain("4321");
-            assertThat(low.text()).doesNotContain(text).doesNotContain("4321");
+            for (Resp f : failures) assertThat(exceptInstance(f)).doesNotContain(text).doesNotContain("4321");
+            assertThat(exceptInstance(low)).doesNotContain(text).doesNotContain("4321");
             String all = String.join("\n", logs.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
             assertThat(all).doesNotContain(text).doesNotContain("4321.09");
         } finally {

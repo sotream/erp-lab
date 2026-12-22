@@ -590,8 +590,7 @@ class ContractSigningTests {
             assertThat(m.json().get("contractId").asString()).isEqualTo(id);
             assertThat(m.json().get("vehicleId").asString()).isEqualTo(vehicleOf(s));
             assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-            assertThat(m.raw()).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
-                    .doesNotContain("Volkswagen");
+            EventValues.assertOnlyIdsAndDates(m.json(), type);
         }
     }
 

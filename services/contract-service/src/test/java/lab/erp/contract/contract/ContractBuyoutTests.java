@@ -929,8 +929,7 @@ class ContractBuyoutTests {
             assertThat(new HashSet<>(m.json().propertyNames())).as(type).isEqualTo(catalog);
             assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
             assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-            assertThat(m.raw()).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
-                    .doesNotContain("Volkswagen").doesNotContain("WVWZZZ").doesNotContain("sales");
+            EventValues.assertOnlyIdsAndDates(m.json(), type);
         }
         assertThat(new HashSet<>(outOf(id, "SellVehicle").get(0).json().propertyNames()))
                 .containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId", "buyoutDate");
