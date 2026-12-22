@@ -22,6 +22,7 @@ const paths: Record<string, string[]> = {
   'arrow-left': ['M20 12H5', 'M11 6l-6 6 6 6'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   x: ['M6 6l12 12M18 6 6 18'],
+  'chevron-down': ['M5 9l7 7 7-7'],
   'chevron-left': ['M15 5l-7 7 7 7'],
   'chevron-right': ['M9 5l7 7-7 7'],
   inbox: ['M4 13l2.5-7h11L20 13v6H4z', 'M4 13h5l1 2h4l1-2h5'],

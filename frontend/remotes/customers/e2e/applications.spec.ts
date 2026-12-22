@@ -1,5 +1,6 @@
 // Contract: same setup as customers.spec.ts (shell with intercepted remotes.json, standalone on 3002, stubbed APIs).
 // Labels and roles match test/apply.test.tsx and test/applications.test.tsx (see their header comments).
+import { pick } from '@erp/ui/e2e';
 import { expect, test, type Page } from '@playwright/test';
 
 const olena = {
@@ -103,7 +104,7 @@ async function fixtures(page: Page, role: Role = 'sales', o: Opts = {}) {
 }
 
 async function fillForm(page: Page, down = '4800.00', term = '48') {
-  await page.getByLabel('Vehicle').selectOption(car.id);
+  await pick(page.getByRole('combobox', { name: 'Vehicle' }), new RegExp(car.vin));
   await page.getByLabel('Term (months)').fill(term);
   await page.getByLabel('Down payment').fill(down);
   await page.getByLabel('Monthly income').fill('5200.00');
@@ -159,8 +160,8 @@ for (const [where, origin] of origins) {
     test('Review queue for a credit officer', async ({ page }) => {
       await fixtures(page, 'credit-officer');
       await page.goto(`${origin}/customers/applications`);
-      await expect(page.getByLabel('Status')).toHaveValue('IN_REVIEW');
-      await page.getByLabel('Status').selectOption('APPROVED');
+      await expect(page.getByRole('combobox', { name: 'Status' })).toHaveText('In review');
+      await pick(page.getByRole('combobox', { name: 'Status' }), 'Approved');
       const rows = page.getByRole('table', { name: 'Applications' }).getByRole('row');
       await expect(rows).toHaveCount(2);
       await expect(rows.nth(1)).toContainText('Approved');

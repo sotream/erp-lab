@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./e2e": "./src/e2e.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@base-ui/react": "1.10.0",
     "@erp/icons": "workspace:*"
   },
   "peerDependencies": {

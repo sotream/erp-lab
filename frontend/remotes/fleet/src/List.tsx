@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { hasRole, useUser } from '@erp/auth';
 import { Icon } from '@erp/icons';
-import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, Select, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link, useSearchParams } from 'react-router';
 import { listCache } from './list-cache';
 import { useReducedMotion } from './motion';
@@ -247,21 +247,18 @@ export default function List() {
           {message}
         </p>
         <div className="fleet-bar-tools">
-          <label className="fleet-filter">
-            <span>Status</span>
-            <select
-              className="fleet-control"
+          <div className="fleet-filter">
+            <label htmlFor="fleet-status">Status</label>
+            <Select
+              id="fleet-status"
               value={status ?? ''}
-              onChange={(e) => go({ status: (e.target.value as Status) || null, page: 0 })}
-            >
-              <option value="">All statuses</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABEL[s]}
-                </option>
-              ))}
-            </select>
-          </label>
+              onValueChange={(v) => go({ status: (v as Status) || null, page: 0 })}
+              options={[
+                { value: '', label: 'All statuses' },
+                ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+              ]}
+            />
+          </div>
           {canWrite && !registerEmpty && (
             <Link className="fleet-button fleet-button-primary" to="/fleet/new">
               <Icon name="plus" />

@@ -1,6 +1,7 @@
 // Contract: the shell serves the Billing remote at /billing/* (remotes.json stubbed to the dev remote on 3004).
 // Tests are named after the scenarios of `billing-ui`. The browser clock is fixed at 2027-01-17T23:30:00Z, which is
 // already 2027-01-18 in Berlin.
+import { pick } from '@erp/ui/e2e';
 import { expect, test, type Page } from '@playwright/test';
 import {
   afterPayment,
@@ -64,7 +65,7 @@ test('Filter by status', async ({ page }) => {
   const asked = page.waitForRequest(
     (r) => /status=OVERDUE/.test(r.url()) && /page=0/.test(r.url()),
   );
-  await page.getByRole('combobox', { name: 'Status' }).selectOption('Overdue');
+  await pick(page.getByRole('combobox', { name: 'Status' }), 'Overdue');
   await asked;
   await expect(page.getByText('No invoices match.')).toBeVisible();
 });

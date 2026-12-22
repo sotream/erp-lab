@@ -489,9 +489,8 @@ test('Customer flow end to end', async ({ browser }) => {
   await expect(s.page.getByRole('heading', { name: new RegExp(lastName) })).toBeVisible();
   await s.page.getByRole('link', { name: 'New application' }).click();
   await expect(s.page.getByRole('heading', { name: 'New application' })).toBeVisible();
-  await s.page
-    .getByLabel('Vehicle')
-    .selectOption((await s.page.locator('option', { hasText: vin }).getAttribute('value')) ?? '');
+  await s.page.getByRole('combobox', { name: 'Vehicle' }).click();
+  await s.page.getByRole('option', { name: new RegExp(vin) }).click();
   await s.page.getByLabel('Term (months)').fill('36');
   await s.page.getByLabel('Down payment').fill('1000.00'); // below 10 % of the list price: IN_REVIEW
   await s.page.getByLabel('Monthly income').fill('10000.00');
@@ -566,9 +565,8 @@ async function approvedApplication(browser: Browser): Promise<{ appPath: string;
   await s.page.getByLabel('Email').fill(`erin.${stamp}@example.com`);
   await s.page.getByRole('button', { name: /^register/i }).click();
   await s.page.getByRole('link', { name: 'New application' }).click();
-  await s.page
-    .getByLabel('Vehicle')
-    .selectOption((await s.page.locator('option', { hasText: vin }).getAttribute('value')) ?? '');
+  await s.page.getByRole('combobox', { name: 'Vehicle' }).click();
+  await s.page.getByRole('option', { name: new RegExp(vin) }).click();
   await s.page.getByLabel('Term (months)').fill('36');
   await s.page.getByLabel('Down payment').fill('1000.00');
   await s.page.getByLabel('Monthly income').fill('10000.00');
@@ -870,7 +868,8 @@ test('Fleet swaps the vehicle and the accountant sees a swap invoice end to end'
   await f.page.getByRole('button', { name: 'Swap vehicle', exact: true }).click();
   const dialog = f.page.getByRole('dialog', { name: 'Swap vehicle' });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel('Replacement vehicle').selectOption(newId ?? '');
+  await dialog.getByRole('combobox', { name: 'Replacement vehicle' }).click();
+  await f.page.getByRole('option', { name: new RegExp(newVin) }).click();
   await dialog.getByRole('textbox', { name: 'Odometer (km)' }).fill('512');
   await dialog.getByRole('button', { name: 'Add damage' }).click();
   await dialog.getByRole('textbox', { name: 'Damage 1 description' }).fill('Dented door');

@@ -7,7 +7,8 @@
 // - CLOSED detail: `closedAt` shown as "Closed on 2027-08-15" and a plain link "Final invoice" to
 //   `/billing/invoices/<finalInvoiceId>`; the schedule table stays.
 // - neither offers the "Cancel contract" / "Cancel draft" button or the "Reason" textbox, also for sales.
-import { screen, within, fireEvent } from '@testing-library/react';
+import { choose, optionNames } from '@erp/ui/testing';
+import { screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { draft, json, mockApi, newer, older, page, renderApp } from './helpers';
 
@@ -63,11 +64,7 @@ test('Filter by the new statuses', async () => {
   await renderApp('/contracts');
   await screen.findByRole('link', { name: 'Nordlicht Logistik GmbH' });
   const filter = screen.getByRole('combobox', { name: 'Status' });
-  expect(
-    within(filter)
-      .getAllByRole('option')
-      .map((o) => o.textContent),
-  ).toEqual([
+  expect(await optionNames(filter)).toEqual([
     'All',
     'Draft',
     'Signing',
@@ -77,7 +74,7 @@ test('Filter by the new statuses', async () => {
     'Closed',
     'Cancelled',
   ]);
-  fireEvent.change(filter, { target: { value: 'CLOSED' } });
+  await choose(filter, 'Closed');
   await screen.findByRole('link', { name: 'Olena Koval' });
   await new Promise((r) => setTimeout(r, 0));
   expect(calls.at(-1)!.search.get('status')).toBe('CLOSED');

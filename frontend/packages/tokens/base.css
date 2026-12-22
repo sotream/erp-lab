@@ -674,3 +674,133 @@ td.num {
     transform: translateY(6px);
   }
 }
+
+/* Shared Select (@erp/ui, Radix). Same height, radius and border as the text controls. */
+.ui-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  min-width: 8rem;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-inner);
+  cursor: pointer;
+  transition:
+    background var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+form .ui-select-trigger,
+.ui-dialog .ui-select-trigger {
+  width: 100%;
+  min-height: 40px;
+}
+/* Long labels (a vehicle with VIN and price) wrap in forms and dialogs, so text spacing overrides clip nothing. */
+form .ui-select-value,
+.ui-dialog .ui-select-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+form .ui-select-trigger,
+.ui-dialog .ui-select-trigger {
+  padding-block: var(--space-2xs);
+}
+.ui-select-trigger:hover {
+  border-color: var(--color-ink-2);
+}
+.ui-select-trigger:focus-visible,
+.ui-select-trigger[data-popup-open] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-select-trigger[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.ui-select-trigger:disabled {
+  cursor: not-allowed;
+  color: var(--color-ink-disabled);
+  border: 1px dashed var(--color-muted);
+}
+.ui-select-trigger[data-placeholder] .ui-select-value {
+  color: var(--color-muted);
+}
+.ui-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-select-icon {
+  flex: none;
+  display: grid;
+  margin-inline-end: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+.ui-select-icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.ui-select-trigger:disabled .ui-select-icon {
+  color: var(--color-ink-disabled);
+}
+.ui-select-positioner {
+  z-index: var(--z-tooltip);
+}
+.ui-select-content {
+  box-sizing: border-box;
+  min-width: var(--anchor-width);
+  max-width: min(32rem, calc(100vw - 16px));
+  max-height: min(20rem, var(--available-height));
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-inner);
+  box-shadow: var(--shadow-lift);
+}
+.ui-select-viewport {
+  box-sizing: border-box;
+  max-height: inherit;
+  padding: 4px;
+  overflow-y: auto;
+}
+.ui-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-lg) 0 var(--space-sm);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.ui-select-item[data-highlighted] {
+  outline: none;
+  background: var(--hover);
+}
+.ui-select-item[data-selected] {
+  font-weight: 600;
+}
+.ui-select-item[data-disabled] {
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}
+.ui-select-check {
+  position: absolute;
+  right: var(--space-xs);
+  display: grid;
+  color: var(--color-accent-text);
+}
+.ui-select-check .icon {
+  width: 1rem;
+  height: 1rem;
+}

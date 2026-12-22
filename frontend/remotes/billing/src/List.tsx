@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, Select, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listInvoices, type Invoice, type Page } from './api';
 import { STATUS_LABEL, TONE } from './format';
@@ -173,24 +173,21 @@ export default function List() {
         <h1 ref={titleRef} className="billing-title">
           Invoices
         </h1>
-        <label className="billing-filter">
-          Status
-          <select
-            className="billing-control"
+        <div className="billing-filter">
+          <label htmlFor="billing-status">Status</label>
+          <Select
+            id="billing-status"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+            onValueChange={(v) => {
+              setStatus(v);
               setPage(0);
             }}
-          >
-            <option value="">All</option>
-            {Object.entries(STATUS_LABEL).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[
+              { value: '', label: 'All' },
+              ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })),
+            ]}
+          />
+        </div>
       </div>
       {body}
     </section>

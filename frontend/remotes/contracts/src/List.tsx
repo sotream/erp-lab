@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@erp/icons';
-import { Badge, EmptyArt, TableRegion, useScreenTitle } from '@erp/ui';
+import { Badge, EmptyArt, Select, TableRegion, useScreenTitle } from '@erp/ui';
 import { Link } from 'react-router';
 import { PAGE_SIZE, listContracts, type Contract, type Page } from './api';
 import { STATUS_LABEL, TONE } from './format';
@@ -8,6 +8,16 @@ import Kpis from './Kpis';
 
 type Result = { key: string; data: Page<Contract> | null };
 
+const STATUS_OPTIONS = [
+  { value: '', label: 'All' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'SIGNING', label: 'Signing' },
+  { value: 'SIGNED', label: 'Signed' },
+  { value: 'BUYING_OUT', label: 'Buying out' },
+  { value: 'RETURNING', label: 'Returning' },
+  { value: 'CLOSED', label: 'Closed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
 const HEADS = ['Customer', 'Vehicle', 'Monthly payment', 'Status'];
 
 function Message({ children, alert }: { children: ReactNode; alert?: boolean }) {
@@ -162,26 +172,18 @@ export default function List() {
           Contracts
         </h1>
         <div className="contracts-bar-tools">
-          <label className="contracts-filter">
-            Status
-            <select
-              className="contracts-control"
+          <div className="contracts-filter">
+            <label htmlFor="contracts-status">Status</label>
+            <Select
+              id="contracts-status"
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
+              onValueChange={(v) => {
+                setStatus(v);
                 setPage(0);
               }}
-            >
-              <option value="">All</option>
-              <option value="DRAFT">Draft</option>
-              <option value="SIGNING">Signing</option>
-              <option value="SIGNED">Signed</option>
-              <option value="BUYING_OUT">Buying out</option>
-              <option value="RETURNING">Returning</option>
-              <option value="CLOSED">Closed</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
-          </label>
+              options={STATUS_OPTIONS}
+            />
+          </div>
           <Link className="contracts-button" to="/contracts/calculator">
             <Icon name="calculator" />
             Calculator

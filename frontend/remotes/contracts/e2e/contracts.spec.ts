@@ -2,6 +2,7 @@
 // 3003; the shell manifest is not updated yet), and the remote also runs standalone on 3003. API calls go to
 // /api/contracts and /api/quotes on the page's own origin and are intercepted here. Contract stubs are built from
 // the shared quote fixture. Same labels/roles as the Vitest suites (see test/*.test.tsx headers).
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import quote from '../../../fixtures/quote-worked-example.json' with { type: 'json' };
@@ -311,7 +312,7 @@ test.describe('Returning and closed contracts', () => {
       return r.fulfill({ json: paged([{ ...summary, status: 'CLOSED' }]) });
     });
     await page.goto('http://localhost:3000/contracts');
-    await page.getByRole('combobox', { name: 'Status' }).selectOption({ label: 'Closed' });
+    await pick(page.getByRole('combobox', { name: 'Status' }), 'Closed');
     const row = page.getByRole('table', { name: 'Contracts' }).getByRole('row').nth(1);
     await expect(row).toContainText('Closed');
     expect(asked.length).toBeGreaterThan(0);

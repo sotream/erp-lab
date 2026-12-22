@@ -5,6 +5,7 @@
 // "Continue"/"Close" and the
 // existing labels from fleet.spec.ts; status messages "Mileage recorded", "Status changed to", "Vehicle sold",
 // "{n} vehicles"; list loading status matches /loading/i; sell dialog's heading is inside the dialog.
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import { type Page, type Request } from '@playwright/test';
 import {
@@ -238,7 +239,10 @@ async function openSwapForm(page: Page, o: Opts = {}, damages = 0, fillIn = true
   await page.getByRole('button', { name: 'Swap vehicle', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Swap vehicle' })).toBeVisible();
   if (!fillIn) return;
-  await page.getByRole('combobox', { name: 'Replacement vehicle' }).selectOption(replacementFx.id);
+  await pick(
+    page.getByRole('combobox', { name: 'Replacement vehicle' }),
+    new RegExp(replacementFx.vin),
+  );
   await page.getByRole('textbox', { name: 'Odometer (km)' }).fill('7512');
   for (let n = 1; n <= damages; n++) {
     await page.getByRole('button', { name: 'Add damage' }).click();
@@ -692,11 +696,10 @@ const states: State[] = [
     full: true,
     open: async (page) => {
       await openSwapForm(page, {}, 0, false);
-      await expect(
-        page
-          .getByRole('combobox', { name: 'Replacement vehicle' })
-          .getByRole('option', { name: / · / }),
-      ).not.toHaveCount(0);
+      await page.getByRole('combobox', { name: 'Replacement vehicle' }).click();
+      await expect(page.getByRole('option', { name: / · / })).not.toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('option')).toHaveCount(0); // the list has left the page
       return nothing;
     },
   },
@@ -970,7 +973,7 @@ test('Overflowing table @audit', async ({ page }) => {
   await expect(region).toHaveAttribute('tabindex', '0');
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.getByRole('region', { name: 'Vehicles' })).toHaveCount(0);
-  await expect(page.locator('main [tabindex="0"]')).toHaveCount(0);
+  await expect(page.locator('main [tabindex="0"]:not(button)')).toHaveCount(0);
 });
 
 test('Table row links @audit', async ({ page }) => {
@@ -1092,8 +1095,7 @@ test('Filter keeps focus @audit', async ({ page }) => {
   await page.goto('/fleet');
   const filter = page.getByRole('combobox', { name: 'Status' });
   await expect(page.getByRole('link', { name: golf.vin })).toBeVisible();
-  await filter.focus();
-  await filter.selectOption('LEASED');
+  await pick(filter, 'Leased');
   await expect(page).toHaveURL(/status=/);
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(3); // header + 2
   await expect(filter).toBeFocused();
@@ -1216,7 +1218,7 @@ test('Result count after it settles @audit', async ({ page }) => {
   await page.goto('/fleet');
   await expect(page.getByRole('link', { name: golf.vin }).first()).toBeVisible();
   const release = await holdRoute(page, /status=IN_STOCK/);
-  await page.getByRole('combobox', { name: 'Status' }).selectOption('IN_STOCK');
+  await pick(page.getByRole('combobox', { name: 'Status' }), 'In stock');
   await expect(live(page, 'status', '3 vehicles')).toHaveCount(0);
   const arrived = page.waitForResponse((r) => r.url().includes('status=IN_STOCK'));
   release();

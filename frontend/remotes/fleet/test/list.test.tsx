@@ -5,6 +5,7 @@
 // - Empty: "No vehicles yet" + link "Register a vehicle" (to /fleet/new). Empty with filter or page past the end:
 //   text /no vehicles match/i; filter case has link/button "Clear filter"; page case has link "First page".
 // - Loading: the `table` carries aria-busy="true". Error: role `alert` + button "Retry".
+import { choose } from '@erp/ui/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { deferred, golf, json, mockApi, page, passat, problem, renderApp, where } from './helpers';
@@ -27,7 +28,7 @@ test('Filter in the URL', async () => {
   const calls = mockApi(() => json(page([])));
   await renderApp('/fleet');
   const select = await screen.findByRole('combobox', { name: 'Status' });
-  fireEvent.change(select, { target: { value: 'IN_SERVICE' } });
+  await choose(select, 'In service');
   expect(where()).toBe('/fleet?status=IN_SERVICE');
   await screen.findByText(/no vehicles match/i);
   expect(calls.at(-1)!.search.get('status')).toBe('IN_SERVICE');
@@ -36,8 +37,8 @@ test('Filter in the URL', async () => {
 test('Filter in the URL survives a reload', async () => {
   const calls = mockApi(() => json(page([golf])));
   await renderApp('/fleet?status=IN_SERVICE');
-  const select = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Status' });
-  expect(select.value).toBe('IN_SERVICE');
+  const select = await screen.findByRole('combobox', { name: 'Status' });
+  expect(select.textContent).toBe('In service');
   expect(calls[0]!.search.get('status')).toBe('IN_SERVICE');
 });
 

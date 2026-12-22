@@ -17,6 +17,7 @@
 // - the list filter options are All, Draft, Signing, Signed, Returning, Closed, Cancelled.
 // Fake timers: the helper `open` renders under fake timers; findBy* is not used there, time moves with
 // `vi.advanceTimersByTimeAsync`.
+import { optionNames } from '@erp/ui/testing';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
@@ -269,9 +270,7 @@ test('List shows and filters the new statuses', async () => {
   const table = await screen.findByRole('table', { name: 'Contracts' });
   expect(within(table).getByText('Signing')).toBeTruthy();
   expect(within(table).getByText('Signed')).toBeTruthy();
-  const names = within(screen.getByRole('combobox', { name: 'Status' }))
-    .getAllByRole('option')
-    .map((o) => o.textContent);
+  const names = await optionNames(screen.getByRole('combobox', { name: 'Status' }));
   expect(names).toEqual([
     'All',
     'Draft',

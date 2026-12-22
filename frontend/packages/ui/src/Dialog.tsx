@@ -51,7 +51,7 @@ export function Dialog({
     if (!el.open) el.showModal();
     const first =
       body.current?.querySelector<HTMLElement>(
-        'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)',
+        'input:not([type=hidden]):not(:disabled), [role=combobox]:not(:disabled), textarea:not(:disabled)',
       ) ??
       body.current?.querySelector<HTMLElement>('button:not(:disabled)') ??
       row.current?.querySelector<HTMLElement>('button:not(:disabled)');

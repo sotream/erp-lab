@@ -6,6 +6,7 @@
 // - a return or swap dialog open when the car was sold meanwhile: the 409 reloads the vehicle, which is SOLD now, so
 //   the action is gone and the dialog closes (ADR 0019 "the dialog follows its screen"); the conflict message
 //   (/changed meanwhile/i) then sits in the page's alert region, outside any dialog. Only `Date` is faked.
+import { choose } from '@erp/ui/testing';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import inStock from '../../../fixtures/vehicle-in-stock-list.json' with { type: 'json' };
@@ -95,8 +96,8 @@ test('Swap after the sale', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Swap vehicle' }));
   const choice = await screen.findByRole('combobox', { name: 'Replacement vehicle' });
   const replacement = stock[0]!;
-  await screen.findByRole('option', { name: new RegExp(replacement.vin) });
-  fireEvent.change(choice, { target: { value: replacement.id } });
+  await waitFor(() => expect(choice.textContent).toBe('Choose a vehicle'));
+  await choose(choice, new RegExp(replacement.vin));
   fireEvent.change(field('Odometer (km)'), { target: { value: '7512' } });
   fireEvent.click(button('Continue'));
   fireEvent.click(await within(dialogEl()).findByRole('button', { name: 'Confirm' }));

@@ -3,6 +3,7 @@
 // their scenario. Stubs come from frontend/fixtures/vehicle-returning.json (leased, list price overridden to
 // 24000.00), vehicle-in-stock-list.json and vehicle-swap.json. Assumed texts and shapes are the ones in
 // test/swap.test.tsx. The dialog is opened with "Swap vehicle", then "Continue", "Back" / "Confirm".
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@erp/a11y-testing';
@@ -115,6 +116,8 @@ const dialog = (page: Page) => page.getByRole('dialog', { name: 'Swap vehicle' }
 const opener = (page: Page) => page.getByRole('button', { name: 'Swap vehicle', exact: true });
 const inDialog = (page: Page, name: string) =>
   page.getByRole('dialog').getByRole('button', { name, exact: true });
+// the options exist only while the list is open
+const openList = (page: Page) => choice(page).click();
 const choice = (page: Page) => page.getByRole('combobox', { name: 'Replacement vehicle' });
 
 async function openSwap(page: Page) {
@@ -126,7 +129,7 @@ async function openSwap(page: Page) {
 }
 
 async function fill(page: Page, damage = true) {
-  await choice(page).selectOption(replacement.id);
+  await pick(choice(page), new RegExp(replacement.vin));
   await page.getByRole('textbox', { name: 'Odometer (km)' }).fill('7512');
   if (damage) {
     await page.getByRole('button', { name: 'Add damage' }).click();
@@ -190,8 +193,9 @@ test('Only cars in the band are offered', async ({ page }) => {
   const cars = [car(1, '21600.00'), car(2, '26400.00'), car(3, '21599.99'), car(4, '26400.01')];
   const seen = await stubs(page, { cars });
   await openSwap(page);
-  await expect(choice(page).getByRole('option', { name: new RegExp(cars[0]!.vin) })).toHaveCount(1);
-  await expect(choice(page).getByRole('option', { name: / · / })).toHaveCount(2);
+  await openList(page);
+  await expect(page.getByRole('option', { name: new RegExp(cars[0]!.vin) })).toHaveCount(1);
+  await expect(page.getByRole('option', { name: / · / })).toHaveCount(2);
   expect(seen.lists[0]!.searchParams.get('minListPrice')).toBe('21600.00');
   expect(seen.lists[0]!.searchParams.get('maxListPrice')).toBe('26400.00');
 });
@@ -205,7 +209,8 @@ test('Band of a price with cents', async ({ page }) => {
   await expect(dialog(page)).toContainText(
     'Price band: 21600.05 to 26400.05 EUR, from the leased price 24000.05',
   );
-  await expect(choice(page).getByRole('option', { name: / · / })).toHaveCount(2);
+  await openList(page);
+  await expect(page.getByRole('option', { name: / · / })).toHaveCount(2);
   expect(seen.lists[0]!.searchParams.get('minListPrice')).toBe('21600.05');
   expect(seen.lists[0]!.searchParams.get('maxListPrice')).toBe('26400.05');
 });
@@ -219,7 +224,8 @@ test('Band after an earlier swap', async ({ page }) => {
   await expect(dialog(page)).toContainText(
     'Price band: 21600.00 to 26400.00 EUR, from the leased price 24000.00',
   );
-  await expect(choice(page).getByRole('option', { name: / · / })).toHaveCount(2);
+  await openList(page);
+  await expect(page.getByRole('option', { name: / · / })).toHaveCount(2);
   expect(seen.lists[0]!.searchParams.get('minListPrice')).toBe('21600.00');
   expect(seen.lists[0]!.searchParams.get('maxListPrice')).toBe('26400.00');
 });
@@ -247,7 +253,8 @@ test('More than one page in the band', async ({ page }) => {
   const cars = Array.from({ length: 150 }, (_, i) => car(i + 1, '24000.00'));
   const seen = await stubs(page, { cars });
   await openSwap(page);
-  await expect(choice(page).getByRole('option', { name: / · / })).toHaveCount(150);
+  await openList(page);
+  await expect(page.getByRole('option', { name: / · / })).toHaveCount(150);
   expect(seen.lists.map((u) => u.searchParams.get('page') ?? '0')).toEqual(
     expect.arrayContaining(['0', '1']),
   );
@@ -285,7 +292,7 @@ for (const [how, back] of [
     await expect(dialog(page)).toContainText('This cannot be undone');
     await back(page);
     await expect(dialog(page)).toBeVisible();
-    await expect(choice(page)).toHaveValue(replacement.id);
+    await expect(choice(page)).toContainText(replacement.vin);
     await expect(page.getByRole('textbox', { name: 'Odometer (km)' })).toHaveValue('7512');
     await expect(page.getByRole('textbox', { name: 'Damage 1 amount (EUR)' })).toHaveValue(
       '420.00',
