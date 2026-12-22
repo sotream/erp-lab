@@ -66,6 +66,7 @@ final class TestAuth {
     }
 
     @TestConfiguration
+    @org.springframework.context.annotation.Import(TestDb.class)
     static class Repo {
         @Bean
         @Primary
