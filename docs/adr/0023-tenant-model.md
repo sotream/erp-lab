@@ -11,7 +11,7 @@ vehicles, customers, contracts and invoices. This ADR fixes the model and the is
 ## Decision
 
 - **A tenant is an opaque id** (`acme`, `beta`: a lowercase slug) with a display name. The gateway holds the list of
-  known tenants in `erp.tenancy.tenants` (id to name). Phase 3 may move it to a table.
+  known tenants in `erp.tenancy.tenants` (id to name). Moved to a table in [ADR 0027](0027-tenant-registry.md).
 - **Identity: one Keycloak realm (`erp-lab`).** Each user has a `tenant_id` attribute, which a protocol mapper on the
   `erp-gateway` client copies into the access and ID tokens as the `tenant_id` claim. A user belongs to exactly one
   tenant. Demo tenants: "Acme Leasing" (`acme`, the default: the existing dev users) and "Beta Fleet" (`beta`,
@@ -56,5 +56,5 @@ Alternatives rejected:
 ## Consequences
 
 - Every Keycloak user needs `tenant_id`, or sign-in ends at a "No access" screen (the shell does not loop to Keycloak).
-- Adding a tenant needs a Keycloak attribute and an `erp.tenancy.tenants` entry in the gateway.
+- Adding a tenant needs a Keycloak user with the attribute and a row in the gateway's tenant table (`scripts/tenant-add.sh`, [ADR 0027](0027-tenant-registry.md)).
 - Phase 1 isolates nothing in the data yet: all tenants still see the same rows until phase 2 and 3.

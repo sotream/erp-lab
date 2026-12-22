@@ -129,7 +129,14 @@ scripts/infra.sh reset    # also deletes the data
 Users belong to one tenant: "Acme Leasing" (`acme`, the five users above) or "Beta Fleet" (`beta`, the `beta-*` users).
 The tenant is a `tenant_id` user attribute in Keycloak, sent as a token claim. The gateway checks it on every `/api`
 call (403 if missing or unknown), shows it in `/api/me` and the shell, and passes it to services as `X-Tenant-Id`.
-fleet-service isolates data per tenant with Postgres row-level security; the other services follow. See [ADR 0023](docs/adr/0023-tenant-model.md) and [ADR 0024](docs/adr/0024-tenant-data-isolation.md).
+Every service isolates its data per tenant with Postgres row-level security, and events carry `tenantId`.
+Tenants are rows of a `tenant` table in the gateway's database, not configuration. A tenant's admin edits the tenant
+name, accent colour (a fixed, contrast-tested palette) and logo initials under Settings in the shell, through
+`GET/PUT /api/tenants/{id}` (admin only, own tenant only, 403 otherwise). A new tenant is created with
+`scripts/tenant-add.sh <id> "<Name>" <admin-username>` ([development](docs/development.md#add-a-tenant)). A dev stack from
+before tenancy phase 3 has Kafka messages without `tenantId`: reset it once
+([how](docs/development.md#old-kafka-messages-without-a-tenant)). See [ADR 0023](docs/adr/0023-tenant-model.md),
+[0024](docs/adr/0024-tenant-data-isolation.md), [0026](docs/adr/0026-tenant-in-events.md) and [0027](docs/adr/0027-tenant-registry.md).
 
 ## Docs
 
@@ -167,6 +174,7 @@ Decisions that outlive one change, in [`docs/adr/`](docs/adr/):
 - [0022: Vehicle buyout](docs/adr/0022-vehicle-buyout.md)
 - [0023: Tenant model](docs/adr/0023-tenant-model.md)
 - [0024: Tenant data isolation](docs/adr/0024-tenant-data-isolation.md)
+- [0027: Tenant registry in the gateway](docs/adr/0027-tenant-registry.md)
 
 ## How work is done
 

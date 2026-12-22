@@ -330,6 +330,20 @@ docker compose exec postgres psql -U fleet -d fleet -c "SELECT current_user, cur
 
 The command runs inside the container, so the host port does not matter. To open an interactive session, drop the `-c` part: `docker compose exec postgres psql -U fleet -d fleet`.
 
+### Add a tenant
+
+The gateway reads tenants from its own `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)); `acme` and `beta` come with the first start. With the stack running:
+
+```bash
+scripts/tenant-add.sh gamma "Gamma Cars" gamma-admin GC
+```
+
+It creates the Keycloak user `gamma-admin` (attribute `tenant_id=gamma`, role `admin`, a one-time password printed once) and the tenant row. The admin signs in, changes the password, and sets the name, accent and logo initials under Settings. Other users of the tenant need the `tenant_id` attribute in Keycloak (Admin console, Users). `scripts/tenant-add.test.sh` checks the script against a stub `docker`.
+
+### Old Kafka messages without a tenant
+
+Before multi-tenancy phase 3, events had no `tenantId` ([ADR 0026](adr/0026-tenant-in-events.md)). Consumers refuse such a message, so a dev stack that still holds old topic data or unsent outbox rows logs refusals and the sagas stall. There is no migration for dev data: reset the stack once after upgrading, `scripts/infra.sh reset` then `scripts/infra.sh up --app` (this deletes the local Postgres data, and Kafka restarts empty anyway), and load demo data again with `scripts/infra.sh seed`. A stack started fresh needs nothing. Add `GATEWAY_DB_PASSWORD` to an older `.env` with `scripts/init-env.sh --missing`.
+
 ### Stop and reset
 
 | Command                    | Containers and networks | Data volumes |
