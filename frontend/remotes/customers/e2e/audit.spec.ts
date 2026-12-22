@@ -8,6 +8,7 @@
 // field) and marks fields invalid; a 403 on register shows exactly one alert (any text);
 // the date of birth is typed in the en-US order mm/dd/yyyy; the customer's applications are read from
 // /api/applications?customerId=...; back links "Back to customers" / "Back to applications".
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import { type Page, type Route } from '@playwright/test';
 import {
@@ -231,7 +232,7 @@ const register = (page: Page) => page.getByRole('button', { name: /^register/i }
 const submitApplication = (page: Page) =>
   page.getByRole('button', { name: 'Submit application' }).click();
 async function fillApply(page: Page) {
-  await page.getByLabel('Vehicle').selectOption(car.id);
+  await pick(page.getByRole('combobox', { name: 'Vehicle' }), new RegExp(car.vin));
   await page.getByLabel('Term (months)').fill('48');
   await page.getByLabel('Down payment').fill('4800.00');
   await page.getByLabel('Monthly income').fill('5200.00');

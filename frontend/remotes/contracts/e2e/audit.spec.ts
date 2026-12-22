@@ -21,6 +21,7 @@
 //   leaves the page's alert region empty; a blank reason says "Enter a reason" on "Reason".
 // - the quote is announced once: exactly one live region (role status, aria-live or output) holds the monthly payment.
 // - the schedule table and the list table are named by a caption ("Schedule", "Contracts"), columns scoped.
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import { type Page, type Route } from '@playwright/test';
 import {
@@ -774,7 +775,7 @@ const states: State[] = [
     open: async (page, role) => {
       await stub(page, role, { list: [closedContract] });
       await page.goto('/contracts');
-      await page.getByRole('combobox', { name: 'Status' }).selectOption({ label: 'Closed' });
+      await pick(page.getByRole('combobox', { name: 'Status' }), 'Closed');
       await expect(
         page.getByRole('table', { name: 'Contracts' }).getByText('Closed'),
       ).toBeVisible();
@@ -870,7 +871,7 @@ const states: State[] = [
     open: async (page) => {
       await buyoutStub(page, 'sales', { reads: [buyingFx], list: [buyingFx] });
       await page.goto('/contracts');
-      await page.getByRole('combobox', { name: 'Status' }).selectOption({ label: 'Buying out' });
+      await pick(page.getByRole('combobox', { name: 'Status' }), 'Buying out');
       await expect(
         page.getByRole('table', { name: 'Contracts' }).getByText('Buying out'),
       ).toBeVisible();

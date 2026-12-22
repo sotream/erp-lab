@@ -19,6 +19,7 @@
 //   /changed meanwhile/i, the vehicle and the in-stock list are read again and the typed values stay.
 // - the result is page text "Vehicle swapped. The contract now uses {VIN}." (the VIN may be a link to
 //   `/fleet/<replacement id>`), then the facts: swap date, odometer "7,512 km", km driven "7,500 km", damages total.
+import { choose, optionNames } from '@erp/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import inStock from '../../../fixtures/vehicle-in-stock-list.json' with { type: 'json' };
@@ -79,12 +80,10 @@ const inDlg = () => within(dialogEl());
 const button = (name: string) => inDlg().getByRole('button', { name }) as HTMLButtonElement;
 const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
 const choice = () =>
-  screen.getByRole('combobox', { name: 'Replacement vehicle' }) as HTMLSelectElement;
-const optionNames = () =>
-  within(choice())
-    .getAllByRole('option')
-    .map((o) => o.textContent ?? '')
-    .filter((t) => t.includes(' · '));
+  screen.getByRole('combobox', { name: 'Replacement vehicle' }) as HTMLButtonElement;
+// the options are mounted only while the list is open: `ready` waits for the replacements to load
+const ready = () => waitFor(() => expect(choice().textContent).toBe('Choose a vehicle'));
+const names = async () => (await optionNames(choice())).filter((t) => t.includes(' · '));
 const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
 const add = () => fireEvent.click(screen.getByRole('button', { name: 'Add damage' }));
 const cont = () => fireEvent.click(button('Continue'));
@@ -131,9 +130,9 @@ async function openForm(opts: Parameters<typeof api2>[0] = {}) {
   return calls;
 }
 
-const pick = async (id = replacement.id) => {
-  await screen.findByRole('option', { name: new RegExp(replacement.vin) });
-  fireEvent.change(choice(), { target: { value: id } });
+const pick = async () => {
+  await ready();
+  await choose(choice(), new RegExp(replacement.vin));
 };
 
 async function fillForm(damage = true) {
@@ -159,11 +158,9 @@ test('Swap a vehicle', async () => {
   const dialog = screen.getByRole('dialog', { name: 'Swap vehicle' });
   expect(within(dialog).getByRole('heading', { level: 2, name: 'Swap vehicle' })).toBeTruthy();
   await fillForm();
-  expect(
-    screen.getByRole('option', {
-      name: `Volkswagen Golf · ${replacement.vin} · ${replacement.listPrice}`,
-    }),
-  ).toBeTruthy();
+  expect(choice().textContent).toBe(
+    `Volkswagen Golf · ${replacement.vin} · ${replacement.listPrice}`,
+  );
   expect(posts(calls)).toHaveLength(0);
   cont();
   await screen.findByText(confirmText(replacement.vin));
@@ -196,14 +193,14 @@ test('Only cars in the band are offered', async () => {
     stockCar(4, '26400.01'),
   ];
   const calls = await openForm({ cars });
-  await screen.findByRole('option', { name: new RegExp(cars[0]!.vin) });
+  await ready();
   const request = stockGets(calls)[0]!;
   expect(request.search.get('status')).toBe('IN_STOCK');
   expect(request.search.get('minListPrice')).toBe('21600.00');
   expect(request.search.get('maxListPrice')).toBe('26400.00');
-  expect(optionNames()).toHaveLength(2);
-  expect(optionNames().join('|')).toContain(cars[0]!.vin);
-  expect(optionNames().join('|')).toContain(cars[1]!.vin);
+  expect(await names()).toHaveLength(2);
+  expect((await names()).join('|')).toContain(cars[0]!.vin);
+  expect((await names()).join('|')).toContain(cars[1]!.vin);
 });
 
 test('Band of a price with cents', async () => {
@@ -216,14 +213,14 @@ test('Band of a price with cents', async () => {
       stockCar(4, '26400.06'),
     ],
   });
-  await screen.findByRole('option', { name: /WVWZZZ1JZXW000001/ });
+  await ready();
   expect(dialogEl().textContent).toContain(
     'Price band: 21600.05 to 26400.05 EUR, from the leased price 24000.05',
   );
   const request = stockGets(calls)[0]!;
   expect(request.search.get('minListPrice')).toBe('21600.05');
   expect(request.search.get('maxListPrice')).toBe('26400.05');
-  expect(optionNames()).toHaveLength(2);
+  expect(await names()).toHaveLength(2);
 });
 
 test('Band after an earlier swap', async () => {
@@ -231,14 +228,14 @@ test('Band after an earlier swap', async () => {
     vehicle: { ...leased, listPrice: '26400.00', leaseListPrice: '24000.00' },
     cars: [stockCar(1, '21600.00'), stockCar(2, '26400.00'), stockCar(3, '26400.01')],
   });
-  await screen.findByRole('option', { name: /WVWZZZ1JZXW000001/ });
+  await ready();
   expect(dialogEl().textContent).toContain(
     'Price band: 21600.00 to 26400.00 EUR, from the leased price 24000.00',
   );
   const request = stockGets(calls)[0]!;
   expect(request.search.get('minListPrice')).toBe('21600.00');
   expect(request.search.get('maxListPrice')).toBe('26400.00');
-  expect(optionNames()).toHaveLength(2);
+  expect(await names()).toHaveLength(2);
 });
 
 test('Lease list price missing', async () => {
@@ -264,7 +261,8 @@ test('Lease list price missing', async () => {
 test('More than one page in the band', async () => {
   const cars = Array.from({ length: 150 }, (_, i) => stockCar(i + 1, '24000.00'));
   const calls = await openForm({ cars });
-  await waitFor(() => expect(optionNames()).toHaveLength(150));
+  await ready();
+  expect(await names()).toHaveLength(150);
   const pages = stockGets(calls).map((c) => c.search.get('page') ?? '0');
   expect(pages).toContain('0');
   expect(pages).toContain('1');
@@ -276,7 +274,7 @@ test('Nothing to swap to', async () => {
   await waitFor(() =>
     expect(dialogEl().textContent).toContain('No vehicle in stock between 21600.00 and 26400.00'),
   );
-  expect(optionNames()).toHaveLength(0);
+  expect(await names()).toHaveLength(0);
   const next = screen.queryByRole('button', { name: 'Continue' }) as HTMLButtonElement | null;
   if (next && !next.disabled) {
     type('Odometer (km)', '7512');
@@ -308,7 +306,7 @@ test('Cancel keeps the input', async () => {
   await waitFor(() => expect(screen.queryByText(/swap the vehicle\?/i)).toBeNull());
   expect(posts(calls)).toHaveLength(0);
   expect(screen.getByRole('dialog', { name: 'Swap vehicle' })).toBeTruthy();
-  expect(choice().value).toBe(replacement.id);
+  expect(choice().textContent).toContain(replacement.vin);
   expect(field('Odometer (km)').value).toBe('7512');
   expect(field('Damage 1 description').value).toBe('Dented door');
   expect(field('Damage 1 amount (EUR)').value).toBe('420.00');

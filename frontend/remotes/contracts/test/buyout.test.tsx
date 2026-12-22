@@ -18,6 +18,7 @@
 //   sends status=BUYING_OUT, between "Signed" and "Returning".
 // - Closed by a buyout: "Closed", the text "Bought out on 2030-12-10" and a link "Buyout invoice" to
 //   `/billing/invoices/<finalInvoiceId>`; no "Final invoice" link, no "Closed on ..." sentence needed.
+import { choose, optionNames } from '@erp/ui/testing';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import bought from '../../../fixtures/contract-bought-out.json' with { type: 'json' };
@@ -279,12 +280,8 @@ test('Buying out and bought out in the list and filter', async () => {
   await renderApp('/contracts');
   await screen.findAllByRole('link', { name: 'Nordlicht Logistik GmbH' });
   const filter = screen.getByRole('combobox', { name: 'Status' });
-  expect(
-    within(filter)
-      .getAllByRole('option')
-      .map((o) => o.textContent),
-  ).toContain('Buying out');
-  fireEvent.change(filter, { target: { value: 'BUYING_OUT' } });
+  expect(await optionNames(filter)).toContain('Buying out');
+  await choose(filter, 'Buying out');
   await act(async () => {
     await new Promise((r) => setTimeout(r, 0));
   });

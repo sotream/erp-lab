@@ -5,6 +5,7 @@
 //   payment and the status label ("Draft", "Cancelled").
 // - Status filter: a `combobox` named "Status" with options "All", "Draft", "Cancelled"; choosing one refetches.
 // - Loading: the `table` carries aria-busy="true". Empty: "No contracts yet". Error: role `alert` + button "Retry".
+import { choose } from '@erp/ui/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { deferred, json, mockApi, newer, older, page, problem, renderApp } from './helpers';
@@ -32,9 +33,7 @@ test('Status filter', async () => {
   );
   await renderApp('/contracts');
   await screen.findByRole('link', { name: 'Nordlicht Logistik GmbH' });
-  fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), {
-    target: { value: 'CANCELLED' },
-  });
+  await choose(screen.getByRole('combobox', { name: 'Status' }), 'Cancelled');
   await screen.findByRole('link', { name: 'Olena Koval' });
   await new Promise((r) => setTimeout(r, 0));
   expect(screen.queryByRole('link', { name: 'Nordlicht Logistik GmbH' })).toBeNull();

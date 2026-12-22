@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { clearListCache } from '../src/list-cache.ts';
+import { installSelectPolyfills } from '@erp/ui/testing';
 
 // jsdom has no modal <dialog> support; mimic open/close so role `dialog` becomes accessible.
 if (!HTMLDialogElement.prototype.showModal) {
@@ -12,6 +13,8 @@ if (!HTMLDialogElement.prototype.showModal) {
     this.dispatchEvent(new Event('close'));
   };
 }
+
+installSelectPolyfills();
 
 afterEach(() => {
   cleanup();

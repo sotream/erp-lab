@@ -3,6 +3,7 @@
 // and /api/contracts are stubbed from `frontend/fixtures/contract-buying-out.json` / `contract-bought-out.json`.
 // Tests are named after their scenario; texts and roles are the ones of test/buyout.test.tsx. The browser clock is
 // installed (not only fixed) so the one-second poll can be driven with `page.clock.runFor`.
+import { pick } from '@erp/ui/e2e';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -213,9 +214,8 @@ test('Filter by Buying out', async ({ page }) => {
   await stubs(page, { reads: [buying], list: (s) => (s === 'BUYING_OUT' ? [summary] : []) });
   await page.goto('/contracts');
   const filter = page.getByRole('combobox', { name: 'Status' });
-  await expect(filter.getByRole('option', { name: 'Buying out' })).toHaveCount(1);
   const request = page.waitForRequest((r) => r.url().includes('status=BUYING_OUT'));
-  await filter.selectOption({ label: 'Buying out' });
+  await pick(filter, 'Buying out');
   await request;
   await expect(
     page.getByRole('table', { name: 'Contracts' }).getByText('Buying out', { exact: true }),

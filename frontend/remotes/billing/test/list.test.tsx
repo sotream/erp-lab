@@ -8,6 +8,7 @@
 // - loading: the table carries aria-busy="true"; empty: "No invoices yet"; empty with a filter: "No invoices match.";
 //   failure: role `alert` and a button "Retry".
 // - titles `Invoices · Billing · erp-lab` with `Loading: ` / `Error: ` prefixes.
+import { choose, optionNames } from '@erp/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { deferred, first, json, mockApi, page, problem, renderApp, second } from './helpers';
@@ -46,9 +47,7 @@ test('Filter by status', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   await waitFor(() => expect(calls.at(-1)!.search.get('page')).toBe('1'));
   await screen.findByText('Page 2 of 3');
-  fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), {
-    target: { value: 'OVERDUE' },
-  });
+  await choose(screen.getByRole('combobox', { name: 'Status' }), 'Overdue');
   await waitFor(() => expect(screen.queryByRole('link', { name: 'Olena Koval' })).toBeNull());
   expect(calls.at(-1)!.search.get('status')).toBe('OVERDUE');
   expect(calls.at(-1)!.search.get('page')).toBe('0');
@@ -59,9 +58,7 @@ test('Status filter options', async () => {
   mockApi(() => json(page([first])));
   await renderApp('/billing');
   await screen.findByRole('link', { name: first.customerName });
-  const names = within(screen.getByRole('combobox', { name: 'Status' }))
-    .getAllByRole('option')
-    .map((o) => o.textContent);
+  const names = await optionNames(screen.getByRole('combobox', { name: 'Status' }));
   expect(names).toEqual(['All', 'Scheduled', 'Issued', 'Overdue', 'Paid', 'Void']);
 });
 
@@ -99,7 +96,7 @@ test('Empty with a filter', async () => {
   mockApi((c) => json(c.search.get('status') ? page([]) : page([first])));
   await renderApp('/billing');
   await screen.findByRole('link', { name: first.customerName });
-  fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: 'VOID' } });
+  await choose(screen.getByRole('combobox', { name: 'Status' }), 'Void');
   expect(await screen.findByText('No invoices match.')).toBeTruthy();
 });
 

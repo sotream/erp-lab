@@ -9,6 +9,7 @@
 //   buttons are "Save" (payment) or "Continue" then "Waive fees" / "Issue", plus "Back", "Cancel" and "Close"; the
 //   dialog has its own alert region, so a 403 or 409 leaves the page's alert region empty.
 // - tables are named by a caption ("Invoices", "Payments", "Late fees") with scoped column headers.
+import { pick } from '@erp/ui/e2e';
 import { type Page } from '@playwright/test';
 import {
   expect,
@@ -185,7 +186,7 @@ const states: State[] = [
     open: async (page, role) => {
       await stub(page, role);
       await page.goto('/billing');
-      await page.getByRole('combobox', { name: 'Status' }).selectOption('Void');
+      await pick(page.getByRole('combobox', { name: 'Status' }), 'Void');
       await expect(page.getByText('No invoices match.')).toBeVisible();
       return nothing;
     },

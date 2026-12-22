@@ -10,6 +10,7 @@
 // - No vehicle: text /no vehicle is available/i and the submit button is disabled.
 // - 409: role alert with "This vehicle is no longer in stock", entered values kept.
 // - 422 {errors:[{field,message}]}: message next to the field (aria-describedby, aria-invalid).
+import { choose, open as openSelect } from '@erp/ui/testing';
 import { fireEvent, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import {
@@ -44,11 +45,11 @@ function api(post: () => Response = () => json(fullApp, 201), cars: unknown[] = 
 
 async function open() {
   await renderApp(url);
-  await screen.findByRole('option', { name: /WVWZZZ1KZAW000001/ });
+  await screen.findByRole('combobox', { name: 'Vehicle' });
 }
 
-function fillAll(down = '4800.00', term = '48') {
-  fireEvent.change(screen.getByLabelText('Vehicle'), { target: { value: inStockCar.id } });
+async function fillAll(down = '4800.00', term = '48') {
+  await choose(screen.getByRole('combobox', { name: 'Vehicle' }), new RegExp(inStockCar.vin));
   fill('Term (months)', term);
   fill('Down payment', down);
   fill('Monthly income', '5200.00');
@@ -58,7 +59,7 @@ function fillAll(down = '4800.00', term = '48') {
 test('Submit and see the decision', async () => {
   const calls = api();
   await open();
-  fillAll();
+  await fillAll();
   fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
   expect(await screen.findByText(/Monthly burden 13\.65%/)).toBeTruthy();
   expect(where()).toBe(`/customers/applications/${fullApp.id}`);
@@ -75,7 +76,8 @@ test('Submit and see the decision', async () => {
 test('Vehicle picker lists in-stock vehicles', async () => {
   const calls = api();
   await open();
-  const opt = screen.getByRole('option', { name: /WVWZZZ1KZAW000001/ });
+  openSelect(screen.getByRole('combobox', { name: 'Vehicle' }));
+  const opt = await screen.findByRole('option', { name: /WVWZZZ1KZAW000001/ });
   expect(opt.textContent).toMatch(/Volkswagen/);
   expect(opt.textContent).toMatch(/Golf/);
   expect(opt.textContent).toMatch(/24,?000\.00/);
@@ -88,7 +90,7 @@ test('Estimate while typing', async () => {
   api();
   await open();
   const estimate = () => screen.queryByRole('status', { name: 'Monthly estimate' });
-  fillAll();
+  await fillAll();
   expect(estimate()?.textContent).toMatch(/400\.00/);
   fill('Term (months)', '11');
   expect(estimate()).toBeNull();
@@ -113,13 +115,13 @@ test('No vehicle in stock', async () => {
 test('Vehicle taken meanwhile', async () => {
   api(() => problem(409));
   await open();
-  fillAll();
+  await fillAll();
   fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain('This vehicle is no longer in stock');
   expect((screen.getByLabelText('Down payment') as HTMLInputElement).value).toBe('4800.00');
   expect((screen.getByLabelText('Term (months)') as HTMLInputElement).value).toBe('48');
-  expect((screen.getByLabelText('Vehicle') as HTMLSelectElement).value).toBe(inStockCar.id);
+  expect(screen.getByRole('combobox', { name: 'Vehicle' }).textContent).toContain(inStockCar.vin);
 });
 
 test('Field errors', async () => {
@@ -127,7 +129,7 @@ test('Field errors', async () => {
     problem(422, { errors: [{ field: 'downPayment', message: 'Must not exceed the list price' }] }),
   );
   await open();
-  fillAll('30000.00');
+  await fillAll('30000.00');
   fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
   await screen.findByText(/must not exceed the list price/i);
   const down = screen.getByLabelText('Down payment');
@@ -146,7 +148,7 @@ test('Submit and see an approved decision', async () => {
     return json(olena);
   });
   await open();
-  fillAll();
+  await fillAll();
   fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
   expect((await screen.findAllByText('Approved')).length).toBeGreaterThan(0);
 });

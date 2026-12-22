@@ -13,6 +13,7 @@
 //   invalid ("Enter a reason") and focuses it. After success the dialog is gone and the h1 has focus. POST /api/applications/<id>/decision {decision:'APPROVED'|'REJECTED', reason, version}.
 // - 409 on the decision: reload the application and show role alert matching /changed by someone else/i.
 // - 404: text /application not found/i and link "Back to applications" to /customers/applications.
+import { choose } from '@erp/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import {
@@ -64,7 +65,7 @@ test('Applications list with status filter', async () => {
   expect(within(rows[0]!).getByRole('link').getAttribute('href')).toBe(
     `/customers/applications/${newer.id}`,
   );
-  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'APPROVED' } });
+  await choose(screen.getByRole('combobox', { name: 'Status' }), 'Approved');
   await screen.findByText(/BMW i4/);
   expect(screen.queryByText(/Volkswagen Golf/)).toBeNull();
   expect(listCalls(calls).at(-1)!.search.get('status')).toBe('APPROVED');
@@ -74,7 +75,7 @@ test('Credit officer opens the queue filtered to In review', async () => {
   const calls = mockApi(() => json(page([newer])), credit);
   await renderApp('/customers/applications');
   await screen.findByRole('table', { name: 'Applications' });
-  expect((screen.getByLabelText('Status') as HTMLSelectElement).value).toBe('IN_REVIEW');
+  expect(screen.getByRole('combobox', { name: 'Status' }).textContent).toBe('In review');
   expect(listCalls(calls)[0]!.search.get('status')).toBe('IN_REVIEW');
 });
 

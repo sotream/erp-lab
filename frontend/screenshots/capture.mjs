@@ -262,15 +262,16 @@ const screens = [
       await p.getByRole('button', { name: 'Swap vehicle', exact: true }).click({ timeout: 30_000 });
       const dialog = p.getByRole('dialog', { name: 'Swap vehicle' });
       await dialog.waitFor({ timeout: 30_000 });
-      const picker = p.getByLabel('Replacement vehicle');
+      const picker = p.getByRole('combobox', { name: 'Replacement vehicle' });
+      await picker.click({ timeout: 15_000 });
       // the options load after the dialog opens
-      await picker
-        .locator(`option[value="${swap.newVehicleId}"]`)
-        .waitFor({ state: 'attached', timeout: 15_000 })
-        .catch(() => {
-          throw new Error(`replacement ${swap.newVehicleId} is not offered in the swap dialog`);
-        });
-      await picker.selectOption(swap.newVehicleId);
+      const car = p.getByRole('option', {
+        name: new RegExp(inStock.find((v) => v.id === swap.newVehicleId).vin),
+      });
+      await car.waitFor({ timeout: 15_000 }).catch(() => {
+        throw new Error(`replacement ${swap.newVehicleId} is not offered in the swap dialog`);
+      });
+      await car.click();
       await p.getByLabel('Odometer (km)').fill(String(swap.odometerKm));
       await p.getByRole('button', { name: 'Add damage' }).click();
       await p.getByLabel('Damage 1 description').fill(swap.damages[0].description);
