@@ -182,33 +182,10 @@ link's accessible name stays the label.
 - **WHEN** a signed-in user looks at the header
 - **THEN** the "Sign out" button contains an SVG and its accessible name is "Sign out"
 
-### Requirement: Brand mark
-
-The shared icon set SHALL export the erp-lab mark as `Logo`: one solid SVG path on a 64 grid drawn in `currentColor`,
-decorative unless given a title. The shell header's home link SHALL show the mark before the text "erp-lab" in the
-dusk colour, whose contrast on the bar glass the accessibility capability already checks; the link's accessible name
-stays "erp-lab", and the header keeps its label and glass.
-
-#### Scenario: Mark in the header
-
-- **WHEN** a signed-in user opens the shell
-- **THEN** the header's home link contains the mark, its accessible name is exactly "erp-lab", the mark is hidden
-  from assistive technology, and the link is at least 24px high
-
-#### Scenario: Mark uses the dusk colour
-
-- **WHEN** the mark in the header is rendered
-- **THEN** its computed fill equals the computed value of `--color-dusk`
-
-#### Scenario: Mark with a title
-
-- **WHEN** `Logo` is rendered with the title "erp-lab"
-- **THEN** it is an image named "erp-lab"
-
 ### Requirement: Favicon
 
-The shell SHALL serve the mark as an SVG favicon at `/favicon.svg`, linked from its HTML page, drawn in the paper
-colour by default and in the dusk colour when the browser prefers a dark scheme. The README copy of the mark has the
+The shell SHALL serve the mark as an SVG favicon at `/favicon.svg`, linked from its HTML page, drawn in a dark
+colour by default and in a light one when the browser prefers a dark scheme. The README copy of the mark has the
 same path and colours. Neither copy drifts from `Logo`.
 
 #### Scenario: Favicon is linked and served
@@ -385,3 +362,26 @@ logo initials.
 
 - **WHEN** an admin saves with an empty name or invalid initials
 - **THEN** the field is `aria-invalid` with `aria-describedby` to its message, nothing is sent
+
+### Requirement: Brand mark on its tile
+
+The shared icon set SHALL export the erp-lab mark as `Logo`: one solid SVG path on a 64 grid drawn in `currentColor`,
+decorative unless given a title. The shell header's home link SHALL show the mark before the text "erp-lab", white on
+an accent-coloured tile (the tile shows the tenant's initials instead when it has them); the link's accessible name
+stays "erp-lab", and the header keeps its label.
+
+#### Scenario: Mark in the header
+
+- **WHEN** a signed-in user opens the shell
+- **THEN** the header's home link contains the mark, its accessible name is exactly "erp-lab", the mark is hidden
+  from assistive technology, and the link is at least 24px high
+
+#### Scenario: Mark is white on the brand tile
+
+- **WHEN** the mark in the header is rendered for a tenant without initials
+- **THEN** its fill is white and its tile has the accent gradient
+
+#### Scenario: Mark with a title
+
+- **WHEN** `Logo` is rendered with the title "erp-lab"
+- **THEN** it is an image named "erp-lab"
