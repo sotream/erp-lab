@@ -67,3 +67,8 @@ under `prefers-reduced-motion`.
 
 - **WHEN** the user prefers reduced motion
 - **THEN** table rows, KPI cards, module tiles and skeletons do not animate and the count-up shows its final value
+
+#### Scenario: Header search has its own ring
+
+- **WHEN** the keyboard moves focus to the search field in the header
+- **THEN** that field itself shows an outline or ring, not only a changed border of its frame
