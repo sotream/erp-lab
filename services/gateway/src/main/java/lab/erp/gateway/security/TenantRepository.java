@@ -3,9 +3,9 @@ package lab.erp.gateway.security;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
@@ -26,6 +26,8 @@ class TenantRepository {
     record Tenant(String id, String name, String accent, String initials) {}
 
     private record Cached(Tenant tenant, Instant expires) {}
+
+    private static final Set<String> PRESETS = Set.of("terracotta", "ocean", "forest", "plum", "slate");
 
     private final JdbcClient jdbc;
     private final TransactionOperations tx;
@@ -86,7 +88,8 @@ class TenantRepository {
         });
     }
 
-    static List<String> accents() {
-        return List.of("terracotta", "ocean", "forest", "plum", "slate");
+    /** A preset slug of tokens.css, or a custom colour (ADR 0028) as lower-case {@code #rrggbb}. */
+    static boolean isAccent(String accent) {
+        return PRESETS.contains(accent) || accent.matches("#[0-9a-f]{6}");
     }
 }

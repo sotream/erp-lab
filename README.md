@@ -131,7 +131,7 @@ The tenant is a `tenant_id` user attribute in Keycloak, sent as a token claim. T
 call (403 if missing or unknown), shows it in `/api/me` and the shell, and passes it to services as `X-Tenant-Id`.
 Every service isolates its data per tenant with Postgres row-level security, and events carry `tenantId`.
 Tenants are rows of a `tenant` table in the gateway's database, not configuration. A tenant's admin edits the tenant
-name, accent colour (a fixed, contrast-tested palette) and logo initials under Settings in the shell, through
+name, accent colour (a preset or any colour, adjusted to stay readable) and logo initials under Settings in the shell, through
 `GET/PUT /api/tenants/{id}` (admin only, own tenant only, 403 otherwise). A new tenant is created with
 `scripts/tenant-add.sh <id> "<Name>" <admin-username>` ([development](docs/development.md#add-a-tenant)). A dev stack from
 before tenancy phase 3 has Kafka messages without `tenantId`: reset it once
