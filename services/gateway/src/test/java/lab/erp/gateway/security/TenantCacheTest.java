@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.concurrent.atomic.AtomicReference;
+import lab.erp.gateway.TestDb;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -16,7 +17,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 /** Spec tenant-settings, "Tenant lookups are cached briefly". */
 class TenantCacheTest {
 
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:19");
+    static final PostgreSQLContainer DB = new PostgreSQLContainer(TestDb.POSTGRES_IMAGE);
 
     static {
         DB.start();

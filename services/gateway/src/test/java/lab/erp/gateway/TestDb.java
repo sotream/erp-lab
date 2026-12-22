@@ -13,9 +13,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * security. {@link #admin()} is the superuser, for fixtures and assertions.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class TestDb {
+public class TestDb {
 
-    static final String POSTGRES_IMAGE = "postgres:19";
+    public static final String POSTGRES_IMAGE = "postgres:19";
     static final PostgreSQLContainer DB = new PostgreSQLContainer(POSTGRES_IMAGE);
 
     static {
