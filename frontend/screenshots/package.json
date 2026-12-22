@@ -8,7 +8,7 @@
     "test:e2e": "node --test --test-timeout=300000 test/screenshots.test.mjs"
   },
   "devDependencies": {
-    "pixelmatch": "7.1.0",
+    "pixelmatch": "8.0.0",
     "pngjs": "7.0.0"
   },
   "dependencies": {
