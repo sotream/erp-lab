@@ -126,7 +126,7 @@ class OutboxWriterTest {
             if (a instanceof String s && s.startsWith("{")) p = json.readTree(s);
         }
         assertThat(p.get("tenantId").asString()).isEqualTo("beta");
-        assertThat(p.propertyNames().stream().toList()).containsSubsequence("eventId", "type", "occurredAt", "tenantId", "tenantId");
+        assertThat(p.propertyNames().stream().toList()).containsSubsequence("eventId", "type", "occurredAt", "tenantId");
     }
 
     @Test
