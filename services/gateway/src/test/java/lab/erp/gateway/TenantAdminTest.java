@@ -40,7 +40,7 @@ class TenantAdminTest {
     }
 
     WebTestClient as(String tenant, String role) {
-        return TestAuth.secure(ctx).mutateWith(SecurityMockServerConfigurers.mockOidcLogin()
+        return TestAuth.secure(ctx).mutateWith(SecurityMockServerConfigurers.csrf()).mutateWith(SecurityMockServerConfigurers.mockOidcLogin()
                 .clientRegistration(TestAuth.appRegistration(ctx))
                 .idToken(t -> t.claim("preferred_username", "u").claim("name", "U").claim("tenant_id", tenant)
                         .claim("realm_access", Map.of("roles", List.of(role))))

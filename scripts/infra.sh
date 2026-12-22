@@ -15,6 +15,7 @@ case "${1:-}" in
     # app database roles (ADR 0024): also for a data volume made before they existed, so before any service starts
     docker compose up -d --wait postgres
     docker compose exec -T postgres bash /docker-entrypoint-initdb.d/02-app-roles.sh
+    docker compose exec -T postgres bash /docker-entrypoint-initdb.d/03-gateway-database.sh
     if [[ "${2:-}" == "--app" && -z "${3:-}" ]]; then docker compose --profile app up -d --build --wait
     elif [[ "${2:-}" == "--observability" && -z "${3:-}" ]]; then
       ERP_TRACING_EXPORT=true docker compose --profile app --profile observability up -d --build --wait

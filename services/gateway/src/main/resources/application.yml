@@ -1,6 +1,11 @@
 spring:
   reactor:
     context-propagation: auto  # the MDC (trace id in the access line) follows the Reactor context
+  datasource:
+    # ADR 0027: the gateway's own database holds the tenant table. GATEWAY_DB_URL / GATEWAY_DB_PASSWORD: see .env.example
+    url: ${GATEWAY_DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/gateway}
+    username: ${GATEWAY_DB_USER:gateway}
+    password: ${GATEWAY_DB_PASSWORD:}
   config:
     import: optional:file:../../.env[.properties]  # bootRun runs in the project dir; absent in containers
   application:
@@ -89,11 +94,6 @@ management:
         http.server.requests: true
 erp:
   shell-origin: http://localhost:3000
-  # ADR 0023: tenant id (the tenant_id token claim) to display name. Unknown ids get 403.
-  tenancy:
-    tenants:
-      acme: Acme Leasing
-      beta: Beta Fleet
   keycloak:
     # Browser-facing URL: authorization and logout endpoints, and the issuer of every token.
     public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:${SHELL_PORT:3000}/auth}
