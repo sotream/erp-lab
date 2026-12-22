@@ -1,6 +1,13 @@
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: Text contrast tokens reach 5:1
+
+**Reason**: Its scenarios describe glass and background fields, which no longer exist.
+**Migration**: Replaced by "Text contrast tokens reach 5:1 in both themes".
+
+## ADDED Requirements
+
+### Requirement: Text contrast tokens reach 5:1 in both themes
 
 Every text colour token SHALL reach at least 5:1 against every surface it is drawn on, in the light and in the dark
 theme, computed from `tokens.css`. This is stricter than WCAG 1.4.3 (4.5:1) and also applies to disabled-looking text

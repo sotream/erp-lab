@@ -27,9 +27,10 @@ its SIL OFL 1.1 licence, with the release version, URL and SHA-256 recorded in `
 
 ### Requirement: Typeface tokens and features
 
-`--font-display` and `--font-body` SHALL name Inter first and keep the system fallbacks. The body SHALL enable the
-`ss02` feature so that 0 and O, and 1, l and I, are distinct in all text; form controls inherit it and table figures
-stay tabular. If the font cannot load, text stays readable in the system fallback.
+`--font-body` and `--font-display` SHALL name Inter first and keep the system sans-serif fallbacks; no serif face is
+named. The body SHALL enable the `ss02` feature so that 0 and O, and 1, l and I, are distinct in all text; form
+controls inherit it and table figures stay tabular. If the font cannot load, text stays readable in the system
+fallback.
 
 #### Scenario: Rendered with Inter
 

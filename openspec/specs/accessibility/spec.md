@@ -114,36 +114,6 @@ at 1280×800 and at 320×800.
 - **WHEN** `/contracts/{id}` is shown as a returning and as a closed contract, and `/contracts` filtered by "Closed"
 - **THEN** the headings are "Contract" and "Contracts"
 
-### Requirement: Text contrast tokens reach 5:1
-
-Every text colour token SHALL reach at least 5:1 against every surface it is drawn on, computed from the tokens
-against both the brightest and the darkest background field under glass, taking the lower ratio. This is stricter
-than WCAG 1.4.3 (4.5:1) and also applies to disabled-looking text and placeholders: no text is exempt.
-
-#### Scenario: Text on glass and controls
-
-- **WHEN** glass over each background field (with the sheen), a control over that glass and the dialog surface over
-  its backdrop are computed
-- **THEN** ink, ink-2, muted, accent, accent-hi, accent-2 and dusk reach at least 5:1 on each, at both extremes
-
-#### Scenario: Text on light surfaces and fills
-
-- **WHEN** the well, card and day surfaces and the accent and accent-hi fills are computed
-- **THEN** well-ink and well-muted on well, day-ink and day-muted on the day surface, and accent-ink on accent and on
-  accent-hi reach at least 5:1
-
-#### Scenario: Sticky header and navigation
-
-- **WHEN** the header and navigation glass is computed over the brightest and darkest surfaces that can scroll under
-  it
-- **THEN** every text colour used in the header and navigation reaches at least 5:1
-
-#### Scenario: Disabled-looking text
-
-- **WHEN** a disabled button or field is shown
-- **THEN** its text reaches at least 5:1 against its background, and it is told apart from an enabled one by
-  something other than colour
-
 ### Requirement: Rendered text contrast reaches 5:1
 
 Every visible text on every audited screen and state SHALL reach at least 5:1 against its rendered background,
@@ -620,3 +590,32 @@ titles defined for module screens. A state with an open dialog is audited at 128
 
 - **WHEN** `/fleet/{id}` is shown for a vehicle sold through a buyout
 - **THEN** the heading is "{make} {model}"
+
+### Requirement: Text contrast tokens reach 5:1 in both themes
+
+Every text colour token SHALL reach at least 5:1 against every surface it is drawn on, in the light and in the dark
+theme, computed from `tokens.css`. This is stricter than WCAG 1.4.3 (4.5:1) and also applies to disabled-looking text
+and placeholders: no text is exempt.
+
+#### Scenario: Text on surfaces
+
+- **WHEN** the page, card, raised-card and hover surfaces of each theme are computed
+- **THEN** ink, ink-2, muted, disabled ink, accent text, accent-hi, link, danger, amber and success reach at least
+  5:1 on each
+
+#### Scenario: Fills and the sidebar
+
+- **WHEN** the accent and accent-hi fills, the accent tint and the sidebar and its hover or active fill are computed
+- **THEN** accent-ink on both accent fills, accent text on its tint, and the three sidebar text tiers on the sidebar
+  and on its hover fill reach at least 5:1
+
+#### Scenario: Status tones
+
+- **WHEN** each status tone's text is computed over its own tint on each surface
+- **THEN** it reaches at least 5:1
+
+#### Scenario: Disabled-looking text
+
+- **WHEN** a disabled button or field is shown
+- **THEN** its text reaches at least 5:1 against its background, and it is told apart from an enabled one by
+  something other than colour
