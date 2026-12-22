@@ -37,7 +37,7 @@ flowchart LR
     billing["billing-service :8084"]
 
     subgraph pg["Postgres 19, one instance"]
-        dbs[("fleet, customer,<br/>contract, billing<br/>one database each")]
+        dbs[("fleet, customer,<br/>contract, billing, gateway<br/>one database each")]
     end
     kafka[["Kafka<br/>KRaft, single broker"]]
 
@@ -90,7 +90,7 @@ If a remote fails to load or render, the shell shows "Module unavailable: <label
 
 ## Rules that hold everywhere
 
-- Database per service. No service reads another service's tables ([ADR 0002](adr/0002-one-postgres-database-per-service.md)).
+- Database per service. No service reads another service's tables ([ADR 0002](adr/0002-one-postgres-database-per-service.md)). The gateway has its own, holding the tenant registry ([ADR 0027](adr/0027-tenant-registry.md)).
 - Events go through a transactional outbox. Consumers are idempotent ([ADR 0008](adr/0008-transactional-outbox-and-idempotent-consumers.md)).
   A service writes the message to its `outbox` table in the same transaction as the state change; a relay polls
   unsent rows in `seq` order and publishes them to Kafka (at least once). A consumer inserts the `eventId` into
