@@ -6,6 +6,7 @@ import io.micrometer.observation.ObservationPredicate;
 import io.micrometer.tracing.Tracer;
 import io.micrometer.tracing.propagation.Propagator;
 import java.time.Clock;
+import lab.erp.tenancy.SysJdbc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,7 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Opt in with {@code @Import(MessagingConfiguration.class)}. Needs a {@code JdbcTemplate}, {@code JsonMapper},
- * {@code KafkaTemplate<String, String>}, {@code Clock}, {@code Tracer}, {@code Propagator} and {@code MeterRegistry},
+ * {@code KafkaTemplate<String, String>}, {@code Clock}, {@code Tracer}, {@code Propagator}, {@code MeterRegistry} and {@link SysJdbc} (the relay and the backlog gauge read all tenants' rows through it),
  * plus the {@code outbox} and {@code processed_event} tables described on {@link OutboxWriter} and {@link ProcessedEvents}.
  */
 @Configuration
@@ -32,9 +33,9 @@ public class MessagingConfiguration {
     }
 
     @Bean
-    OutboxRelay outboxRelay(JdbcTemplate jdbc, KafkaTemplate<String, String> kafka, Clock clock, Tracer tracer,
+    OutboxRelay outboxRelay(SysJdbc sys, KafkaTemplate<String, String> kafka, Clock clock, Tracer tracer,
             Propagator propagator) {
-        return new OutboxRelay(jdbc, kafka, clock, tracer, propagator);
+        return new OutboxRelay(sys.template(), kafka, clock, tracer, propagator);
     }
 
     /** One trace per relay tick (every 500 ms) would drown the real ones; other scheduled jobs keep theirs. */
@@ -46,10 +47,10 @@ public class MessagingConfiguration {
 
     /** Backlog size, read at scrape time; NaN when the query fails. */
     @Bean
-    Gauge outboxUnsent(MeterRegistry registry, JdbcTemplate jdbc) {
+    Gauge outboxUnsent(MeterRegistry registry, SysJdbc sys) {
         return Gauge.builder("erp.outbox.unsent", () -> {
             try {
-                return jdbc.queryForObject("select count(*) from outbox where sent_at is null", Double.class);
+                return sys.template().queryForObject("select count(*) from outbox where sent_at is null", Double.class);
             } catch (RuntimeException e) {
                 return Double.NaN;
             }

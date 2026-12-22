@@ -127,7 +127,7 @@ class VehicleReservationTests {
     }
 
     static String command(String type, UUID eventId, String contractId, String vehicleId) {
-        return ("{\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        return ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(eventId, type, contractId, vehicleId);
     }
 
@@ -403,11 +403,11 @@ class VehicleReservationTests {
         try {
             // All on one key, so they are handled in order before the valid command.
             List<RecordMetadata> bad = new ArrayList<>();
-            bad.add(send(v, "{\"eventId\":\"%s\",\"type\":\"Frobnicate\",\"contractId\":\"%s\",\"vehicleId\":\"%s\",\"note\":\"%s\"}"
+            bad.add(send(v, "{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"Frobnicate\",\"contractId\":\"%s\",\"vehicleId\":\"%s\",\"note\":\"%s\"}"
                     .formatted(UUID.randomUUID(), c, v, m1)));
-            bad.add(send(v, "{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"contractId\":\"%s\",\"note\":\"%s\"}"
+            bad.add(send(v, "{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"contractId\":\"%s\",\"note\":\"%s\"}"
                     .formatted(UUID.randomUUID(), c, m2)));
-            bad.add(send(v, "{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"contractId\":\"not-a-uuid\",\"vehicleId\":\"%s\",\"note\":\"%s\"}"
+            bad.add(send(v, "{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"contractId\":\"not-a-uuid\",\"vehicleId\":\"%s\",\"note\":\"%s\"}"
                     .formatted(UUID.randomUUID(), v, m3)));
             bad.add(send(v, "{\"type\":\"ReserveVehicle\",\"contractId\":\"%s\",\"vehicleId\":\"%s\",\"note\":\"%s\"}"
                     .formatted(c, v, m4)));
@@ -467,7 +467,7 @@ class VehicleReservationTests {
         UUID eventId = UUID.randomUUID();
         String c = UUID.randomUUID().toString();
         String v = UUID.randomUUID().toString();
-        String good = ("{\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        String good = ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(eventId, c, v);
         String tooBig = good.substring(0, good.length() - 1) + ",\"pad\":\"" + "x".repeat(2_000_000) + "\"}";
         jdbc.update("insert into outbox (event_id, topic, message_key, payload, created_at) values (?, ?, ?, ?, now())",
@@ -499,7 +499,7 @@ class VehicleReservationTests {
         String tooBig = null;
         String midGood = null;
         for (UUID id : List.of(first, middle, last)) {
-            String good = ("{\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+            String good = ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                     + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(id, c, v);
             String payload = good;
             if (id == middle) {

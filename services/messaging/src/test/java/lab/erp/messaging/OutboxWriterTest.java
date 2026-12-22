@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import lab.erp.tenancy.TenantContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -40,11 +41,16 @@ class OutboxWriterTest {
         writer = new OutboxWriter(jdbc, json, clock, mock(Tracer.class), mock(Propagator.class));
     }
 
+    /** Events carry the current tenant (spec tenant-events), so every append runs as one. */
+    private void append(String topic, String key, String type, Map<String, ?> fields) {
+        TenantContext.runAs("acme", () -> writer.append(topic, key, type, fields));
+    }
+
     private void refused(String field, Object value) {
         String type = value.getClass().getName();
         Map<String, Object> f = new LinkedHashMap<>();
         f.put(field, value);
-        assertThatThrownBy(() -> writer.append("topic", "key", "Type", f))
+        assertThatThrownBy(() -> append("topic", "key", "Type", f))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(field)
                 .hasMessageContaining(type)
@@ -60,7 +66,7 @@ class OutboxWriterTest {
         f.put("long", 8_000_000_000L);
         f.put("decimal", new BigDecimal("12.50"));
         f.put("flag", true);
-        writer.append("topic", "key", "Type", f);
+        append("topic", "key", "Type", f);
 
         ArgumentCaptor<Object> args = ArgumentCaptor.forClass(Object.class);
         verify(jdbc).update(anyString(), args.capture(), args.capture(), args.capture(), args.capture(), args.capture(),
@@ -77,7 +83,7 @@ class OutboxWriterTest {
         assertThat(p.get("decimal").isNumber()).isTrue();
         assertThat(p.get("flag").isBoolean()).isTrue();
         List<String> names = p.propertyNames().stream().toList();
-        assertThat(names).containsSubsequence("eventId", "type", "occurredAt");
+        assertThat(names).containsSubsequence("eventId", "type", "occurredAt", "tenantId");
         assertThat(names.indexOf("text")).isGreaterThan(names.indexOf("occurredAt"));
     }
 
@@ -105,7 +111,28 @@ class OutboxWriterTest {
     void nullValueIsRefused() {
         Map<String, Object> f = new HashMap<>();
         f.put("amount", null);
-        assertThatThrownBy(() -> writer.append("topic", "key", "Type", f)).hasMessageContaining("amount");
+        assertThatThrownBy(() -> append("topic", "key", "Type", f)).hasMessageContaining("amount");
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test
+    void payloadCarriesTheCurrentTenantRightAfterTheHeader() throws Exception {
+        TenantContext.runAs("beta", () -> writer.append("topic", "key", "Type", Map.of("n", 1)));
+        ArgumentCaptor<Object> args = ArgumentCaptor.forClass(Object.class);
+        verify(jdbc).update(anyString(), args.capture(), args.capture(), args.capture(), args.capture(), args.capture(),
+                args.capture());
+        JsonNode p = null;
+        for (Object a : args.getAllValues()) {
+            if (a instanceof String s && s.startsWith("{")) p = json.readTree(s);
+        }
+        assertThat(p.get("tenantId").asString()).isEqualTo("beta");
+        assertThat(p.propertyNames().stream().toList()).containsSubsequence("eventId", "type", "occurredAt", "tenantId");
+    }
+
+    @Test
+    void noTenantMeansNothingIsWritten() {
+        assertThatThrownBy(() -> writer.append("topic", "key", "Type", Map.of("n", 1)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("tenant");
         verifyNoInteractions(jdbc);
     }
 }

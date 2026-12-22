@@ -13,8 +13,9 @@ The daily job walks the tenants one by one. It lists them through the `billing_s
 `credit_balance`, [ADR 0025](../adr/0025-system-login.md)), then runs each tenant's pass in that tenant's context. A tenant
 that fails is logged and the others still run. The overdue gauge counts all tenants through the same login.
 
-Kafka events run as the default tenant `acme`, and the service-token calls to Contracts and Fleet carry the tenant of that
-token (`acme`), until events carry a tenant.
+A Kafka event runs as the tenant in its `tenantId`; an event without a valid one is skipped as malformed. The reads of
+Contracts and Fleet use the service token, which has no tenant, so each call names the tenant of the event it handles in
+`X-Tenant-Id` ([ADR 0026](../adr/0026-tenant-in-events.md)). `outbox` and `processed_event` carry `tenant_id` too.
 
 ## Invoice states
 

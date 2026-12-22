@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import lab.erp.tenancy.TenantContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +21,9 @@ import tools.jackson.databind.json.JsonMapper;
  * The service's database needs the table {@code outbox(seq bigserial, event_id uuid, topic, message_key,
  * payload text, created_at timestamptz, sent_at timestamptz null, traceparent text null)}; {@link OutboxRelay}
  * reads the same columns. {@code traceparent} is the W3C trace context of the current span (null when there is none),
- * so the relay can continue the caller's trace after the delay.
+ * so the relay can continue the caller's trace after the delay. The payload carries {@code tenantId}, the tenant of the
+ * caller's transaction; the column {@code tenant_id} (default: the transaction's tenant, with row-level security) holds
+ * the same value. Appending with no tenant throws {@link IllegalStateException}.
  */
 public class OutboxWriter {
 
@@ -49,12 +52,14 @@ public class OutboxWriter {
         Objects.requireNonNull(topic, "topic");
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(type, "type");
+        String tenant = TenantContext.current().orElseThrow(() -> new IllegalStateException("no tenant for the event"));
         UUID eventId = UUID.randomUUID();
         Instant now = clock.instant();
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("eventId", eventId.toString());
         payload.put("type", type);
         payload.put("occurredAt", now.toString());
+        payload.put("tenantId", tenant);
         fields.forEach((name, value) -> {
             Objects.requireNonNull(name, "field name");
             Objects.requireNonNull(value, () -> "field value of " + name);

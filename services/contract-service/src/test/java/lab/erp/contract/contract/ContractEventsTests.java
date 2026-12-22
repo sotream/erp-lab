@@ -225,7 +225,7 @@ class ContractEventsTests {
         String id = c.get("id").asString();
         String reason = type.equals("VehicleReservationRejected") ? ",\"reason\":\"NOT_IN_STOCK\"" : "";
         String payload = """
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s","vehicleId":"%s"%s}"""
                 .formatted(eventId, type, id, vehicleOf(c), reason);
         try {
             producer.send(new ProducerRecord<>(EVENTS_IN, id, payload)).get();
@@ -354,7 +354,7 @@ class ContractEventsTests {
             Set<String> expected = new HashSet<>(JSON.readTree(Files.readString(example)).propertyNames());
             Msg m = eventsOf(id, type).get(0);
             assertThat(new HashSet<>(m.json().propertyNames())).as(type).isEqualTo(expected)
-                    .isEqualTo(Set.of("eventId", "type", "occurredAt", "contractId"));
+                    .isEqualTo(Set.of("eventId", "type", "occurredAt", "tenantId", "contractId"));
             assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
             assertThat(m.json().get("contractId").asString()).isEqualTo(id);
             assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();

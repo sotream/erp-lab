@@ -200,7 +200,7 @@ class OutboxTraceTests {
         p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
-            String value = ("{\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+            String value = ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"VehicleReserved\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                     + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"}").formatted(UUID.randomUUID(), id, vehicle);
             producer.send(new ProducerRecord<>(EVENTS, null, id, value, List.of(new RecordHeader("traceparent",
                     ("00-" + T2 + "-b7ad6b7169203331-01").getBytes(StandardCharsets.UTF_8))))).get();
@@ -215,7 +215,7 @@ class OutboxTraceTests {
     void rowWithoutATraceContext() {
         UUID eventId = UUID.randomUUID();
         String key = UUID.randomUUID().toString();
-        String payload = ("{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        String payload = ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\",\"startDate\":\"2027-01-15\"}")
                 .formatted(eventId, UUID.randomUUID(), key);
         jdbc.update("insert into outbox (event_id, topic, message_key, payload, created_at) values (?, ?, ?, ?, now())",

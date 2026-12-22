@@ -7,3 +7,5 @@ alter default privileges for role fleet_owner in schema public
     grant select, insert, update, delete on tables to fleet_app;
 alter default privileges for role fleet_owner in schema public
     grant usage, select on sequences to fleet_app;
+-- Cross-tenant outbox relay (ADR 0025): owns nothing, no bypass privilege; policies and grants come with the migrations.
+create role fleet_sys login password 'sys';

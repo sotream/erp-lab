@@ -244,7 +244,7 @@ class ContractReturnTests {
 
     static String envelope(String type, String eventId, String contractId, String rest) {
         return """
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
                 .formatted(eventId, type, contractId, rest);
     }
 
@@ -687,9 +687,9 @@ class ContractReturnTests {
         awaitOut(id, "ReleaseVehicle", 1);
         awaitOut(id, "ContractReturned", 1);
         Map<String, Set<String>> fields = Map.of(
-                "ReserveVehicle", Set.of("eventId", "type", "occurredAt", "contractId", "vehicleId", "startDate"),
-                "ReleaseVehicle", Set.of("eventId", "type", "occurredAt", "contractId", "vehicleId"),
-                "ContractReturned", Set.of("eventId", "type", "occurredAt", "contractId", "returnId"));
+                "ReserveVehicle", Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId", "startDate"),
+                "ReleaseVehicle", Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId"),
+                "ContractReturned", Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "returnId"));
         for (var e : fields.entrySet()) {
             String type = e.getKey();
             Path example = Path.of("../../docs/events/" + type + ".json");

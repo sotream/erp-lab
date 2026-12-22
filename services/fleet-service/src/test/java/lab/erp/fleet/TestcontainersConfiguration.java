@@ -33,6 +33,9 @@ public class TestcontainersConfiguration {
             registry.add("spring.flyway.url", db::getJdbcUrl);
             registry.add("spring.flyway.user", () -> "fleet_owner");
             registry.add("spring.flyway.password", () -> "owner");
+            registry.add("erp.tenancy.sys.url", db::getJdbcUrl);
+            registry.add("erp.tenancy.sys.username", () -> "fleet_sys");
+            registry.add("erp.tenancy.sys.password", () -> "sys");
         };
     }
 

@@ -243,7 +243,7 @@ class ContractSwapTests {
 
     static String envelope(String type, String eventId, String contractId, String rest) {
         return """
-                {"eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
+                {"tenantId":"acme","eventId":"%s","type":"%s","occurredAt":"2026-12-15T10:00:00Z","contractId":"%s"%s}"""
                 .formatted(eventId, type, contractId, rest);
     }
 
@@ -347,6 +347,7 @@ class ContractSwapTests {
         n.put("eventId", UUID.randomUUID().toString());
         n.put("type", "VehicleSwapped");
         n.put("occurredAt", "2026-12-15T10:00:00Z");
+        n.put("tenantId", "acme");
         n.put("contractId", contractId);
         n.put("vehicleId", oldVehicleId);
         n.put("newVehicleId", newVehicleId);
@@ -741,10 +742,11 @@ class ContractSwapTests {
         Set<String> catalog = new HashSet<>(JSON.readTree(Files.readString(example)).propertyNames());
         Msg m = outOf(id, "ContractVehicleSwapped").get(0);
         assertThat(new HashSet<>(m.json().propertyNames())).isEqualTo(catalog)
-                .isEqualTo(Set.of("eventId", "type", "occurredAt", "contractId", "swapId"));
+                .isEqualTo(Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "swapId"));
         assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
         assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-        assertThat(m.raw()).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
+        // random UUIDs contain digit runs like "300" by chance, so look at the text without them
+        assertThat(m.raw().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
                 .doesNotContain("Volkswagen").doesNotContain("Skoda").doesNotContain(V2_VIN).doesNotContain(V1_VIN)
                 .doesNotContain("7512").doesNotContain("300");
     }

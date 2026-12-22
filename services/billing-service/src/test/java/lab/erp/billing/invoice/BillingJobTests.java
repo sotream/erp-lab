@@ -236,7 +236,7 @@ class BillingJobTests {
             all.add(seed(c, n, 48, "316.67", d("2027-01-01").plusMonths(n).toString(), "SCHEDULED"));
         }
         kafka.send(new org.apache.kafka.clients.producer.ProducerRecord<>("contract.contract-events", c.toString(),
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractCancelled\",\"occurredAt\":\"2027-01-05T10:00:00Z\","
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractCancelled\",\"occurredAt\":\"2027-01-05T10:00:00Z\","
                         + "\"contractId\":\"" + c + "\"}"));
         await().atMost(Duration.ofSeconds(20)).until(() -> jdbc.queryForObject(
                 "select count(*) from invoice where contract_id = ? and status = 'VOID'", Integer.class, c) == 48);
@@ -568,7 +568,7 @@ class BillingJobTests {
         UUID i2 = seed(c, 2, 48, "316.67", "2027-03-01", "SCHEDULED");
         UUID i3 = seed(c, 3, 48, "316.67", "2027-04-01", "SCHEDULED");
         kafka.send(new org.apache.kafka.clients.producer.ProducerRecord<>("contract.contract-events", c.toString(),
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractCancelled\",\"occurredAt\":\"2027-02-10T10:00:00Z\","
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractCancelled\",\"occurredAt\":\"2027-02-10T10:00:00Z\","
                         + "\"contractId\":\"" + c + "\"}"));
         await().atMost(Duration.ofSeconds(20)).until(() -> status(i2).equals("VOID") && status(i3).equals("VOID"));
 

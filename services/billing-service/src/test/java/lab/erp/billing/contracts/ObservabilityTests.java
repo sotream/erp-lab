@@ -40,7 +40,7 @@ class ObservabilityTests extends ContractEventsTestBase {
         p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaContainer.getBootstrapServers());
         p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-        String value = ("{\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
+        String value = ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2026-12-15T10:00:00Z\","
                 + "\"contractId\":\"%s\"%s}").formatted(UUID.randomUUID(), type, contractId, extra);
         try (var producer = new KafkaProducer<String, String>(p)) {
             producer.send(new ProducerRecord<>(TOPIC, 0, contractId.toString(), value,

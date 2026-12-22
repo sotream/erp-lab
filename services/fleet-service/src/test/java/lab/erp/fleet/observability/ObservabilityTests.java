@@ -260,7 +260,7 @@ class ObservabilityTests {
         try (KafkaProducer<String, String> producer = producer();
                 KafkaConsumer<String, String> consumer = consumer()) {
             producer.send(new ProducerRecord<>(COMMANDS, vehicle,
-                    ("{\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-10-01T10:00:00Z\","
+                    ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"ReserveVehicle\",\"occurredAt\":\"2026-10-01T10:00:00Z\","
                             + "\"contractId\":\"%s\",\"vehicleId\":\"%s\",\"startDate\":\"2026-01-01\"}")
                             .formatted(UUID.randomUUID(), contract, vehicle))).get();
             await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(

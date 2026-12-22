@@ -47,15 +47,15 @@ class DuplicateAndMalformedEventsTests extends ContractEventsTestBase {
         STUB.always(good, body(good, 2));
         String m = "MARKER" + UUID.randomUUID().toString().substring(0, 8);
         List<String> bad = List.of(
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"Unknown" + m + "\",\"contractId\":\"" + contract + "\"}",
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractSigned\",\"contractId\":\"not-a-uuid-" + m + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"Unknown" + m + "\",\"contractId\":\"" + contract + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractSigned\",\"contractId\":\"not-a-uuid-" + m + "\"}",
                 "{this is not json " + m,
                 "{\"type\":\"ContractSigned\",\"contractId\":\"" + contract + "\",\"note\":\"" + m + "\"}",
-                "{\"eventId\":\"not-a-uuid-" + m + "\",\"type\":\"ContractSigned\",\"contractId\":\"" + contract + "\"}",
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractSigned\",\"note\":\"" + m + "\"}",
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractReturned\",\"contractId\":\"" + contract + "\",\"note\":\"" + m + "\"}",
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractVehicleSwapped\",\"contractId\":\"" + contract + "\",\"note\":\"" + m + "\"}",
-                "{\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractVehicleSwapped\",\"contractId\":\"" + contract + "\",\"swapId\":\"not-a-uuid-" + m + "\"}");
+                "{\"tenantId\":\"acme\",\"eventId\":\"not-a-uuid-" + m + "\",\"type\":\"ContractSigned\",\"contractId\":\"" + contract + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractSigned\",\"note\":\"" + m + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractReturned\",\"contractId\":\"" + contract + "\",\"note\":\"" + m + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractVehicleSwapped\",\"contractId\":\"" + contract + "\",\"note\":\"" + m + "\"}",
+                "{\"tenantId\":\"acme\",\"eventId\":\"" + UUID.randomUUID() + "\",\"type\":\"ContractVehicleSwapped\",\"contractId\":\"" + contract + "\",\"swapId\":\"not-a-uuid-" + m + "\"}");
         List<Long> offsets = bad.stream().map(v -> sendRaw(contract.toString(), v)).toList();
         signed(good);
         awaitInvoices(good, 2);

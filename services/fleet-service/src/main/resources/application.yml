@@ -55,8 +55,11 @@ spring:
 
 erp:
   tenancy:
-    # Messages carry no tenant yet; consumers run as this one until the event envelope has tenantId (ADR 0024).
-    default-tenant: acme
+    # The outbox relay serves every tenant: a login that owns nothing, with policies only on outbox (ADR 0025).
+    sys:
+      url: ${spring.datasource.url}
+      username: ${FLEET_SYS_DB_USER:fleet_sys}
+      password: ${FLEET_SYS_DB_PASSWORD:}
 
 server:
   port: ${FLEET_SERVICE_PORT:8081}

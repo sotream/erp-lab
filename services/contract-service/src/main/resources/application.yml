@@ -63,8 +63,6 @@ customer-service:
 
 erp:
   tenancy:
-    # Messages carry no tenant yet; consumers run as this one until the event envelope has tenantId (ADR 0024).
-    default-tenant: acme
     # Cross-tenant reads (gauges): a login that owns nothing, with policies only where needed (ADR 0025).
     sys:
       url: ${spring.datasource.url}

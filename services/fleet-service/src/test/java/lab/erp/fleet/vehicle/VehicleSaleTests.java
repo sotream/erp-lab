@@ -147,7 +147,7 @@ class VehicleSaleTests {
     }
 
     static String command(UUID eventId, String type, String contractId, String vehicleId, String extra) {
-        return ("{\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2030-12-10T09:00:00Z\","
+        return ("{\"tenantId\":\"acme\",\"eventId\":\"%s\",\"type\":\"%s\",\"occurredAt\":\"2030-12-10T09:00:00Z\","
                 + "\"contractId\":\"%s\",\"vehicleId\":\"%s\"%s}").formatted(eventId, type, contractId, vehicleId,
                 extra == null ? "" : "," + extra);
     }
@@ -551,8 +551,8 @@ class VehicleSaleTests {
         await().atMost(WAIT).untilAsserted(() -> assertThat(allRejected(held)).isNotEmpty());
         JsonNode rej = allRejected(held).get(0);
 
-        assertThat(fieldNames(sold)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId", "vehicleId");
-        assertThat(fieldNames(rej)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "contractId", "vehicleId",
+        assertThat(fieldNames(sold)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId");
+        assertThat(fieldNames(rej)).containsExactlyInAnyOrder("eventId", "type", "occurredAt", "tenantId", "contractId", "vehicleId",
                 "reason");
         assertThat(sold.get("vehicleId").asString()).isEqualTo(l.vehicleId());
         assertThat(sold.toString() + rej).doesNotContainIgnoringCase("amount").doesNotContainIgnoringCase("price")

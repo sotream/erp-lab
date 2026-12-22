@@ -1,1 +1,1 @@
-{"eventId":"e1f7b2c9-6a35-4d08-9c4e-80b3a5d2f176","type":"ContractReturned","occurredAt":"2027-08-15T14:20:01Z","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21","returnId":"9a4e7c25-1d6b-4f38-b0a9-5e2c8d7f3b14"}
+{"eventId":"e1f7b2c9-6a35-4d08-9c4e-80b3a5d2f176","type":"ContractReturned","occurredAt":"2027-08-15T14:20:01Z","tenantId":"acme","contractId":"0f8e6a4c-2b7d-4c61-8d35-1a9b3c5d7e21","returnId":"9a4e7c25-1d6b-4f38-b0a9-5e2c8d7f3b14"}
