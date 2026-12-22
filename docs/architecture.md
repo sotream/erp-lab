@@ -130,8 +130,8 @@ loads it through `@erp/tokens/fonts.css`, so the file is served from that app's 
 remotes use the shell's copy. `font-feature-settings: 'ss02'` is set on `body` for the whole UI (slashed zero, serifed
 capital I, tailed l), and form controls inherit it.
 
-**Gradient and motion.** `--grad-accent` (electric indigo to cyan) marks primary buttons, the active nav pill and the avatar;
-KPI numbers use `--color-grad-b`; `--color-amber` is the warm highlight. The shell home reads `description` and `count` from `remotes.json`
+**Accent and motion.** Primary buttons are a flat `--color-accent` fill, and the active navigation item has a
+`--color-marker` bar. Only the brand mark, a sidebar note and loading skeletons use a gradient. The shell home reads `description` and `count` from `remotes.json`
 for its cards. List screens show a KPI strip (`Kpi`, `KpiStrip`, `SegmentBar` in `@erp/ui`) computed from the page
 they already loaded.
 
