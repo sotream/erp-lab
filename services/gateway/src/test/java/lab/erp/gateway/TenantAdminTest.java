@@ -27,8 +27,7 @@ class TenantAdminTest {
     @Autowired
     ApplicationContext ctx;
 
-    @Autowired
-    JdbcTemplate jdbc;
+    final JdbcTemplate jdbc = TestDb.admin();
 
     @BeforeEach
     void reset() {

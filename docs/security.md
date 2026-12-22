@@ -82,7 +82,7 @@ A service reads `tenant_id` itself from the access token ([ADR 0024](adr/0024-te
 `services/tenancy` answers 403 for a missing or malformed claim, and never reads `X-Tenant-Id`. The service's database
 login owns nothing, every tenant table has `tenant_id` and a forced row-level-security policy, and each transaction
 sets `app.tenant_id`, so a query sees only its tenant's rows even if the code forgets a `where`. A request with no
-tenant sees no rows. fleet, customer, contract and billing do this today. Service-to-service HTTP calls forward
+tenant sees no rows. fleet, customer, contract and billing do this today, and so does the gateway for its `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)). Service-to-service HTTP calls forward
 the caller's token, so the tenant travels with them. Every event carries `tenantId` and consumers run as it
 ([ADR 0026](adr/0026-tenant-in-events.md)). The billing service account has no tenant: billing names the tenant of the event it
 handles in `X-Tenant-Id`, and fleet and contract read that header only from a token with the role `billing-service` and no

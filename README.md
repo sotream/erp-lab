@@ -174,6 +174,8 @@ Decisions that outlive one change, in [`docs/adr/`](docs/adr/):
 - [0022: Vehicle buyout](docs/adr/0022-vehicle-buyout.md)
 - [0023: Tenant model](docs/adr/0023-tenant-model.md)
 - [0024: Tenant data isolation](docs/adr/0024-tenant-data-isolation.md)
+- [0025: System login for cross-tenant work](docs/adr/0025-system-login.md)
+- [0026: The tenant travels in the event](docs/adr/0026-tenant-in-events.md)
 - [0027: Tenant registry in the gateway](docs/adr/0027-tenant-registry.md)
 
 ## How work is done

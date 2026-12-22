@@ -15,9 +15,13 @@ phase may move them to a table. A new tenant then needed a redeploy, and a tenan
 - **Why the gateway and not a service.** The gateway needs the row on every `/api/**` call to accept or refuse the
   tenant. In customer-service (or any other) it would be an HTTP hop per call and make that service a dependency of every
   request, including those for modules that never touch it. The gateway already is the gate (ADR 0023).
-- **No row-level security on this table.** It is the registry, not tenant data. Isolation is in code: the admin API
-  derives the tenant from the signed token only, never from the path or body, and a path id that is not the caller's
-  tenant is 403 whether or not it exists. Tests in `TenantAdminTest` cover that.
+- **Forced row-level security on the table.** The gateway queries as `gateway_app`, which owns nothing and may only
+  select and update; `gateway` owns the table and runs Flyway. The policy shows a transaction only the row whose id is
+  `app.tenant_id`, which the gateway sets (`set_config(..., true)`) to the `tenant_id` claim of the signed token before
+  every read and write. No system login ([ADR 0025](0025-system-login.md)) is needed, because every lookup is for the
+  caller's own tenant. The admin API also derives the tenant from the token only, and a path id that is not the caller's
+  tenant is 403 whether or not it exists. RLS is the backstop for a query bug; a compromised gateway could name any
+  tenant. `TenantRlsTest` and `TenantAdminTest` cover both. A later migration that changes rows must name each tenant.
 - **Admin API** (served by the gateway, not routed): `GET /api/tenants` (a list holding only the caller's tenant),
   `GET /api/tenants/{id}`, `PUT /api/tenants/{id}`. Role `admin` only, otherwise 403. `/api/me` carries `accent` and
   `initials` so the shell reads them at startup with no extra call.
@@ -35,7 +39,7 @@ clamping at runtime); realm per tenant (rejected in ADR 0023).
 
 ## Consequences
 
-- The gateway now needs Postgres (`GATEWAY_DB_PASSWORD`, `scripts/infra.sh up` creates the database also on an old
+- The gateway now needs Postgres (`GATEWAY_DB_PASSWORD`, `GATEWAY_APP_DB_PASSWORD`, `scripts/infra.sh up` creates the database also on an old
   volume via `03-gateway-database.sh`).
 - The gateway caches found tenants in memory for 30 seconds (`erp.gateway.tenant-cache-ttl`), keyed by id, and drops
   the entry after `PUT /api/tenants/{id}`. Unknown ids are not cached, so a new tenant works at once. A row changed or

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.transaction.support.TransactionOperations;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Spec tenant-settings, "Tenant lookups are cached briefly". */
@@ -34,7 +35,7 @@ class TenantCacheTest {
                 + "updated_at timestamptz default now())").update();
         jdbc.sql("insert into tenant(id, name, accent, initials) values "
                 + "('acme','Acme','terracotta','AL'), ('beta','Beta','terracotta','BF')").update();
-        tenants = new TenantRepository(jdbc, now::get, Duration.ofSeconds(30));
+        tenants = new TenantRepository(jdbc, TransactionOperations.withoutTransaction(), now::get, Duration.ofSeconds(30));
     }
 
     String name(String id) {
