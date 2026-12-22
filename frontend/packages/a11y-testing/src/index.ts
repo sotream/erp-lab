@@ -410,7 +410,9 @@ function pgTargets(min: number): string[] {
   return [...document.querySelectorAll(sel)].flatMap((el) => {
     const r = el.getBoundingClientRect();
     if (!pgVisible(el) || (el.localName === 'a' && pgInSentence(el))) return [];
-    return r.width < min || r.height < min
+    // A translated box (row-in animation) measures 24px as 23.99994: allow float noise, not a real shortfall.
+    const low = min - 0.01;
+    return r.width < low || r.height < low
       ? [`${pgName(el)} is ${Math.round(r.width)}x${Math.round(r.height)}`]
       : [];
   });
