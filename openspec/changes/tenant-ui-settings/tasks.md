@@ -20,4 +20,4 @@ Branch `tenant-ui-settings`. One Conventional Commit per task. Tests are written
 
 ## 4. Verify
 
-- [x] 4.1 lint, typecheck, unit, `scripts/test-affected.sh`, `scripts/infra.test.sh --app`; archive the change.
+- [x] 4.1 lint, typecheck, unit, `scripts/test-affected.sh`, `scripts/infra.test.sh --app`.
