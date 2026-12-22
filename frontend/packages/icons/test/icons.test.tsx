@@ -16,6 +16,7 @@ const names = [
   'receipt',
   'home',
   'bell',
+  'settings',
   'sun',
   'moon',
   'wrench',

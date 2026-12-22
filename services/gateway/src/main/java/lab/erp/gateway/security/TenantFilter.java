@@ -23,17 +23,14 @@ final class TenantFilter implements WebFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(TenantFilter.class);
 
-    record Tenant(String id, String name) {}
+    private final TenantRepository tenants;
 
-    private final TenancyProperties tenancy;
-
-    TenantFilter(TenancyProperties tenancy) {
-        this.tenancy = tenancy;
+    TenantFilter(TenantRepository tenants) {
+        this.tenants = tenants;
     }
 
-    Optional<Tenant> resolve(Object claim) {
-        return claim instanceof String id && tenancy.tenants().containsKey(id)
-                ? Optional.of(new Tenant(id, tenancy.tenants().get(id))) : Optional.empty();
+    private Mono<TenantRepository.Tenant> resolve(Object claim) {
+        return claim instanceof String id ? tenants.find(id) : Mono.empty();
     }
 
     @Override
@@ -45,13 +42,16 @@ final class TenantFilter implements WebFilter {
             if (!(p.orElse(null) instanceof OAuth2AuthenticationToken t) || !(t.getPrincipal() instanceof OidcUser u)) {
                 return chain.filter(exchange);
             }
-            var tenant = resolve(u.getIdToken().getClaims().get(CLAIM));
-            if (tenant.isEmpty()) {
-                LOG.warn("tenant refused: claim {}", u.getIdToken().getClaims().containsKey(CLAIM) ? "unknown" : "missing");
-                return SecurityConfig.problem(exchange, HttpStatus.FORBIDDEN);
-            }
-            return chain.filter(exchange.mutate()
-                    .request(r -> r.headers(h -> h.set(HEADER, tenant.get().id()))).build());
+            return resolve(u.getIdToken().getClaims().get(CLAIM)).map(Optional::of).defaultIfEmpty(Optional.empty())
+                    .flatMap(tenant -> {
+                        if (tenant.isEmpty()) {
+                            LOG.warn("tenant refused: claim {}",
+                                    u.getIdToken().getClaims().containsKey(CLAIM) ? "unknown" : "missing");
+                            return SecurityConfig.problem(exchange, HttpStatus.FORBIDDEN);
+                        }
+                        return chain.filter(exchange.mutate()
+                                .request(r -> r.headers(h -> h.set(HEADER, tenant.get().id()))).build());
+                    });
         });
     }
 }

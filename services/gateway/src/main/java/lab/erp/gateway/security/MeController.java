@@ -5,26 +5,24 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 @RestController
 class MeController {
 
-    record Tenant(String id, String name) {}
+    record Me(String username, String name, List<String> roles, TenantRepository.Tenant tenant) {}
 
-    record Me(String username, String name, List<String> roles, Tenant tenant) {}
+    private final TenantRepository tenants;
 
-    private final TenancyProperties tenancy;
-
-    MeController(TenancyProperties tenancy) {
-        this.tenancy = tenancy;
+    MeController(TenantRepository tenants) {
+        this.tenants = tenants;
     }
 
     /** TenantFilter has already refused a missing or unknown tenant_id, so the lookup always hits. */
     @GetMapping("/api/me")
-    Me me(@AuthenticationPrincipal OidcUser user) {
+    Mono<Me> me(@AuthenticationPrincipal OidcUser user) {
         var claims = user.getIdToken().getClaims();
         var id = String.valueOf(claims.get(TenantFilter.CLAIM));
-        return new Me(user.getPreferredUsername(), user.getFullName(), ErpRoles.of(claims),
-                new Tenant(id, tenancy.tenants().get(id)));
+        return tenants.find(id).map(t -> new Me(user.getPreferredUsername(), user.getFullName(), ErpRoles.of(claims), t));
     }
 }

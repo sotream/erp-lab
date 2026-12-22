@@ -18,10 +18,18 @@ const lightBlock = css.match(/:root \{([\s\S]*?)\n\}/)?.[1];
 const darkBlock = css.match(/:root\[data-theme='dark'\] \{([\s\S]*?)\n\}/)?.[1];
 if (!lightBlock || !darkBlock) throw new Error('tokens.css: light or dark block not found');
 const light = decls(lightBlock);
-const themes: Record<string, Record<string, string>> = {
-  light,
-  dark: { ...light, ...decls(darkBlock) },
-};
+const dark = { ...light, ...decls(darkBlock) };
+const themes: Record<string, Record<string, string>> = { light, dark };
+// Tenant accents (spec frontend-shell "Tenant branding"): each overrides the default in both themes.
+const ACCENTS = ['ocean', 'forest', 'plum', 'slate'];
+const block = (sel: string) => css.match(new RegExp(`${sel} \\{([\\s\\S]*?)\\n\\}`))?.[1];
+for (const a of ACCENTS) {
+  const l = block(`:root\\[data-accent='${a}'\\]`);
+  const d = block(`:root\\[data-accent='${a}'\\]\\[data-theme='dark'\\]`);
+  if (!l || !d) throw new Error(`tokens.css: accent ${a} light or dark block not found`);
+  themes[`${a} light`] = { ...light, ...decls(l) };
+  themes[`${a} dark`] = { ...dark, ...decls(l), ...decls(d) };
+}
 
 describe.each(Object.entries(themes))('%s theme', (_name, vars) => {
   const color = (token: string): Rgba => {
@@ -110,4 +118,13 @@ describe('Palette shape', () => {
   it('uses no serif face', () => {
     expect(css).not.toMatch(/Georgia|Times|Sora/);
   });
+});
+
+describe.each(Object.entries(themes).filter(([n]) => n.includes(' ')))('%s', (_name, vars) => {
+  for (const b of ['brand-a', 'brand-b']) {
+    it(`white logo initials on ${b} are at least 4.5:1`, () => {
+      const r = contrastRatio(parseColor('#ffffff'), parseColor(vars[`--${b}`]!));
+      expect(r, r.toFixed(2)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

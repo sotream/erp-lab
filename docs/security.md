@@ -60,8 +60,21 @@ Every user has a `tenant_id` attribute in Keycloak. The `erp-gateway` client map
 ([ADR 0023](adr/0023-tenant-model.md)). For each `/api/**` call the gateway reads the claim from the ID token. A missing,
 blank or unknown tenant gets `403` `application/problem+json` and nothing reaches a service. Otherwise the gateway sets
 `X-Tenant-Id` (it overwrites a client-sent value) and writes `tenant=<id>` in its access log. `/api/me` returns
-`tenant: {id, name}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
-starting another login. Known tenants are `erp.tenancy.tenants` in the gateway config.
+`tenant: {id, name, accent, initials}`. The shell shows the name in the user menu, and a 403 from `/api/me` shows "No access" instead of
+starting another login. Known tenants are rows of the gateway's `tenant` table ([ADR 0027](adr/0027-tenant-registry.md)).
+
+### Tenant admin API
+
+`GET /api/tenants`, `GET /api/tenants/{id}` and `PUT /api/tenants/{id}` (name, accent, initials) are served by the gateway
+for the role `admin` only and only for the tenant of the caller's token: any other id, existing or not, is `403`, a
+non-admin is `403`, a bad body is `400`. The shell's Settings screen (`/settings`, admins) uses them. Accents are a fixed
+palette (`tokens.css`, contrast-tested in both themes) set through `data-accent`; no inline style is injected, so the strict
+CSP stays.
+
+### Onboarding a tenant
+
+`scripts/tenant-add.sh <id> "<Name>" <admin-username> [initials]` creates the Keycloak admin user (`tenant_id`, role
+`admin`, a one-time password it prints once) and the tenant row, on the running stack.
 
 ### Tenant isolation in a service
 

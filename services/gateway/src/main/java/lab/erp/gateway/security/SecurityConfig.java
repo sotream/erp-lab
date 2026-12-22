@@ -58,7 +58,7 @@ import reactor.core.publisher.Mono;
  */
 @Configuration
 @EnableWebFluxSecurity
-@EnableConfigurationProperties({RateLimitProperties.class, TenancyProperties.class})
+@EnableConfigurationProperties({RateLimitProperties.class})
 class SecurityConfig {
 
     static final String REGISTRATION_ID = "keycloak";
@@ -139,7 +139,7 @@ class SecurityConfig {
     @Bean
     SecurityWebFilterChain securityWebFilterChain(
             ServerHttpSecurity http, ReactiveClientRegistrationRepository registrations, Clock clock,
-            RateLimitProperties limits, TenancyProperties tenancy) {
+            RateLimitProperties limits, TenantRepository tenants) {
         var csrfRepo = CookieServerCsrfTokenRepository.withHttpOnlyFalse();
         csrfRepo.setCookieCustomizer(c -> c.sameSite("Lax"));
         var logoutHandler = new OidcClientInitiatedServerLogoutSuccessHandler(registrations);
@@ -172,7 +172,7 @@ class SecurityConfig {
                 .addFilterAfter(csrfCookie, SecurityWebFiltersOrder.CSRF)
                 .addFilterAfter(signInLimit, SecurityWebFiltersOrder.CORS)
                 .addFilterAfter(writeLimit, SecurityWebFiltersOrder.AUTHORIZATION)
-                .addFilterAfter(new TenantFilter(tenancy), SecurityWebFiltersOrder.AUTHORIZATION)
+                .addFilterAfter(new TenantFilter(tenants), SecurityWebFiltersOrder.AUTHORIZATION)
                 .logout(l -> l.logoutSuccessHandler(logoutHandler))
                 .build();
     }

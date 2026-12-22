@@ -49,6 +49,11 @@ jobs:
       - run: pnpm -C frontend typecheck
       - name: Test (affected)
         if: github.event_name != 'workflow_dispatch' || inputs.mode == 'affected'
+        # A change to the Gradle catalog or build files makes "affected" mean every service: same one-worker
+        # setting as the full run, or the parallel Testcontainers suites exhaust the runner and get killed.
+        env:
+          ORG_GRADLE_PROJECT_org.gradle.parallel: 'false'
+          GRADLE_OPTS: -Dorg.gradle.workers.max=1
         run: scripts/test-affected.sh
       - name: Install Playwright chromium
         if: inputs.mode == 'full'

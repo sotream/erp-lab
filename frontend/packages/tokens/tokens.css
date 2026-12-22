@@ -153,3 +153,129 @@
   --tone-accent: #ee9b7c;
   --tone-accent-bg: #3a2218;
 }
+
+/* Tenant accents (ADR 0027). The shell sets data-accent on <html>; light and dark blocks per accent, each held
+   to the same contrast matrix as the default by test/contrast.test.ts. terracotta is the default (no attribute). */
+/* accent: ocean */
+:root[data-accent='ocean'] {
+  --color-accent: #235d97;
+  --color-accent-ink: #ffffff;
+  --color-accent-hi: #1f5386;
+  --color-accent-soft: #d9e6f2;
+  --color-accent-text: #235d97;
+  --color-focus: #235d97;
+  --color-marker: #83b2e2;
+  --color-data: #286aab;
+  --color-link: #235d97;
+  --brand-a: #235c95;
+  --brand-b: #19426b;
+  --tone-accent: #235d97;
+  --tone-accent-bg: #d9e6f2;
+}
+:root[data-accent='ocean'][data-theme='dark'] {
+  --color-accent: #83b2e2;
+  --color-accent-ink: #14100c;
+  --color-accent-hi: #98bfe7;
+  --color-accent-soft: #1a2632;
+  --color-accent-text: #83b2e2;
+  --color-focus: #83b2e2;
+  --color-data: #98bfe7;
+  --color-link: #83b2e2;
+  --brand-a: #1d4c7c;
+  --brand-b: #15385b;
+  --tone-accent: #83b2e2;
+  --tone-accent-bg: #1a2632;
+}
+
+/* accent: forest */
+:root[data-accent='forest'] {
+  --color-accent: #2b6945;
+  --color-accent-ink: #ffffff;
+  --color-accent-hi: #255b3b;
+  --color-accent-soft: #ddeee4;
+  --color-accent-text: #2b6945;
+  --color-focus: #2b6945;
+  --color-marker: #92d3ad;
+  --color-data: #327b51;
+  --color-link: #2b6945;
+  --brand-a: #2b6945;
+  --brand-b: #1c452d;
+  --tone-accent: #2b6945;
+  --tone-accent-bg: #ddeee4;
+}
+:root[data-accent='forest'][data-theme='dark'] {
+  --color-accent: #92d3ad;
+  --color-accent-ink: #14100c;
+  --color-accent-hi: #a4dabb;
+  --color-accent-soft: #1e2e25;
+  --color-accent-text: #92d3ad;
+  --color-focus: #92d3ad;
+  --color-data: #a4dabb;
+  --color-link: #92d3ad;
+  --brand-a: #2c6d47;
+  --brand-b: #215034;
+  --tone-accent: #92d3ad;
+  --tone-accent-bg: #1e2e25;
+}
+
+/* accent: plum */
+:root[data-accent='plum'] {
+  --color-accent: #873d87;
+  --color-accent-ink: #ffffff;
+  --color-accent-hi: #793779;
+  --color-accent-soft: #eddeed;
+  --color-accent-text: #873d87;
+  --color-focus: #873d87;
+  --color-marker: #d095d0;
+  --color-data: #994599;
+  --color-link: #873d87;
+  --brand-a: #7f397f;
+  --brand-b: #5b295b;
+  --tone-accent: #873d87;
+  --tone-accent-bg: #eddeed;
+}
+:root[data-accent='plum'][data-theme='dark'] {
+  --color-accent: #d095d0;
+  --color-accent-ink: #14100c;
+  --color-accent-hi: #d7a7d7;
+  --color-accent-soft: #2e1f2e;
+  --color-accent-text: #d095d0;
+  --color-focus: #d095d0;
+  --color-data: #d7a7d7;
+  --color-link: #d095d0;
+  --brand-a: #6a2f6a;
+  --brand-b: #4d234d;
+  --tone-accent: #d095d0;
+  --tone-accent-bg: #2e1f2e;
+}
+
+/* accent: slate */
+:root[data-accent='slate'] {
+  --color-accent: #515c6c;
+  --color-accent-ink: #ffffff;
+  --color-accent-hi: #485260;
+  --color-accent-soft: #e3e5e8;
+  --color-accent-text: #515c6c;
+  --color-focus: #515c6c;
+  --color-marker: #a8b1bd;
+  --color-data: #5c697a;
+  --color-link: #515c6c;
+  --brand-a: #4f5a69;
+  --brand-b: #39414c;
+  --tone-accent: #515c6c;
+  --tone-accent-bg: #e3e5e8;
+}
+:root[data-accent='slate'][data-theme='dark'] {
+  --color-accent: #a8b1bd;
+  --color-accent-ink: #14100c;
+  --color-accent-hi: #b6bec8;
+  --color-accent-soft: #242629;
+  --color-accent-text: #a8b1bd;
+  --color-focus: #a8b1bd;
+  --color-data: #b6bec8;
+  --color-link: #a8b1bd;
+  --brand-a: #424b57;
+  --brand-b: #303740;
+  --tone-accent: #a8b1bd;
+  --tone-accent-bg: #242629;
+}

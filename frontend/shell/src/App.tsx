@@ -21,6 +21,7 @@ import {
 import { Icon, Logo } from '@erp/icons';
 import { useScreenTitle } from '@erp/ui';
 import { Dashboard } from './Dashboard';
+import { Settings, useTenantAccent } from './Settings';
 import { applyTheme, initialTheme, type Theme } from './theme';
 import { loadManifest, type RemoteEntry } from './manifest';
 import { loadRemoteComponent, registerManifestRemotes } from './remotes';
@@ -51,6 +52,27 @@ const ROLE_LABEL: Record<string, string> = {
   accountant: 'Accountant',
   'credit-officer': 'Credit officer',
 };
+
+function BrandGlyph({ initials }: { initials?: string }) {
+  return initials ? (
+    <span className="brand-initials" aria-hidden="true">
+      {initials}
+    </span>
+  ) : (
+    <Logo />
+  );
+}
+
+function SettingsLink() {
+  return (
+    <li>
+      <NavLink to="/settings">
+        <Icon name="settings" />
+        <span className="nav-label">Settings</span>
+      </NavLink>
+    </li>
+  );
+}
 
 function Unavailable({ label }: { label: string }) {
   return (
@@ -189,6 +211,9 @@ function Pages({
         ),
       },
       ...entries.map((e) => ({ path: `${e.route}/*`, element: remotePage(e) })),
+      ...(user.roles.includes('admin') && user.tenant
+        ? [{ path: '/settings', element: <Settings tenant={user.tenant} /> }]
+        : []),
       { path: '*', element: <Screen heading="Page not found" /> },
     ],
     [entries, counts, user],
@@ -298,6 +323,7 @@ function Layout() {
     };
   }, [entries]);
   const current = entries?.find((e) => pathname === e.route || pathname.startsWith(`${e.route}/`));
+  useTenantAccent(user?.tenant?.accent);
   const [theme, setTheme] = useState<Theme>(initialTheme);
   useEffect(() => applyTheme(theme), [theme]);
   const canSearch = entries?.some((e) => e.name === 'customers') ?? false;
@@ -384,7 +410,7 @@ function Layout() {
       home={
         <Link to="/" className="brand">
           <span className="brand-mark">
-            <Logo />
+            <BrandGlyph initials={user?.tenant?.initials} />
           </span>
           <span className="nav-label">erp-lab</span>
         </Link>
@@ -435,6 +461,7 @@ function Layout() {
                   </NavLink>
                 </li>
               )),
+              ...(user?.roles.includes('admin') ? [<SettingsLink key="settings" />] : []),
             ]
           : undefined
       }
