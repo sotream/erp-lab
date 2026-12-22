@@ -27,6 +27,7 @@ const paths: Record<string, string[]> = {
   'chevron-right': ['M9 5l7 7-7 7'],
   inbox: ['M4 13l2.5-7h11L20 13v6H4z', 'M4 13h5l1 2h4l1-2h5'],
   home: ['M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+  settings: ['M4 7h9M17 7h3M4 17h3M11 17h9', 'M15 4.5v5M9 14.5v5'],
   bell: ['M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z', 'M10 21h4'],
   sun: [
     'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',

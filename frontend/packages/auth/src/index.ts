@@ -1,19 +1,23 @@
 import {
   createContext,
   createElement,
+  useCallback,
+  useMemo,
   useContext,
   useEffect,
   useState,
   type ReactNode,
 } from 'react';
 
-export type Tenant = { id: string; name: string };
+export type Tenant = { id: string; name: string; accent?: string; initials?: string };
 // tenant is optional so remotes' test doubles of /api/me keep compiling; the gateway always sends it (ADR 0023).
 export type User = { username: string; name: string; roles: string[]; tenant?: Tenant };
 // forbidden: signed in at Keycloak but the gateway refused the account (no or unknown tenant). Do not log in again.
 export type AuthState = {
   status: 'loading' | 'signed-in' | 'signed-out' | 'forbidden';
   user: User | null;
+  /** Ask /api/me again (after the tenant settings changed); the current user stays shown meanwhile. */
+  reload?: () => void;
 };
 
 const LOGIN_URL = '/oauth2/authorization/keycloak';
@@ -23,6 +27,7 @@ const AuthContext = createContext<AuthState>({ status: 'loading', user: null });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null });
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
     const set = (s: AuthState) => live && setState(s);
@@ -36,8 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false;
     };
-  }, []);
-  return createElement(AuthContext.Provider, { value: state }, children);
+  }, [version]);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  const value = useMemo(() => ({ ...state, reload }), [state, reload]);
+  return createElement(AuthContext.Provider, { value }, children);
 }
 
 export const useUser = (): AuthState => useContext(AuthContext);
