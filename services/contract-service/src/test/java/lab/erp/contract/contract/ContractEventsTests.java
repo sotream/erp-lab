@@ -358,8 +358,7 @@ class ContractEventsTests {
             assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
             assertThat(m.json().get("contractId").asString()).isEqualTo(id);
             assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-            assertThat(m.raw()).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
-                    .doesNotContain("Volkswagen");
+            EventValues.assertOnlyIdsAndDates(m.json(), type);
         }
     }
 

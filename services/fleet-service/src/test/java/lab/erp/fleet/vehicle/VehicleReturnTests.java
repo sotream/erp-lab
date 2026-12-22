@@ -1,5 +1,7 @@
 package lab.erp.fleet.vehicle;
 
+import java.time.Instant;
+import tools.jackson.databind.node.ObjectNode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
@@ -61,6 +63,13 @@ class VehicleReturnTests {
     static final String START = "2027-01-01";
 
     record Resp(int status, String contentType, String location, JsonNode body, String text) {}
+
+    /** The problem without {@code instance}, the request path: its random ids can contain any digit run. */
+    private static String exceptInstance(Resp r) {
+        ObjectNode fields = (ObjectNode) r.body().deepCopy();
+        fields.remove("instance");
+        return fields.toString();
+    }
 
     record Leased(String vehicleId, String contractId) {}
 
@@ -813,8 +822,8 @@ class VehicleReturnTests {
             assertThat(low.status()).isEqualTo(422);
             assertThat(record(l.vehicleId(), body(version(l.vehicleId()), 9500, lines)).status()).isEqualTo(201);
 
-            for (Resp f : failures) assertThat(f.text()).doesNotContain(text).doesNotContain("4321");
-            assertThat(low.text()).doesNotContain(text).doesNotContain("4321");
+            for (Resp f : failures) assertThat(exceptInstance(f)).doesNotContain(text).doesNotContain("4321");
+            assertThat(exceptInstance(low)).doesNotContain(text).doesNotContain("4321");
             String all = String.join("\n", logs.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
             assertThat(all).doesNotContain(text).doesNotContain("4321.09");
         } finally {
@@ -838,7 +847,12 @@ class VehicleReturnTests {
         assertThat(event.get("returnId").asString()).isEqualTo(returnId);
         assertThat(events(l.contractId()).stream().filter(n -> n.get("type").asString().equals("VehicleReturned")))
                 .hasSize(1);
-        assertThat(event.toString().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain("11262").doesNotContain("Scratch").doesNotContain("350");
+        // Every field is checked, so no mileage, damage text or amount can be in it.
+        assertThat(event.get("type").asString()).isEqualTo("VehicleReturned");
+        assertThat(event.get("tenantId").asString()).isEqualTo("acme");
+        assertThat(event.get("contractId").asString()).isEqualTo(l.contractId());
+        assertThat(UUID.fromString(event.get("eventId").asString())).isNotNull();
+        assertThat(Instant.parse(event.get("occurredAt").asString())).isNotNull();
         Path file = Path.of("../../docs/events/VehicleReturned.json");
         assertThat(file).as("event catalog example").exists();
         assertThat(fieldNames(event)).isEqualTo(fieldNames(JSON.readTree(Files.readString(file))));

@@ -699,8 +699,7 @@ class ContractReturnTests {
             assertThat(new HashSet<>(m.json().propertyNames())).as(type).isEqualTo(catalog).isEqualTo(e.getValue());
             assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
             assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-            assertThat(m.raw()).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
-                    .doesNotContain("Volkswagen");
+            EventValues.assertOnlyIdsAndDates(m.json(), type);
         }
         assertThat(outOf(id, "ContractReturned").get(0).json().get("returnId").asString()).isEqualTo(returnId);
         assertThat(outOf(id, "ContractReturned").get(0).key()).isEqualTo(id);

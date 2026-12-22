@@ -745,10 +745,7 @@ class ContractSwapTests {
                 .isEqualTo(Set.of("eventId", "type", "occurredAt", "tenantId", "contractId", "swapId"));
         assertThat(UUID.fromString(m.json().get("eventId").asString())).isNotNull();
         assertThat(Instant.parse(m.json().get("occurredAt").asString())).isNotNull();
-        // random UUIDs contain digit runs like "300" by chance, so look at the text without them
-        assertThat(m.raw().replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "")).doesNotContain("Olena").doesNotContain("Koval").doesNotContain("24000")
-                .doesNotContain("Volkswagen").doesNotContain("Skoda").doesNotContain(V2_VIN).doesNotContain(V1_VIN)
-                .doesNotContain("7512").doesNotContain("300");
+        EventValues.assertOnlyIdsAndDates(m.json(), "ContractVehicleSwapped");
     }
 
     @Test
