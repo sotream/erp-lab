@@ -735,7 +735,7 @@ whose password is `GATEWAY_DB_PASSWORD`.
   gateway migrates it and serves the tenants `acme` and `beta`
 
 ### Requirement: Generated demo data for both tenants
-`scripts/seed-demo.py` SHALL fill both demo tenants of a running full stack with freshly generated customers,
+`scripts/seed-demo.sh` SHALL fill both demo tenants of a running full stack with freshly generated customers,
 vehicles, applications, contracts and invoices, created through the public API so that the sagas run. For payment
 history it SHALL move the dates of signed contracts into the past in the databases and restart `billing-service`.
 It SHALL refuse a tenant that already has customers. It SHALL never print passwords.
