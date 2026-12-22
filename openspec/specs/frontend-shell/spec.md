@@ -161,62 +161,6 @@ forward an allowlist of Keycloak login paths under `/auth` straight to Keycloak.
 - **THEN** it is redirected to `/auth/realms/erp-lab/protocol/openid-connect/auth` on the shell origin, with
   `redirect_uri` on the shell origin
 
-### Requirement: Calm background
-
-The shell background SHALL be nine soft, muted colour fields, one centred in each third of the viewport's width and
-height, blurred and static, over the base gradient, with no repeating line pattern at any width.
-
-#### Scenario: No ruled lines
-
-- **WHEN** the shell is open at 1440×900 and at 375×800
-- **THEN** neither the page background nor its background layer uses a repeating gradient
-
-#### Scenario: Nine evenly placed fields
-
-- **WHEN** the shell is open
-- **THEN** the background layer has nine colour fields, and each third-by-third cell of the viewport contains
-  exactly one field centre
-
-#### Scenario: Static
-
-- **WHEN** the shell is open
-- **THEN** neither the page nor its background layer has an animation
-
-### Requirement: Glass surfaces
-
-The header, the navigation and the content panels of every remote (tables, empty and error panels) SHALL be
-frosted glass, blurred 24px behind, with a light top edge and a thin outline. Content panels are translucent (fill
-alpha at most 0.5); the sticky header and navigation are denser bar glass (fill alpha at most 0.9) so their text
-keeps 5:1 over anything that scrolls under them. Form controls stay opaque enough to read. Cards use a 12px radius
-and inner elements 6px.
-
-#### Scenario: Header and navigation are glass
-
-- **WHEN** the shell is open with at least one module
-- **THEN** the header and the navigation have a 24px backdrop blur, a background alpha at most 0.9 and a 12px
-  radius
-
-#### Scenario: Remote panels follow
-
-- **WHEN** the Fleet vehicle list, its empty state and the Customers list are open in the shell
-- **THEN** each panel has a 24px backdrop blur, a background alpha at most 0.5 and a 12px radius
-
-#### Scenario: Controls stay readable
-
-- **WHEN** the Fleet status filter or the Customers search field is shown
-- **THEN** its background alpha is at least 0.8 and its radius 6px
-
-### Requirement: Readable text on glass
-
-All text on glass SHALL have a contrast of at least 5:1 against the brightest colour a glass panel can show (the
-brightest field under the glass, with the edge sheen). The full 5:1 rule for every surface is in the
-`accessibility` capability.
-
-#### Scenario: Worst-case contrast from the tokens
-
-- **WHEN** the worst-case composite is computed from the field, glass and sheen tokens
-- **THEN** every text colour token used on glass reaches at least 5:1 against it
-
 ### Requirement: Module icons in the navigation
 
 A manifest entry MAY name an `icon` from the shared icon set. The navigation SHALL show that icon before the
@@ -374,3 +318,70 @@ SHALL stay one row and sticky, and a name too long for it keeps the existing ell
 #### Scenario: Desktop header unchanged
 - **WHEN** "Sales Representative" is signed in and opens `/` at 1280×800
 - **THEN** the brand link, the name and "Sign out" are on one row and the header is 60 px high, as before this change
+
+### Requirement: Tenant in the header
+
+The shell SHALL show the signed-in user's tenant name in the user menu. When `/api/me` answers 403 the shell SHALL
+show a "No access" message with a Sign out action and SHALL NOT start another login.
+
+#### Scenario: Tenant name
+
+- **WHEN** a user of tenant "Beta Fleet" is signed in
+- **THEN** the user menu shows "Beta Fleet"
+
+#### Scenario: No tenant
+
+- **WHEN** `/api/me` answers 403
+- **THEN** the shell shows "No access" and a "Sign out" button, and no login starts
+
+### Requirement: Tenant branding
+
+The shell SHALL apply the accent of the user's tenant through the `data-accent` attribute of `<html>` and SHALL show
+the tenant's logo initials in the sidebar brand mark. It SHALL inject no inline style or style element for it.
+
+#### Scenario: Accent and initials from the tenant
+
+- **WHEN** `/api/me` answers a tenant with accent `ocean` and initials "AC"
+- **THEN** `<html>` has `data-accent="ocean"` and the brand mark shows "AC"
+
+#### Scenario: Missing branding falls back
+
+- **WHEN** the tenant has no accent or an unknown one
+- **THEN** no `data-accent` is set and the default logo glyph stays
+
+#### Scenario: Every accent is readable in both themes
+
+- **WHEN** the contrast matrix runs for every accent in the light and the dark theme
+- **THEN** every text token passes 5:1 and accent-ink on accent passes 5:1
+
+### Requirement: Tenant settings screen
+
+The shell SHALL offer "Settings" at `/settings` to admins only, to edit the tenant name, accent (shared Select) and
+logo initials.
+
+#### Scenario: Admin sees the link and the form
+
+- **WHEN** an admin opens the shell
+- **THEN** the nav has "Settings" and `/settings` shows the heading "Tenant settings" and the fields "Name",
+  "Accent" and "Logo initials", filled with the current values
+
+#### Scenario: Other roles do not
+
+- **WHEN** a non-admin opens the shell, or goes to `/settings`
+- **THEN** there is no "Settings" link and the page is "Page not found"
+
+#### Scenario: Save applies the look
+
+- **WHEN** an admin changes the accent and initials and saves
+- **THEN** the status says "Settings saved", `data-accent` and the brand mark change at once, and the tenant name
+  chip shows the new name
+
+#### Scenario: Server rejection is shown
+
+- **WHEN** the gateway answers 400 or 403 on save
+- **THEN** an alert says the settings were not saved and the form keeps the typed values
+
+#### Scenario: Field errors
+
+- **WHEN** an admin saves with an empty name or invalid initials
+- **THEN** the field is `aria-invalid` with `aria-describedby` to its message, nothing is sent

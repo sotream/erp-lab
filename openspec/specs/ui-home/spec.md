@@ -1,14 +1,16 @@
-## ADDED Requirements
+# ui-home Specification
+
+## Purpose
+
+The dashboard home and the sidebar and top bar of the shell, built only from data the modules already serve.
+
+## Requirements
 
 ### Requirement: Dashboard home
 
 The shell home SHALL greet the signed-in user by first name and show, for the modules the user may open: the
-outstanding receivables (sum of outstanding amounts of issued and overdue invoices) with a billed-versus-collected
-chart per month, the overdue amount with its invoice count and late fees, fleet utilisation (leased share) with
-leased, in service and in stock counts, a needs-attention list (overdue invoices, vehicles in service, applications in
-review), the next five unpaid installments by due date with status badges, and one tile per module with its live
-count. Figures SHALL come from list endpoints the modules already serve; a module the user cannot open or a request
-that fails SHALL leave its widgets out and the rest SHALL still show.
+outstanding receivables with a billed-versus-collected chart per month, the overdue amount, fleet utilisation, a
+needs-attention list, the next unpaid installments and one tile per module with its live count.
 
 #### Scenario: Accountant home
 
@@ -30,6 +32,17 @@ that fails SHALL leave its widgets out and the rest SHALL still show.
 
 - **WHEN** no invoice is overdue, no vehicle is in service and no application is in review
 - **THEN** the page says nothing needs attention
+
+### Requirement: Dashboard data
+
+Receivables SHALL sum the outstanding amounts of issued and overdue invoices; overdue SHALL come with its invoice
+count and late fees; utilisation SHALL be the leased share; attention SHALL list overdue invoices, vehicles in service
+and applications in review; installments SHALL be the next five unpaid by due date.
+
+#### Scenario: Forbidden module
+
+- **WHEN** a user cannot open a module
+- **THEN** its widgets and tile are absent and every other widget still renders
 
 ### Requirement: Shell chrome
 
@@ -59,3 +72,20 @@ a customer search box (when the user may open Customers), a link to the attentio
 - **WHEN** the viewport is 390px wide
 - **THEN** the sidebar becomes a block above the page with the brand, Sign out, the user name and a scrolling row of
   module links, and the page does not scroll sideways
+
+### Requirement: KPI strip on list screens
+
+The Fleet, Customers, Contracts and Billing lists SHALL show a strip of figure cards between the filter bar and the
+table once their data has loaded. Figures SHALL come from data the screen already holds and SHALL NOT cause a request.
+A segment bar SHALL name and count every segment in text.
+
+#### Scenario: Billing figures
+
+- **WHEN** the invoice list loads one overdue invoice
+- **THEN** the strip shows the outstanding sum, a chip "1 overdue", the overdue amount and a segment legend with
+  "Overdue 1"
+
+#### Scenario: No extra request
+
+- **WHEN** any list loads
+- **THEN** the only API request is the list request
