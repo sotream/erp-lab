@@ -53,7 +53,7 @@ services:
       retries: 20
 
   kafka:
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     # container port == host port so the advertised address works for external clients
     ports: ["127.0.0.1:${KAFKA_PORT:-9092}:${KAFKA_PORT:-9092}"]
     environment:
