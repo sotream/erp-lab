@@ -40,7 +40,7 @@ services:
   # Gateway sessions and rate-limit buckets, shared by all gateway instances (ADR 0029). No volume: a Redis restart
   # signs everyone out and empties the buckets.
   redis:
-    image: redis:8.4-alpine
+    image: redis:8.12-alpine
     # for bootRun; containers use redis:6379
     ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
     environment:
